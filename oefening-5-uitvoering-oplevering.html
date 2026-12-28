@@ -19,17 +19,18 @@
   --bg-surface: #FFFFFF;
   --border: #D8DEE6;
   --border-strong: #B6C0CC;
-  /* Vaktechnische / statuskleuren (gescheiden van merkkleuren) */
+  /* Vaktechnische & statuskleuren — strikt gescheiden van merkkleur #E4002B / #ED1A3B */
   --ok-bg: #ECFDF5;
   --ok-fg: #166534;
   --ok-bd: #86EFAC;
   --warn-bg: #FFFBEB;
   --warn-fg: #92400E;
-  --warn-bd: #FCD34D;
-  --err-bg: #FEF2F2;
-  --err-fg: #991B1B;
-  --err-bd: #FCA5A5;
+  --warn-bd: #F59E0B;
+  --err-bg: #FFF7ED;
+  --err-fg: #9A3412;
+  --err-bd: #FB923C;
   --tech-blue: #1D4ED8;
+  --tech-blue-dark: #1E3A8A;
   --tech-blue-bg: #EFF6FF;
   --tech-blue-bd: #BFDBFE;
   --radius: 10px;
@@ -68,6 +69,45 @@ a { color: var(--tech-blue); }
   clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
+/* Functionele micro-animaties */
+@keyframes fadeSlideIn {
+  from { opacity: 0.65; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes conflictPulse {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.45; }
+}
+
+@keyframes laserSweep {
+  from { stroke-dashoffset: 900; opacity: 0.35; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes popCheck {
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.anim-in { animation: fadeSlideIn 0.22s ease-out both; }
+.anim-pop { animation: popCheck 0.26s ease-out both; }
+.svg-conflict-ring { animation: conflictPulse 1.5s ease-in-out infinite; }
+.svg-laser-beam {
+  stroke-dasharray: 900;
+  animation: laserSweep 0.55s ease-out forwards;
+}
+
+/* Inline SVG-iconen */
+.ui-ico {
+  width: 17px;
+  height: 17px;
+  display: inline-block;
+  vertical-align: -3px;
+  flex-shrink: 0;
+}
+
 /* Header met echt MBO College Zuid logo op wit met vrije ruimte */
 .site-header {
   background: var(--bg-surface);
@@ -77,26 +117,26 @@ a { color: var(--tech-blue); }
 }
 
 .header-inner {
-  max-width: 1220px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 12px 18px;
+  padding: 11px 18px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 16px;
+  gap: 10px 16px;
 }
 
 .brand-block {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   min-width: 0;
 }
 
 .logo-box {
   background: #FFFFFF;
-  padding: 6px 10px;
+  padding: 5px 8px;
   border-radius: 6px;
   display: inline-flex;
   align-items: center;
@@ -111,13 +151,11 @@ a { color: var(--tech-blue); }
   object-fit: contain;
 }
 
-.title-block {
-  min-width: 0;
-}
+.title-block { min-width: 0; }
 
 .app-title {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   line-height: 1.25;
   color: var(--text-main);
@@ -125,7 +163,7 @@ a { color: var(--tech-blue); }
 
 .app-sub {
   margin: 2px 0 0;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
 }
 
@@ -133,42 +171,42 @@ a { color: var(--tech-blue); }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .stat-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: var(--bg-page);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 0.85rem;
+  padding: 6px 11px;
+  font-size: 0.84rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .stat-pill.errors-nonzero {
-  background: var(--warn-bg);
-  border-color: var(--warn-bd);
-  color: var(--warn-fg);
+  background: var(--err-bg);
+  border-color: var(--err-bd);
+  color: var(--err-fg);
 }
 
-/* Knoppen — grote touch-targets (min 44px hoog) */
+/* Knoppen — grote touch-targets (min 44px bij acties, 38px compact) */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   min-height: 44px;
-  padding: 8px 16px;
+  padding: 8px 15px;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-main);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.91rem;
   cursor: pointer;
   transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
   touch-action: manipulation;
@@ -180,12 +218,10 @@ a { color: var(--tech-blue); }
   border-color: #8E9BAA;
 }
 
-.btn:active:not(:disabled) {
-  transform: translateY(1px);
-}
+.btn:active:not(:disabled) { transform: translateY(1px); }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
@@ -202,27 +238,52 @@ a { color: var(--tech-blue); }
 
 .btn-sm {
   min-height: 38px;
-  padding: 6px 12px;
-  font-size: 0.85rem;
+  padding: 6px 11px;
+  font-size: 0.84rem;
+}
+
+.btn-xs {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
 }
 
 .btn-icon {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 6px 10px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 5px 9px;
 }
 
 .btn-active {
   background: var(--tech-blue-bg);
   border-color: var(--tech-blue);
-  color: var(--tech-blue);
+  color: var(--tech-blue-dark);
 }
+
+/* Inline klikbare vakterm-chip (geen hover-only!) */
+.term-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  border: 1px dashed var(--tech-blue);
+  background: var(--tech-blue-bg);
+  color: var(--tech-blue-dark);
+  font-size: 0.84em;
+  font-weight: 600;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: background 0.14s ease;
+}
+
+.term-chip:hover { background: #DBEAFE; }
 
 /* Main container */
 .app-main {
-  max-width: 1220px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 18px;
+  padding: 14px 18px 18px;
 }
 
 .card {
@@ -231,23 +292,26 @@ a { color: var(--tech-blue); }
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 18px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
-.card-compact {
-  padding: 14px;
-}
+.card-compact { padding: 12px 14px; }
 
 .card h2 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-size: 1.2rem;
   line-height: 1.3;
 }
 
 .card h3 {
   margin: 0 0 8px;
-  font-size: 1.02rem;
+  font-size: 1rem;
   line-height: 1.3;
+}
+
+.card h4 {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
 }
 
 .muted { color: var(--text-muted); }
@@ -257,7 +321,7 @@ a { color: var(--tech-blue); }
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 999px;
@@ -266,12 +330,7 @@ a { color: var(--tech-blue); }
   color: var(--text-main);
 }
 
-.tag-casus {
-  background: var(--tech-blue-bg);
-  border-color: var(--tech-blue-bd);
-  color: var(--tech-blue);
-}
-
+.tag-casus { background: var(--tech-blue-bg); border-color: var(--tech-blue-bd); color: var(--tech-blue-dark); }
 .tag-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
 .tag-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
 .tag-err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-fg); }
@@ -281,13 +340,79 @@ a { color: var(--tech-blue); }
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 7px 12px;
   border-radius: 8px;
   background: var(--tech-blue-bg);
   border: 1px solid var(--tech-blue-bd);
-  color: #1E3A8A;
+  color: var(--tech-blue-dark);
+  font-size: 0.83rem;
+  margin-bottom: 12px;
+}
+
+/* 3-staps mini-instructiebalk */
+.guide-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+  padding: 9px 10px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.guide-num {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--tech-blue);
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Inklapbare Klantkaart */
+.client-brief {
+  border: 1px solid var(--tech-blue-bd);
+  background: #F8FBFF;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.client-brief summary {
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--tech-blue-dark);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.client-brief summary span:last-child { white-space: nowrap; flex-shrink: 0; }
+
+.client-brief summary::-webkit-details-marker { display: none; }
+
+.client-brief-body {
+  padding: 0 12px 10px;
   font-size: 0.84rem;
-  margin-bottom: 14px;
+  color: var(--text-main);
+  border-top: 1px solid #E2ECF9;
 }
 
 /* Feedback banner — altijd tekst + symbool */
@@ -295,47 +420,86 @@ a { color: var(--tech-blue); }
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 8px;
-  border: 1px solid var(--border);
-  margin: 12px 0;
-  font-size: 0.93rem;
+  border: 1.5px solid var(--border);
+  margin: 10px 0;
+  font-size: 0.92rem;
+  animation: fadeSlideIn 0.2s ease-out both;
 }
 
 .feedback-box .fb-icon {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   flex-shrink: 0;
 }
 
 .feedback-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
 .feedback-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
 .feedback-err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-fg); }
-.feedback-info { background: var(--tech-blue-bg); border-color: var(--tech-blue-bd); color: #1E3A8A; }
+.feedback-info { background: var(--tech-blue-bg); border-color: var(--tech-blue-bd); color: var(--tech-blue-dark); }
 
-/* Progress bar */
-.progress-track {
-  width: 100%;
-  height: 10px;
-  background: #E2E7EE;
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 8px 0 4px;
+/* Context-tip onder geselecteerd meubel */
+.context-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  background: var(--bg-page);
 }
 
-.progress-fill {
-  height: 100%;
-  background: var(--tech-blue);
-  transition: width 0.25s ease;
-}
+.context-tip.tip-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
+.context-tip.tip-err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-fg); }
 
 /* Grid helpers */
 .grid-2 {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.32fr) minmax(300px, 1fr);
   gap: 16px;
   align-items: start;
+}
+
+/* Plattegrond-werkruimte: desktop (canvas+checks links, catalogus rechts), tablet (canvas -> catalogus -> checks) */
+.fp-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.34fr) minmax(300px, 1fr);
+  grid-template-areas:
+    "canvas catalog"
+    "checks catalog";
+  gap: 12px 16px;
+  align-items: start;
+}
+
+.fp-area-canvas { grid-area: canvas; min-width: 0; }
+.fp-area-catalog { grid-area: catalog; min-width: 0; }
+.fp-area-checks { grid-area: checks; min-width: 0; }
+
+.menu-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.menu-mini-svg {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #F8FAFC;
+  flex-shrink: 0;
+  padding: 4px;
+}
+
+.insp-card-focus {
+  border-color: var(--tech-blue) !important;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.16);
 }
 
 .grid-equal {
@@ -347,7 +511,7 @@ a { color: var(--tech-blue); }
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 /* Menu cards */
@@ -355,24 +519,24 @@ a { color: var(--tech-blue); }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
   gap: 14px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .menu-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 15px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
   box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.menu-card.done {
-  border-color: var(--ok-bd);
-}
+.menu-card:hover { border-color: var(--border-strong); box-shadow: 0 4px 12px rgba(54, 64, 77, 0.1); }
+.menu-card.done { border-color: var(--ok-bd); }
 
 .menu-meta {
   display: flex;
@@ -384,45 +548,43 @@ a { color: var(--tech-blue); }
 /* Live doorwerkingsbalk (maten -> prijs -> planning) */
 .impact-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
-  padding: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  padding: 10px;
   background: var(--bg-page);
   border: 1px solid var(--border);
   border-radius: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .impact-metric {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 8px 10px;
+  padding: 7px 10px;
 }
 
 .impact-label {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   display: block;
 }
 
 .impact-value {
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--text-main);
 }
 
-.impact-value.over-budget {
-  color: var(--err-fg);
-}
+.impact-value.over-budget { color: var(--err-fg); }
 
 /* Maat-aanpasser */
 .dim-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
-  padding: 10px 12px;
+  gap: 8px 14px;
+  padding: 8px 12px;
   background: #F8FAFC;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -433,7 +595,7 @@ a { color: var(--tech-blue); }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
 }
 
@@ -455,19 +617,23 @@ a { color: var(--tech-blue); }
   touch-action: none;
 }
 
+.svg-smooth-fill {
+  transition: fill 0.28s ease, opacity 0.28s ease;
+}
+
 .svg-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .kbd-hint {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  margin-top: 8px;
-  padding: 8px 10px;
+  margin-top: 6px;
+  padding: 7px 10px;
   background: var(--bg-page);
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -475,8 +641,8 @@ a { color: var(--tech-blue); }
 
 kbd {
   display: inline-block;
-  padding: 1px 6px;
-  font-size: 0.8rem;
+  padding: 1px 5px;
+  font-size: 0.78rem;
   font-weight: 700;
   background: #FFFFFF;
   border: 1px solid var(--border-strong);
@@ -488,13 +654,13 @@ kbd {
 .choice-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .choice-card {
   width: 100%;
   text-align: left;
-  padding: 11px 13px;
+  padding: 10px 12px;
   border-radius: 8px;
   border: 1.5px solid var(--border);
   background: var(--bg-surface);
@@ -503,7 +669,7 @@ kbd {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  min-height: 46px;
+  min-height: 44px;
   transition: border-color 0.14s ease, background 0.14s ease;
   touch-action: manipulation;
 }
@@ -518,15 +684,19 @@ kbd {
   background: var(--tech-blue-bg);
 }
 
-.choice-card.is-ok {
-  border-color: var(--ok-fg);
-  background: var(--ok-bg);
+.choice-card.is-ok { border-color: var(--ok-fg); background: var(--ok-bg); }
+.choice-card.is-err { border-color: var(--err-fg); background: var(--err-bg); }
+
+.catalog-compact-card {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  margin-bottom: 7px;
 }
 
-.choice-card.is-err {
-  border-color: var(--err-fg);
-  background: var(--err-bg);
-}
+.catalog-compact-card.selected { border-color: var(--tech-blue); background: var(--tech-blue-bg); }
+.catalog-compact-card.is-ok { border-color: var(--ok-bd); background: #F6FEF9; }
 
 .swatch-dot {
   width: 24px;
@@ -544,16 +714,16 @@ kbd {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .check-item {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 7px 10px;
+  gap: 7px;
+  padding: 6px 9px;
   border-radius: 6px;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   border: 1px solid var(--border);
   background: var(--bg-page);
 }
@@ -566,8 +736,8 @@ kbd {
 .step-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 7px;
+  margin-bottom: 12px;
 }
 
 .step-pill {
@@ -576,71 +746,56 @@ kbd {
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
-.step-pill.current {
-  border-color: var(--tech-blue);
-  background: var(--tech-blue-bg);
-  color: var(--tech-blue);
-}
-
-.step-pill.done {
-  border-color: var(--ok-bd);
-  background: var(--ok-bg);
-  color: var(--ok-fg);
-}
+.step-pill.current { border-color: var(--tech-blue); background: var(--tech-blue-bg); color: var(--tech-blue-dark); }
+.step-pill.done { border-color: var(--ok-bd); background: var(--ok-bg); color: var(--ok-fg); }
 
 /* Tables */
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .data-table th, .data-table td {
-  padding: 8px 10px;
+  padding: 7px 9px;
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
 
-.data-table th {
-  background: var(--bg-page);
-  font-weight: 700;
-}
+.data-table th { background: var(--bg-page); font-weight: 700; }
+.data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table tr.total-row td { font-weight: 700; border-top: 2px solid var(--border-strong); background: #F8FAFC; }
 
-.data-table td.num, .data-table th.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.data-table tr.total-row td {
-  font-weight: 700;
-  border-top: 2px solid var(--border-strong);
-  background: #F8FAFC;
-}
-
-/* Timeline / Gantt */
+/* Timeline / Gantt met directe conflict-indicatie */
 .gantt-row {
   display: grid;
-  grid-template-columns: minmax(170px, 1.1fr) minmax(240px, 2fr) auto;
+  grid-template-columns: minmax(180px, 1.15fr) minmax(240px, 2fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 9px 10px;
-  border: 1px solid var(--border);
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
   border-radius: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
   background: var(--bg-surface);
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
 
 .gantt-row.conflict {
-  border-color: var(--err-fg);
+  border-color: var(--err-bd);
   background: var(--err-bg);
+}
+
+.gantt-row.row-ok {
+  border-color: var(--ok-bd);
 }
 
 .gantt-track {
@@ -652,7 +807,7 @@ kbd {
 
 .gantt-cell {
   height: 30px;
-  border-radius: 4px;
+  border-radius: 5px;
   background: #ECEFF3;
   border: 1px dashed #CBD5E1;
   display: flex;
@@ -660,18 +815,25 @@ kbd {
   justify-content: center;
   font-size: 0.74rem;
   color: var(--text-muted);
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.gantt-cell.lead-span {
+  background: #EFF6FF;
+  border: 1px dashed #93C5FD;
+  color: #1D4ED8;
 }
 
 .gantt-cell.active {
   background: var(--tech-blue);
-  border: 1px solid #1E40AF;
+  border: 1px solid var(--tech-blue-dark);
   color: #FFFFFF;
   font-weight: 700;
 }
 
 .gantt-cell.conflict-bar {
-  background: var(--err-fg);
-  border: 1px solid #7F1D1D;
+  background: #C2410C;
+  border: 1px solid #9A3412;
   color: #FFFFFF;
   font-weight: 700;
 }
@@ -693,12 +855,13 @@ kbd {
 .modal-dialog {
   background: var(--bg-surface);
   border-radius: var(--radius);
-  max-width: 680px;
+  max-width: 700px;
   width: 100%;
   max-height: 85vh;
   overflow-y: auto;
   padding: 20px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.2);
+  animation: fadeSlideIn 0.18s ease-out both;
 }
 
 .glossary-grid {
@@ -715,14 +878,19 @@ kbd {
   background: var(--bg-page);
 }
 
+.glossary-item.highlight {
+  border: 2px solid var(--tech-blue);
+  background: var(--tech-blue-bg);
+}
+
 .glossary-item strong { display: block; margin-bottom: 3px; }
 
 /* Oefencertificaat */
 .certificate-box {
   background: #FFFFFF;
-  border: 3px double var(--text-main);
+  border: 2px solid var(--text-main);
   border-radius: 10px;
-  padding: 26px;
+  padding: 24px;
   margin-top: 16px;
 }
 
@@ -732,16 +900,39 @@ kbd {
   justify-content: space-between;
   align-items: center;
   gap: 14px;
-  border-bottom: 2px solid var(--border);
-  padding-bottom: 14px;
-  margin-bottom: 16px;
+  border-bottom: 3px solid var(--brand-logo);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .cert-logo {
-  height: 56px;
+  height: 54px;
   width: auto;
   aspect-ratio: 1140 / 510;
   display: block;
+}
+
+.cert-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.84rem;
+}
+
+.cert-signoff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+  font-size: 0.84rem;
+  color: var(--text-muted);
 }
 
 .cert-name-input {
@@ -755,13 +946,13 @@ kbd {
   font-weight: 600;
 }
 
-.cert-print-name { display: none; font-size: 1.25rem; font-weight: 700; }
+.cert-print-name { display: none; font-size: 1.2rem; font-weight: 700; margin: 6px 0; }
 
 /* Footer */
 .site-footer {
-  max-width: 1220px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 12px 18px 28px;
+  padding: 10px 18px 24px;
   font-size: 0.82rem;
   color: var(--text-muted);
   display: flex;
@@ -770,60 +961,97 @@ kbd {
   gap: 8px;
 }
 
-/* Embed / iframe modus (?embed=true of in iframe) */
+/* Embed / iframe modus (?embed=true of in iframe) — extra compact boven de vouw */
 body.is-embed .site-footer,
 body.is-embed .hide-in-embed {
   display: none !important;
 }
 
-body.is-embed .header-inner {
-  padding: 8px 12px;
+body.is-embed .header-inner { padding: 5px 12px; gap: 6px; }
+body.is-embed .college-logo { height: 32px; }
+body.is-embed .app-title { font-size: 0.96rem; }
+body.is-embed .app-main { padding: 6px 10px; }
+body.is-embed .casus-disclaimer {
+  padding: 3px 9px;
+  font-size: 0.76rem;
+  margin-bottom: 6px;
 }
-
-body.is-embed .college-logo {
-  height: 38px;
+body.is-embed .card { padding: 11px 13px; margin-bottom: 8px; }
+body.is-embed .guide-strip {
+  padding: 6px 8px;
+  margin: 6px 0 8px;
+  font-size: 0.76rem;
+  gap: 6px;
 }
-
-body.is-embed .app-main {
-  padding: 10px 12px;
-}
+body.is-embed .impact-strip { padding: 6px 8px; margin-bottom: 8px; gap: 6px; }
+body.is-embed .impact-metric { padding: 5px 8px; }
+body.is-embed .dim-controls { padding: 5px 9px; margin-bottom: 8px; }
 
 /* Tablet & mobiel */
 @media (max-width: 960px) {
   .grid-2 { grid-template-columns: 1fr; }
+  .fp-workspace-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "canvas"
+      "catalog"
+      "checks";
+  }
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-strip { grid-template-columns: 1fr; }
   .gantt-row { grid-template-columns: 1fr; }
+  .cert-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 640px) {
   .grid-equal, .grid-3 { grid-template-columns: 1fr; }
-  .header-inner { padding: 10px 12px; }
-  .college-logo { height: 38px; }
-  .app-main { padding: 12px; }
-  .card { padding: 14px; }
+  .header-inner { padding: 8px 12px; }
+  .college-logo { height: 36px; }
+  .app-main { padding: 10px; }
+  .card { padding: 13px; }
+  .cert-signoff { grid-template-columns: 1fr; }
+}
+
+/* Respecteer verminderde beweging */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Afdruk / Opslaan als PDF (Canvas-inlevering) */
 @media print {
-  @page { size: A4 portrait; margin: 14mm; }
-  html, body { background: #FFFFFF !important; color: #000000 !important; }
-  .site-header, .site-footer, .no-print, .modal-backdrop, .step-pills, .casus-disclaimer {
+  @page { size: A4 portrait; margin: 12mm; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html, body { background: #FFFFFF !important; color: #000000 !important; opacity: 1 !important; }
+  .site-header, .site-footer, .no-print, .modal-backdrop, .step-pills, .casus-disclaimer, .guide-strip {
     display: none !important;
   }
-  body.printing-cert .non-cert-section {
-    display: none !important;
-  }
+  body.printing-cert .non-cert-section { display: none !important; }
   .app-main { max-width: none; padding: 0; margin: 0; }
   .card { border: none; box-shadow: none; padding: 0; margin: 0; }
   .certificate-box {
     border: 2px solid #36404D !important;
-    padding: 20px !important;
+    padding: 18px !important;
     margin: 0 !important;
     page-break-inside: avoid;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .cert-logo { height: 60px !important; }
+  .cert-summary-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    padding: 8px 0 !important;
+  }
+  .cert-summary-grid > div {
+    padding: 0 10px;
+    border-right: 1px solid #CBD5E1;
+  }
+  .cert-summary-grid > div:last-child { border-right: none; }
+  .cert-logo { height: 56px !important; }
   .cert-name-wrap { display: none !important; }
   .cert-print-name { display: block !important; }
 }
@@ -846,9 +1074,9 @@ body.is-embed .app-main {
         
         <span class="stat-pill" id="stat-progress" aria-live="polite">Voortgang: 0 / 0</span>
         <span class="stat-pill" id="stat-errors" aria-live="polite">Fouten: 0</span>
-        <button type="button" class="btn btn-sm" id="btn-glossary">Vaktermen</button>
-        <button type="button" class="btn btn-sm" id="btn-sound" aria-pressed="true">🔊 Geluid: Aan</button>
-        <button type="button" class="btn btn-sm" id="btn-reset">Opnieuw</button>
+        <button type="button" class="btn btn-sm" id="btn-glossary"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Vaktermen</span></button>
+        <button type="button" class="btn btn-sm" id="btn-sound" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span>Geluid: Aan</span></button>
+        <button type="button" class="btn btn-sm" id="btn-reset"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><span>Opnieuw</span></button>
       </div>
     </div>
   </header>
@@ -888,7 +1116,18 @@ document.addEventListener('DOMContentLoaded', function () {
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'kd23307_interieuradvies_state_v1';
+  const STORAGE_KEY = 'kd23307_interieuradvies_state_v2';
+
+  // Strakke inline SVG-iconen (vervangt systeem-emoji's)
+  const ICONS = {
+    soundOn: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>',
+    soundOff: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+    book: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    reset: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+    check: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+    warn: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    info: '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+  };
 
   // Fictieve casuswaarden voor beide klanten
   const CASES = {
@@ -912,13 +1151,17 @@ document.addEventListener('DOMContentLoaded', function () {
       montageExtraExcl: 95,
       paintExtraWallM2: 55,
       floorExtraM2: 31,
-      wensenTekst: 'Warm-Scandinavische sfeer (licht eiken, wol, saliegroen accent), zithoek voor 4 personen, eettafel voor 6 personen met warme hanglamp, thuiswerkplek bij daglicht, vrije looproutes (≥ 80 cm) en vrije deur/radiator.',
+      wensenLijst: [
+        'Warm-Scandinavische sfeer: licht eiken, geweven wol/linnen en saliegroen accent.',
+        'Zithoek voor 4 personen (hoekbank of 3-zits + hocker).',
+        'Eettafel voor 6 personen met warme hanglamp (2700 K, casuswaarde) erboven.',
+        'Compacte thuiswerkplek bij het zuidraam voor natuurlijk daglicht.',
+        'Vrije looproutes (≥ 80 cm), vrije deurdraaicirkel (90 cm) en vrije radiator (casuswaarden).',
+        'Maximaal totaalbudget: € 8.500 incl. 21% btw, levering en montage (casuswaarde).'
+      ],
       catalog: [
         {
-          id: 'bank',
-          role: 'zit',
-          required: true,
-          label: 'Zithoek (4 pers.)',
+          id: 'bank', role: 'zit', required: true, label: 'Zithoek (4 pers.)',
           variants: [
             { name: 'Hoekbank Nordik', w: 240, h: 150, priceExcl: 1450, leadWeeks: 3, shape: 'lsofa', color: '#8FA58E', note: 'Voorraad · levertijd 3 wk (casuswaarde)' },
             { name: '3-zits bank + hocker', w: 215, h: 100, priceExcl: 1320, leadWeeks: 3, shape: 'sofa', color: '#9BA89B', note: 'Compact · levertijd 3 wk (casuswaarde)' },
@@ -926,50 +1169,34 @@ document.addEventListener('DOMContentLoaded', function () {
           ]
         },
         {
-          id: 'tafel',
-          role: 'eet',
-          required: true,
-          label: 'Eethoek (6 pers.)',
+          id: 'tafel', role: 'eet', required: true, label: 'Eethoek (6 pers.)',
           variants: [
-            { name: 'Eettafel Rechthoek 6p + 6 stoelen', w: 180, h: 90, priceExcl: 1280, leadWeeks: 3, shape: 'dining-rect', color: '#C89F72', note: 'Eiken · incl. 6 stoelen (casuswaarde)' },
-            { name: 'Eettafel Ovaal 6p + 6 stoelen', w: 190, h: 100, priceExcl: 1420, leadWeeks: 3, shape: 'dining-oval', color: '#BC8F5F', note: 'Ovaal eiken · vloeiende loop (casuswaarde)' }
+            { name: 'Eettafel Rechthoek 6p + 6 stoelen', w: 180, h: 90, seats: 6, priceExcl: 1280, leadWeeks: 3, shape: 'dining-rect', color: '#C89F72', note: 'Eiken · incl. 6 stoelen (casuswaarde)' },
+            { name: 'Eettafel Ovaal 6p + 6 stoelen', w: 190, h: 100, seats: 6, priceExcl: 1420, leadWeeks: 3, shape: 'dining-oval', color: '#BC8F5F', note: 'Ovaal eiken · vloeiende loop (casuswaarde)' }
           ]
         },
         {
-          id: 'bureau',
-          role: 'werk',
-          required: true,
-          label: 'Thuiswerkplek',
+          id: 'bureau', role: 'werk', required: true, label: 'Thuiswerkplek',
           variants: [
-            { name: 'Bureau Compact + stoel', w: 120, h: 60, priceExcl: 340, leadWeeks: 2, shape: 'desk', color: '#D4B48C', note: 'Compact voor bij raam (casuswaarde)' },
+            { name: 'Bureau Compact + stoel', w: 120, h: 60, priceExcl: 340, leadWeeks: 2, shape: 'desk', color: '#D4B48C', note: 'Compact bij raam (casuswaarde)' },
             { name: 'Bureau Ruim + stoel', w: 140, h: 70, priceExcl: 430, leadWeeks: 2, shape: 'desk', color: '#C7A274', note: 'Extra werkblad (casuswaarde)' }
           ]
         },
         {
-          id: 'kast',
-          role: 'opberg',
-          required: false,
-          label: 'Opbergmeubel (optioneel)',
+          id: 'kast', role: 'opberg', required: false, label: 'Opbergmeubel (optioneel)',
           variants: [
             { name: 'Dressoir Laag Eik', w: 150, h: 45, priceExcl: 490, leadWeeks: 3, shape: 'cabinet', isTall: false, color: '#B88F64', note: 'Laag model · houdt zicht vrij (casuswaarde)' },
             { name: 'Boekenkast Hoog', w: 100, h: 40, priceExcl: 410, leadWeeks: 2, shape: 'cabinet-tall', isTall: true, color: '#9C744C', note: 'Hoog · niet direct voor raam (casuswaarde)' }
           ]
         },
         {
-          id: 'salontafel',
-          role: 'salon',
-          required: false,
-          label: 'Salontafel (optioneel)',
+          id: 'salontafel', role: 'salon', required: false, label: 'Salontafel (optioneel)',
           variants: [
             { name: 'Salontafel Eik', w: 100, h: 55, priceExcl: 190, leadWeeks: 2, shape: 'coffee', color: '#D9BC96', note: 'Optioneel bij zithoek (casuswaarde)' }
           ]
         },
         {
-          id: 'hanglamp',
-          role: 'licht',
-          required: true,
-          isCeiling: true,
-          label: 'Hanglamp Eethoek',
+          id: 'hanglamp', role: 'licht', required: true, isCeiling: true, label: 'Hanglamp Eethoek',
           variants: [
             { name: 'Hanglamp Warm Eik/Linnen', w: 50, h: 50, priceExcl: 210, leadWeeks: 2, shape: 'pendant', color: '#F59E0B', note: 'Plafondarmatuur boven eettafel (casuswaarde)' }
           ]
@@ -996,62 +1223,53 @@ document.addEventListener('DOMContentLoaded', function () {
       minDepthCm: 340,
       maxDepthCm: 440,
       heightCm: 265,
-      budgetInclBtw: 6800, // casuswaarde
-      maxOpleverWeek: 6,   // casuswaarde
+      budgetInclBtw: 6800,
+      maxOpleverWeek: 6,
       windowSide: 'West (middag-/avondzon)',
       montageBasisExcl: 280,
       montageExtraThresholdM2: 26,
       montageExtraExcl: 85,
       paintExtraWallM2: 48,
       floorExtraM2: 25,
-      wensenTekst: 'Modern-warm stadsappartement, volwaardige slaapbank voor logees, 4-persoons eettafel met warm hanglicht, compacte lees-/werkhoek bij daglicht, opbergkast, looproutes ≥ 80 cm en oplevering uiterlijk week 6.',
+      wensenLijst: [
+        'Modern-warm stadsappartement met rustige basiskleuren en natuurlijke materialen.',
+        'Volwaardige slaapbank voor wonen én logees.',
+        'Eettafel voor 4 personen met warme hanglamp (2700 K, casuswaarde).',
+        'Compacte lees-/werkhoek bij daglicht (westraam) + opbergkast.',
+        'Vrije looproutes (≥ 80 cm), vrije deur (90 cm) en vrije radiator (casuswaarden).',
+        'Budget ≤ € 6.800 incl. 21% btw en oplevering uiterlijk week 6 (casuswaarden).'
+      ],
       catalog: [
         {
-          id: 'slaapbank',
-          role: 'zit',
-          required: true,
-          label: 'Slaapbank (wonen + logeren)',
+          id: 'slaapbank', role: 'zit', required: true, label: 'Slaapbank (wonen + logeren)',
           variants: [
             { name: 'Slaapbank Compact', w: 210, h: 100, priceExcl: 1290, leadWeeks: 3, shape: 'sofa', color: '#6E8594', note: 'Voorraad · levertijd 3 wk (casuswaarde)' },
             { name: 'Slaapbank Lounge', w: 230, h: 110, priceExcl: 1540, leadWeeks: 4, shape: 'sofa', color: '#5A7384', note: 'Extra ligcomfort · levertijd 4 wk (casuswaarde)' }
           ]
         },
         {
-          id: 'eettafel4',
-          role: 'eet',
-          required: true,
-          label: 'Eethoek (4 pers.)',
+          id: 'eettafel4', role: 'eet', required: true, label: 'Eethoek (4 pers.)',
           variants: [
-            { name: 'Eettafel 4p Rechthoek + 4 stoelen', w: 140, h: 85, priceExcl: 940, leadWeeks: 3, shape: 'dining-rect', color: '#C89F72', note: 'Compact eiken · 4 stoelen (casuswaarde)' },
-            { name: 'Eettafel 4p Rond + 4 stoelen', w: 115, h: 115, priceExcl: 1020, leadWeeks: 3, shape: 'dining-oval', color: '#BC8F5F', note: 'Rond · extra loopruimte (casuswaarde)' }
+            { name: 'Eettafel 4p Rechthoek + 4 stoelen', w: 140, h: 85, seats: 4, priceExcl: 940, leadWeeks: 3, shape: 'dining-rect', color: '#C89F72', note: 'Compact eiken · 4 stoelen (casuswaarde)' },
+            { name: 'Eettafel 4p Rond + 4 stoelen', w: 115, h: 115, seats: 4, priceExcl: 1020, leadWeeks: 3, shape: 'dining-oval', color: '#BC8F5F', note: 'Rond · extra loopruimte (casuswaarde)' }
           ]
         },
         {
-          id: 'werkhoek',
-          role: 'werk',
-          required: true,
-          label: 'Lees-/werkhoek',
+          id: 'werkhoek', role: 'werk', required: true, label: 'Lees-/werkhoek',
           variants: [
             { name: 'Compact Bureau + stoel', w: 110, h: 55, priceExcl: 310, leadWeeks: 2, shape: 'desk', color: '#D4B48C', note: 'Compact bij daglicht (casuswaarde)' },
             { name: 'Leesfauteuil + laptoptafel', w: 95, h: 85, priceExcl: 360, leadWeeks: 2, shape: 'desk', color: '#C49A6C', note: 'Sfeervol lezen & werken (casuswaarde)' }
           ]
         },
         {
-          id: 'opbergkast',
-          role: 'opberg',
-          required: true,
-          label: 'Opbergkast',
+          id: 'opbergkast', role: 'opberg', required: true, label: 'Opbergkast',
           variants: [
             { name: 'Dressoir Compact', w: 130, h: 42, priceExcl: 420, leadWeeks: 3, shape: 'cabinet', isTall: false, color: '#B88F64', note: 'Laag model (casuswaarde)' },
             { name: 'Boekenkast Hoog', w: 90, h: 38, priceExcl: 370, leadWeeks: 2, shape: 'cabinet-tall', isTall: true, color: '#9C744C', note: 'Hoog · niet voor raam (casuswaarde)' }
           ]
         },
         {
-          id: 'hanglamp',
-          role: 'licht',
-          required: true,
-          isCeiling: true,
-          label: 'Hanglamp Eethoek',
+          id: 'hanglamp', role: 'licht', required: true, isCeiling: true, label: 'Hanglamp Eethoek',
           variants: [
             { name: 'Hanglamp Dimbaar Warm', w: 45, h: 45, priceExcl: 185, leadWeeks: 2, shape: 'pendant', color: '#F59E0B', note: 'Plafondarmatuur boven eettafel (casuswaarde)' }
           ]
@@ -1061,7 +1279,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   };
 
-  // Materialen, trends en licht (alle prijzen en drempels zijn casuswaarden)
   const MATERIALS = {
     trends: [
       { id: 'biophilic', name: 'Biophilic & natuurlijke rust', fitDeVries: true, fitBakker: true, badge: 'Natuurlijk · hout, wol & groen', desc: 'Verbindt daglicht, zachte aardetinten, hout en groen voor rust en welzijn.' },
@@ -1087,17 +1304,33 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   const GLOSSARY = [
-    { term: 'Schaal 1:50', uitleg: '1 cm op tekening komt overeen met 50 cm in werkelijkheid. Gangbaar voor plattegronden van woonruimten.' },
-    { term: 'Vrije looproute (casuswaarde ≥ 80 cm)', uitleg: 'Doorgangsruimte zodat bewoners zonder stoten langs meubels en door de deur kunnen lopen.' },
-    { term: 'Deurdraaicirkel (casuswaarde 90 cm)', uitleg: 'De kwartcirkel die een binnendeur nodig heeft om volledig te openen zonder tegen een meubel te botsen.' },
-    { term: 'Martindale (casuswaarde ≥ 25.000)', uitleg: 'Maat voor de slijtvastheid van meubelstof. Voor intensief woongebruik is een hoge waarde nodig.' },
-    { term: 'LRV (Lichtreflectiewaarde)', uitleg: 'Percentage licht dat een wandkleur weerkaatst (0% zwart tot 100% wit). Hogere LRV houdt een kamer licht en ruim.' },
-    { term: 'Kleurtemperatuur (Kelvin)', uitleg: 'Warm sfeerlicht rond 2700 K (zit-/eethoek) versus helder functioneel werklicht rond 3000–4000 K (bureau).' },
-    { term: 'Snijverlies (casuswaarde 8%)', uitleg: 'Extra m² vloermateriaal boven het netto oppervlak voor pas- en zaagwerk langs wanden en hoeken.' },
-    { term: 'Aanbetaling & 21% btw', uitleg: 'Particuliere offertes tonen altijd het totaal inclusief 21% btw en heldere leverings- en betalingsafspraken (casuswaarde: 30% aanbetaling).' },
-    { term: 'Werkplanning & afhankelijkheden', uitleg: 'Volgorde van vakmensen en levertijden: eerst stuc-/schilderwerk (droogtijd), dan vloer, dan meubellevering en afstyling.' },
-    { term: 'Opleverprotocol', uitleg: 'Eindcontrole samen met de klant tegen het definitieve ontwerp, inclusief vastleggen van gebreken, garantie en onderhoudsadvies.' }
+    { key: 'schaal', term: 'Schaal 1:50', uitleg: '1 cm op tekening komt overeen met 50 cm in werkelijkheid. Gangbaar voor plattegronden van woonruimten.' },
+    { key: 'looproute', term: 'Vrije looproute (casuswaarde ≥ 80 cm)', uitleg: 'Doorgangsruimte zodat bewoners zonder stoten langs meubels en vanaf de deur door de kamer kunnen lopen.' },
+    { key: 'deurdraaicirkel', term: 'Deurdraaicirkel (casuswaarde 90 cm)', uitleg: 'De kwartcirkel die een binnendeur nodig heeft om volledig te openen zonder tegen een meubel te botsen.' },
+    { key: 'martindale', term: 'Martindale (casuswaarde ≥ 25.000)', uitleg: 'Maat voor de slijtvastheid van meubelstof. Voor intensief woongebruik is een hoge waarde nodig.' },
+    { key: 'lrv', term: 'LRV (Lichtreflectiewaarde)', uitleg: 'Percentage licht dat een wandkleur weerkaatst (0% zwart tot 100% wit). Hogere LRV houdt een kamer licht en ruim.' },
+    { key: 'kelvin', term: 'Kleurtemperatuur (Kelvin)', uitleg: 'Warm sfeerlicht rond 2700 K (zit-/eethoek) versus helder functioneel werklicht rond 3000–4000 K (bureau).' },
+    { key: 'snijverlies', term: 'Snijverlies (casuswaarde 8%)', uitleg: 'Extra m² vloermateriaal boven het netto oppervlak voor pas- en zaagwerk langs wanden en hoeken.' },
+    { key: 'btw', term: 'Aanbetaling & 21% btw', uitleg: 'Particuliere offertes tonen altijd het totaal inclusief 21% btw en heldere leverings- en betalingsafspraken (casuswaarde: 30% aanbetaling).' },
+    { key: 'planning', term: 'Werkplanning & afhankelijkheden', uitleg: 'Volgorde van vakmensen en levertijden: eerst stuc-/schilderwerk (droogtijd), dan vloer, dan meubellevering en afstyling.' },
+    { key: 'opleverprotocol', term: 'Opleverprotocol', uitleg: 'Eindcontrole samen met de klant tegen het definitieve ontwerp, inclusief vastleggen van gebreken, garantie en onderhoudsadvies.' }
   ];
+
+  // Inline klikbare vakterm-chip helper
+  function termChip(key, label) {
+    return `<button type="button" class="term-chip" data-term="${key}" aria-label="Uitleg vakterm ${label}">${label}</button>`;
+  }
+
+  // 3-staps mini-instructiebalk helper
+  function guideStrip(s1, s2, s3) {
+    return `
+      <div class="guide-strip" aria-label="Korte werkinstructie">
+        <div class="guide-step"><span class="guide-num">1</span><span><strong>Wat zie je:</strong> ${s1}</span></div>
+        <div class="guide-step"><span class="guide-num">2</span><span><strong>Wat doe je:</strong> ${s2}</span></div>
+        <div class="guide-step"><span class="guide-num">3</span><span><strong>Goed als:</strong> ${s3}</span></div>
+      </div>
+    `;
+  }
 
   // Geluid via Web Audio API (subtiel & uitschakelbaar)
   const Sound = {
@@ -1112,9 +1345,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
         return this.ctx;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     },
     tone(freq, dur, type, vol, delay) {
       const ctx = this.ensure();
@@ -1141,16 +1372,11 @@ document.addEventListener('DOMContentLoaded', function () {
   function formatEuro(amount) {
     return '€ ' + Number(amount).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
-
   function formatEuroRound(amount) {
     return '€ ' + Math.round(amount).toLocaleString('nl-NL');
   }
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
-  function clone(obj) {
-    return JSON.parse(JSON.stringify(obj));
-  }
-
-  // Standaard doorlopende projectstatus (De Vries)
   function createDefaultDeVriesState() {
     const c = CASES.devries;
     return {
@@ -1170,40 +1396,33 @@ document.addEventListener('DOMContentLoaded', function () {
   function loadSharedState() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return Object.assign(createDefaultDeVriesState(), parsed);
-      }
-    } catch (e) { /* geen storage in sandboxed iframe */ }
+      if (raw) return Object.assign(createDefaultDeVriesState(), JSON.parse(raw));
+    } catch (e) { /* sandboxed */ }
     return createDefaultDeVriesState();
   }
 
   function saveSharedState(st) {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-    } catch (e) { /* negeer */ }
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) { /* negeer */ }
   }
 
-  // Dynamische kamer-elementen (deur, radiator, raam, elektra) meeschalend met L x B
   function getRoomFeatures(caseKey, widthCm, depthCm) {
     const doorX = caseKey === 'bakker' ? 30 : 40;
-    const doorW = 90; // casuswaarde
+    const doorW = 90;
     const radW = caseKey === 'bakker' ? 120 : 140;
     const radX = Math.max(doorX + doorW + 40, widthCm - radW - 70);
     const winX1 = 100;
     const winX2 = Math.max(winX1 + 180, widthCm - 100);
     return {
       door: { x: doorX, y: 0, w: doorW, swingR: doorW },
-      radiator: { x: radX, y: 0, w: radW, d: 14, clearanceD: 34 },
+      radiator: { x: radX, y: 0, w: radW, d: 16, clearanceD: 34 },
       window: { x1: winX1, x2: winX2, y: depthCm, daylightDepth: 220 },
       elektra: [
         { id: 'plafond', label: 'Plafondpunt eethoek', x: Math.round(widthCm * 0.72), y: Math.round(depthCm * 0.45) },
-        { id: 'wand', label: 'Wandcontact werkhoek', x: widthCm - 14, y: depthCm - 70 }
+        { id: 'wand', label: 'Wandcontact werkhoek', x: widthCm - 18, y: depthCm - 72 }
       ]
     };
   }
 
-  // Effectieve afmeting van een meubel inclusief rotatie
   function getItemBox(caseKey, item) {
     const cfg = CASES[caseKey];
     const cat = cfg.catalog.find(c => c.id === item.id);
@@ -1213,25 +1432,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const w = rotated ? v.h : v.w;
     const h = rotated ? v.w : v.h;
     return {
-      id: item.id,
-      role: cat.role,
-      label: cat.label,
-      variant: v,
-      isCeiling: !!cat.isCeiling,
-      isTall: !!v.isTall,
-      x: item.x,
-      y: item.y,
-      w: w,
-      h: h,
-      rot: item.rot
+      id: item.id, role: cat.role, label: cat.label, variant: v,
+      isCeiling: !!cat.isCeiling, isTall: !!v.isTall,
+      x: item.x, y: item.y, w: w, h: h, rot: item.rot
     };
   }
 
-  // Reactieve prijs- én planningsberekening op basis van actuele maten, meubels en materialen
   function computeMetrics(caseKey, widthCm, depthCm, items, matChoice) {
     const cfg = CASES[caseKey];
     const floorM2 = +((widthCm / 100) * (depthCm / 100)).toFixed(2);
-    const floorOrderM2 = Math.ceil(floorM2 * 1.08); // 8% snijverlies (casuswaarde)
+    const floorOrderM2 = Math.ceil(floorM2 * 1.08);
     const wallGrossM2 = 2 * ((widthCm / 100) + (depthCm / 100)) * (cfg.heightCm / 100);
     const wallNetM2 = Math.max(18, Math.round(wallGrossM2 - 8.5));
 
@@ -1243,7 +1453,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const wallExcl = wallNetM2 * wallMat.priceM2Excl;
 
     let furnitureExcl = 0;
-    let maxLeadWeeks = 3; // casuswaarde standaard
+    let maxLeadWeeks = 3;
     (items || []).forEach(it => {
       const box = getItemBox(caseKey, it);
       if (box) {
@@ -1259,41 +1469,22 @@ document.addEventListener('DOMContentLoaded', function () {
     const subtotalExcl = floorExcl + wallExcl + furnitureExcl + fabricSurcharge + montageExcl;
     const btw = +(subtotalExcl * 0.21).toFixed(2);
     const totalIncl = +(subtotalExcl + btw).toFixed(2);
-    const deposit30 = +(totalIncl * 0.30).toFixed(2); // 30% aanbetaling (casuswaarde)
+    const deposit30 = +(totalIncl * 0.30).toFixed(2);
 
-    // Doorwerking van maatwijziging naar werkplanning (casuswaarden)
     const paintDays = wallNetM2 > cfg.paintExtraWallM2 ? 3 : 2;
     const floorDays = floorM2 > cfg.floorExtraM2 ? 2 : 1;
-    const totalExecDays = paintDays + floorDays + 2; // +1 elektra/licht, +1 levering/afstyling
+    const totalExecDays = paintDays + floorDays + 2;
     const earliestDeliveryWeek = Math.min(6, maxLeadWeeks + 1);
 
     return {
-      widthCm,
-      depthCm,
-      floorM2,
-      floorOrderM2,
-      wallNetM2,
-      floorMat,
-      wallMat,
-      fabricMat,
-      floorExcl,
-      wallExcl,
-      furnitureExcl,
-      fabricSurcharge,
-      montageExcl,
-      extraMontage,
-      subtotalExcl,
-      btw,
-      totalIncl,
-      deposit30,
+      widthCm, depthCm, floorM2, floorOrderM2, wallNetM2,
+      floorMat, wallMat, fabricMat,
+      floorExcl, wallExcl, furnitureExcl, fabricSurcharge, montageExcl, extraMontage,
+      subtotalExcl, btw, totalIncl, deposit30,
       budgetIncl: cfg.budgetInclBtw,
       withinBudget: totalIncl <= cfg.budgetInclBtw,
       budgetDiff: +(cfg.budgetInclBtw - totalIncl).toFixed(2),
-      paintDays,
-      floorDays,
-      totalExecDays,
-      maxLeadWeeks,
-      earliestDeliveryWeek
+      paintDays, floorDays, totalExecDays, maxLeadWeeks, earliestDeliveryWeek
     };
   }
 
@@ -1310,7 +1501,6 @@ document.addEventListener('DOMContentLoaded', function () {
     return (dx * dx + dy * dy) < (r * r - 1);
   }
 
-  // Volledige programmatische plattegrondvalidatie (accepteert meerdere geldige ontwerpen!)
   function validateFloorPlan(caseKey, widthCm, depthCm, items, matChoice) {
     const cfg = CASES[caseKey];
     const feat = getRoomFeatures(caseKey, widthCm, depthCm);
@@ -1319,28 +1509,26 @@ document.addEventListener('DOMContentLoaded', function () {
     const metrics = computeMetrics(caseKey, widthCm, depthCm, items, matChoice);
 
     const issues = [];
-    const itemErrors = {}; // itemId -> [messages]
+    const itemErrors = {};
     function flag(itemId, msg) {
       if (!itemErrors[itemId]) itemErrors[itemId] = [];
-      itemErrors[itemId].push(msg);
+      if (!itemErrors[itemId].includes(msg)) itemErrors[itemId].push(msg);
     }
 
-    // 1. Verplichte functies aanwezig
     const missingRoles = cfg.catalog.filter(c => c.required && !items.some(i => i.id === c.id));
     const hasAllRequired = missingRoles.length === 0;
-    if (!hasAllRequired) {
-      issues.push({ key: 'required', ok: false, text: 'Nog te plaatsen: ' + missingRoles.map(m => m.label).join(', ') + '.' });
-    } else {
-      issues.push({ key: 'required', ok: true, text: 'Alle verplichte klantfuncties zijn op de plattegrond geplaatst.' });
-    }
+    issues.push({
+      key: 'required', ok: hasAllRequired,
+      text: hasAllRequired
+        ? 'Alle verplichte klantfuncties zijn geplaatst.'
+        : 'Nog te plaatsen: ' + missingRoles.map(m => m.label).join(', ') + '.'
+    });
 
-    // 2. Binnen wanden & geen botsingen
-    let outOfBounds = false;
-    let overlaps = false;
+    let outOfBounds = false, overlaps = false;
     floorBoxes.forEach(b => {
       if (b.x < 0 || b.y < 0 || b.x + b.w > widthCm || b.y + b.h > depthCm) {
         outOfBounds = true;
-        flag(b.id, 'Steekt buiten de kamerwanden.');
+        flag(b.id, 'Steekt buiten de wanden — schuif terug naar binnen.');
       }
     });
     for (let i = 0; i < floorBoxes.length; i++) {
@@ -1353,38 +1541,32 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
     issues.push({
-      key: 'bounds',
-      ok: !outOfBounds && !overlaps,
+      key: 'bounds', ok: !outOfBounds && !overlaps,
       text: !outOfBounds && !overlaps
-        ? 'Geen meubelbotsingen; alle elementen passen binnen de actuele kamermaat (' + widthCm + '×' + depthCm + ' cm).'
-        : (outOfBounds ? 'Minstens één meubel steekt buiten de kamerwanden.' : 'Meubels overlappen elkaar — verplaats of roteer het gemarkeerde meubel.')
+        ? 'Geen meubelbotsingen binnen de actuele maat (' + widthCm + '×' + depthCm + ' cm).'
+        : (outOfBounds ? 'Minstens één meubel steekt buiten de kamerwanden.' : 'Meubels overlappen elkaar — verplaats of roteer.')
     });
 
-    // 3. Deurdraaicirkel (90 cm casuswaarde) & radiatorzone (34 cm incl. 20 cm vrije ruimte)
-    let doorBlocked = false;
-    let radBlocked = false;
+    let doorBlocked = false, radBlocked = false;
     const radZone = { x: feat.radiator.x, y: 0, w: feat.radiator.w, h: feat.radiator.clearanceD };
     floorBoxes.forEach(b => {
-      // Kwartcirkel deur: scharnier (door.x, 0), straal 90 cm binnen x >= door.x en y >= 0
       const doorRect = { x: feat.door.x, y: 0, w: feat.door.swingR, h: feat.door.swingR };
       if (rectsOverlap(b, doorRect, 1) && circleIntersectsRect(feat.door.x, 0, feat.door.swingR, b)) {
         doorBlocked = true;
-        flag(b.id, 'Blokkeert de deurdraaicirkel (90 cm, casuswaarde).');
+        flag(b.id, 'Blokkeert deurdraaicirkel (90 cm, casuswaarde) — schuif omlaag/opzij.');
       }
       if (rectsOverlap(b, radZone, 1)) {
         radBlocked = true;
-        flag(b.id, 'Blokkeert de radiator en warmteafgifte (casuswaarde).');
+        flag(b.id, 'Blokkeert de radiatorzone — verplaats omlaag voor vrije warmteafgifte.');
       }
     });
     issues.push({
-      key: 'doorRad',
-      ok: !doorBlocked && !radBlocked,
+      key: 'doorRad', ok: !doorBlocked && !radBlocked,
       text: !doorBlocked && !radBlocked
-        ? 'Deurdraaicirkel (90 cm) en radiatorzone blijven vrij (casuswaarden).'
-        : (doorBlocked ? 'De binnendeur kan niet vrij openen (90 cm draaicirkel, casuswaarde).' : 'Een meubel staat tegen of voor de radiator (warmteverlies).')
+        ? 'Deurdraaicirkel (90 cm) en radiatorzone zijn vrij (casuswaarden).'
+        : (doorBlocked ? 'De binnendeur kan niet vrij openen (90 cm draaicirkel, casuswaarde).' : 'Een meubel blokkeert de radiator (warmteverlies).')
     });
 
-    // 4. Echte 80 cm looproute-BFS op 20 cm rooster (accepteert elke indeling met ≥ 80 cm doorgang!)
     const step = 20;
     const cols = Math.floor((widthCm - 80) / step) + 1;
     const rows = Math.floor((depthCm - 80) / step) + 1;
@@ -1402,7 +1584,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
     const queue = [];
-    // Start bij deuringang (net onder de deur, x rond door.x..door.x+20, y rond 80..120)
     const startCols = [Math.floor(feat.door.x / step), Math.floor((feat.door.x + 20) / step), Math.floor((feat.door.x + 40) / step)];
     const startRows = [Math.floor(80 / step), Math.floor(100 / step), Math.floor(120 / step)];
     startRows.forEach(sr => {
@@ -1424,10 +1605,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }
     }
-    // Check of zit-, eet- en werkfunctie allemaal bereikbaar zijn via deze 80 cm looproute
-    const keyRoles = ['zit', 'eet', 'werk'];
     const unreachable = [];
-    keyRoles.forEach(role => {
+    ['zit', 'eet', 'werk'].forEach(role => {
       const target = floorBoxes.find(b => b.role === role);
       if (!target) return;
       let reached = false;
@@ -1435,36 +1614,31 @@ document.addEventListener('DOMContentLoaded', function () {
         for (let c = 0; c < cols && !reached; c++) {
           if (!visited[r][c]) continue;
           const cellBox = { x: c * step, y: r * step, w: 80, h: 80 };
-          // Binnen 30 cm van het meubel kunnen staan met 80 cm loopruimte
           const expanded = { x: target.x - 30, y: target.y - 30, w: target.w + 60, h: target.h + 60 };
           if (rectsOverlap(cellBox, expanded, 0)) reached = true;
         }
       }
       if (!reached) {
         unreachable.push(target.label);
-        flag(target.id, 'Niet bereikbaar via vrije looproute ≥ 80 cm (casuswaarde).');
+        flag(target.id, 'Looproute < 80 cm (casuswaarde) — maak meer ruimte vrij.');
       }
     });
-    const walkwayOk = queue.length === 0 && visited.some(row => row.some(Boolean)) && unreachable.length === 0;
+    const walkwayOk = visited.some(row => row.some(Boolean)) && unreachable.length === 0;
     issues.push({
-      key: 'walkway',
-      ok: walkwayOk,
+      key: 'walkway', ok: walkwayOk,
       text: walkwayOk
-        ? 'Vrije looproute ≥ 80 cm (casuswaarde) vanaf de deur naar zit-, eet- en werkzone.'
-        : (unreachable.length
-          ? 'Looproute te smal (< 80 cm, casuswaarde) naar: ' + unreachable.join(', ') + '.'
-          : 'Ingangszone achter de deur is te krap (< 80 cm looproute, casuswaarde).')
+        ? 'Vrije looproute ≥ 80 cm (casuswaarde) naar zit-, eet- en werkzone.'
+        : (unreachable.length ? 'Looproute te smal (< 80 cm, casuswaarde) naar: ' + unreachable.join(', ') + '.' : 'Ingangszone achter deur is te krap (< 80 cm, casuswaarde).')
     });
 
-    // 5. Daglichtcheck werkplek & raam niet geblokkeerd door hoge kast
     const deskBox = floorBoxes.find(b => b.role === 'werk');
     let daylightOk = true;
     let daylightMsg = 'Werkplek profiteert van daglicht en raam blijft vrij (casuswaarde).';
     if (deskBox) {
       if (deskBox.y + deskBox.h < depthCm - feat.window.daylightDepth) {
         daylightOk = false;
-        daylightMsg = 'Thuiswerkplek staat te ver van het raam (> 220 cm, casuswaarde): weinig daglicht.';
-        flag(deskBox.id, 'Plaats dichter bij het raam voor natuurlijk daglicht.');
+        daylightMsg = 'Werkplek staat te ver van het raam (> 220 cm, casuswaarde): weinig daglicht.';
+        flag(deskBox.id, 'Verplaats dichter naar de raamwand voor daglicht.');
       }
     } else {
       daylightOk = false;
@@ -1473,13 +1647,12 @@ document.addEventListener('DOMContentLoaded', function () {
     floorBoxes.forEach(b => {
       if (b.isTall && (b.y + b.h > depthCm - 55) && b.x < feat.window.x2 && (b.x + b.w > feat.window.x1)) {
         daylightOk = false;
-        daylightMsg = 'Hoge kast staat direct voor het raam en blokkeert het daglicht.';
-        flag(b.id, 'Hoge kast blokkeert het raam — verplaats naar dichte wand of kies laag dressoir.');
+        daylightMsg = 'Hoge kast staat voor het raam en blokkeert het daglicht.';
+        flag(b.id, 'Hoge kast blokkeert het raam — zet tegen dichte wand of kies laag dressoir.');
       }
     });
     issues.push({ key: 'daylight', ok: daylightOk, text: daylightMsg });
 
-    // 6. Hanglamp boven eettafel
     const lampBox = boxes.find(b => b.isCeiling);
     const diningBox = floorBoxes.find(b => b.role === 'eet');
     let lampOk = false;
@@ -1487,37 +1660,178 @@ document.addEventListener('DOMContentLoaded', function () {
       const lx = lampBox.x + lampBox.w / 2;
       const ly = lampBox.y + lampBox.h / 2;
       lampOk = lx >= diningBox.x - 15 && lx <= diningBox.x + diningBox.w + 15 && ly >= diningBox.y - 15 && ly <= diningBox.y + diningBox.h + 15;
-      if (!lampOk) flag(lampBox.id, 'Hangt niet boven de eettafel.');
+      if (!lampOk) flag(lampBox.id, 'Sleep of verplaats boven het eettafelblad.');
     }
     issues.push({
-      key: 'lamp',
-      ok: lampOk,
-      text: lampOk
-        ? 'Hanglamp hangt functioneel boven de eettafel.'
-        : 'Plaats de hanglamp boven het tafelblad van de eettafel.'
+      key: 'lamp', ok: lampOk,
+      text: lampOk ? 'Hanglamp hangt functioneel boven de eettafel.' : 'Plaats de hanglamp boven het blad van de eettafel.'
     });
 
-    // 7. Budgetcheck (incl. vloer/wand/montage/21% btw)
     issues.push({
-      key: 'budget',
-      ok: metrics.withinBudget,
+      key: 'budget', ok: metrics.withinBudget,
       text: metrics.withinBudget
-        ? 'Totale richtprijs ' + formatEuro(metrics.totalIncl) + ' blijft binnen budget ' + formatEuroRound(metrics.budgetIncl) + ' (casuswaarde).'
+        ? 'Richtprijs ' + formatEuro(metrics.totalIncl) + ' blijft binnen ' + formatEuroRound(metrics.budgetIncl) + ' (casuswaarde).'
         : 'Budget overschreden met ' + formatEuro(-metrics.budgetDiff) + ' — kies compactere variant of pas materiaal/maat aan.'
     });
 
-    const allOk = issues.every(i => i.ok);
-    return { allOk, issues, itemErrors, metrics, visited, step, cols, rows, feat };
+    return { allOk: issues.every(i => i.ok), issues, itemErrors, metrics, visited, step, cols, rows, feat };
   }
 
-  // Herbruikbare interactieve 1:50 SVG-plattegrondcomponent (muis, touch én toetsenbord!)
+  // Gedeelde SVG-patronen (eiken vloerplanken, waarschuwingsarcering, zachte schaduw)
+  function renderSvgDefs(prefix, floorTint) {
+    const base = floorTint || '#F7F2E9';
+    return `
+      <defs>
+        <pattern id="${prefix}-planks" width="90" height="22" patternUnits="userSpaceOnUse">
+          <rect width="90" height="22" fill="${base}"/>
+          <line x1="0" y1="21.5" x2="90" y2="21.5" stroke="rgba(120,90,55,0.13)" stroke-width="1"/>
+          <line x1="45" y1="0" x2="45" y2="22" stroke="rgba(120,90,55,0.08)" stroke-width="1"/>
+        </pattern>
+        <pattern id="${prefix}-errhatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="12" stroke="rgba(194,65,12,0.34)" stroke-width="4"/>
+        </pattern>
+        <filter id="${prefix}-shadow" x="-10%" y="-10%" width="125%" height="125%">
+          <feDropShadow dx="1.5" dy="2.5" stdDeviation="2.5" flood-color="#36404D" flood-opacity="0.16"/>
+        </filter>
+      </defs>
+    `;
+  }
+
+  function getFloorBlueprintTint(floorId) {
+    if (floorId === 'pvc-warm') return '#F5EBD9';
+    if (floorId === 'gietvloer') return '#EDF1F5';
+    return '#FBF7F0'; // lamel-eik / standaard warm licht eiken
+  }
+
+  function getSofaFabricColor(fabricId) {
+    if (fabricId === 'chenille') return '#A39887';
+    if (fabricId === 'zijdelinnen') return '#CFC3B0';
+    if (fabricId === 'wolmix') return '#8FA58E';
+    return null;
+  }
+
+  // Architectonische 1:50 meubelsymbolen met echte 4-standige rotatie (0/90/180/270°)
+  function renderFurnitureGraphic(box, fabricOverride) {
+    const s = box.variant.shape;
+    const vw = box.variant.w, vh = box.variant.h;
+    const rot = ((box.rot || 0) % 360 + 360) % 360;
+    const fill = ((s === 'lsofa' || s === 'sofa') && fabricOverride) ? fabricOverride : box.variant.color;
+
+    let inner = '';
+    if (s === 'pendant') {
+      inner = `
+        <circle cx="${vw / 2}" cy="${vh / 2}" r="${vw / 2 - 2}" fill="rgba(245,158,11,0.20)" stroke="#D97706" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <circle cx="${vw / 2}" cy="${vh / 2}" r="${vw * 0.28}" fill="rgba(251,191,36,0.45)" stroke="#B45309" stroke-width="2"/>
+        <circle cx="${vw / 2}" cy="${vh / 2}" r="5" fill="#92400E"/>
+      `;
+    } else if (s === 'dining-rect') {
+      const seats = box.variant.seats || 6;
+      const perSide = Math.floor(seats / 2);
+      const spacing = (vw - 24) / perSide;
+      let chairs = '';
+      for (let i = 0; i < perSide; i++) {
+        const cx = 12 + spacing * i + spacing / 2 - 14;
+        chairs += `<rect x="${cx}" y="2" width="28" height="13" rx="4" fill="#E6D5BE" stroke="#5C442B" stroke-width="1.5"/>`;
+        chairs += `<rect x="${cx}" y="${vh - 15}" width="28" height="13" rx="4" fill="#E6D5BE" stroke="#5C442B" stroke-width="1.5"/>`;
+      }
+      inner = `
+        ${chairs}
+        <rect x="8" y="15" width="${vw - 16}" height="${vh - 30}" rx="5" fill="${fill}" stroke="#5C442B" stroke-width="2.2"/>
+        <line x1="16" y1="${vh / 2}" x2="${vw - 16}" y2="${vh / 2}" stroke="rgba(92,68,43,0.22)" stroke-width="1.2"/>
+      `;
+    } else if (s === 'dining-oval') {
+      const seats = box.variant.seats || 6;
+      let chairs = '';
+      for (let i = 0; i < seats; i++) {
+        const ang = (Math.PI * 2 * i) / seats;
+        const cx = vw / 2 + Math.cos(ang) * (vw * 0.42);
+        const cy = vh / 2 + Math.sin(ang) * (vh * 0.42);
+        chairs += `<circle cx="${cx}" cy="${cy}" r="11" fill="#E6D5BE" stroke="#5C442B" stroke-width="1.5"/>`;
+      }
+      inner = `
+        ${chairs}
+        <ellipse cx="${vw / 2}" cy="${vh / 2}" rx="${vw * 0.39}" ry="${vh * 0.39}" fill="${fill}" stroke="#5C442B" stroke-width="2.2"/>
+      `;
+    } else if (s === 'lsofa') {
+      const arm = Math.min(vw, vh) * 0.50;
+      inner = `
+        <path d="M2,2 H${vw - 2} V${arm} H${arm} V${vh - 2} H2 Z" fill="${fill}" stroke="#36404D" stroke-width="2.4"/>
+        <rect x="6" y="6" width="${vw - 12}" height="18" rx="4" fill="rgba(255,255,255,0.24)" stroke="rgba(54,64,77,0.35)" stroke-width="1.2"/>
+        <rect x="6" y="24" width="18" height="${vh - 30}" rx="4" fill="rgba(255,255,255,0.24)" stroke="rgba(54,64,77,0.35)" stroke-width="1.2"/>
+        <line x1="${arm}" y1="24" x2="${arm}" y2="${arm}" stroke="rgba(54,64,77,0.3)" stroke-width="1.4"/>
+        <line x1="${arm + (vw - arm) / 2}" y1="24" x2="${arm + (vw - arm) / 2}" y2="${arm}" stroke="rgba(54,64,77,0.3)" stroke-width="1.4"/>
+        <line x1="24" y1="${arm + (vh - arm) / 2}" x2="${arm}" y2="${arm + (vh - arm) / 2}" stroke="rgba(54,64,77,0.3)" stroke-width="1.4"/>
+        <rect x="26" y="14" width="22" height="16" rx="4" fill="#E8DEC8" stroke="#5A6675" stroke-width="1" transform="rotate(-12 37 22)"/>
+        <rect x="${vw - 36}" y="14" width="20" height="15" rx="4" fill="#E8DEC8" stroke="#5A6675" stroke-width="1" transform="rotate(14 ${vw - 26} 21)"/>
+      `;
+    } else if (s === 'sofa') {
+      inner = `
+        <rect x="2" y="2" width="${vw - 4}" height="${vh - 4}" rx="8" fill="${fill}" stroke="#36404D" stroke-width="2.4"/>
+        <rect x="6" y="6" width="14" height="${vh - 12}" rx="4" fill="rgba(54,64,77,0.16)"/>
+        <rect x="${vw - 20}" y="6" width="14" height="${vh - 12}" rx="4" fill="rgba(54,64,77,0.16)"/>
+        <rect x="22" y="6" width="${vw - 44}" height="18" rx="4" fill="rgba(255,255,255,0.26)"/>
+        <line x1="${vw * 0.37}" y1="24" x2="${vw * 0.37}" y2="${vh - 6}" stroke="rgba(54,64,77,0.3)" stroke-width="1.4"/>
+        <line x1="${vw * 0.63}" y1="24" x2="${vw * 0.63}" y2="${vh - 6}" stroke="rgba(54,64,77,0.3)" stroke-width="1.4"/>
+      `;
+    } else if (s === 'desk') {
+      inner = `
+        <rect x="2" y="2" width="${vw - 4}" height="${Math.max(24, vh - 18)}" rx="4" fill="${fill}" stroke="#4A3B2C" stroke-width="2"/>
+        <rect x="${vw / 2 - 20}" y="8" width="40" height="14" rx="2" fill="#36404D" opacity="0.78"/>
+        <circle cx="${vw / 2}" cy="${vh - 9}" r="11" fill="#64748B" stroke="#36404D" stroke-width="1.5"/>
+      `;
+    } else if (s === 'cabinet-tall') {
+      inner = `
+        <rect x="2" y="2" width="${vw - 4}" height="${vh - 4}" rx="3" fill="${fill}" stroke="#36404D" stroke-width="2.4"/>
+        <line x1="4" y1="4" x2="${vw - 4}" y2="${vh - 4}" stroke="rgba(255,255,255,0.38)" stroke-width="1.8"/>
+        <line x1="${vw - 4}" y1="4" x2="4" y2="${vh - 4}" stroke="rgba(255,255,255,0.38)" stroke-width="1.8"/>
+      `;
+    } else if (s === 'coffee') {
+      inner = `
+        <rect x="2" y="2" width="${vw - 4}" height="${vh - 4}" rx="10" fill="${fill}" stroke="#5C442B" stroke-width="2"/>
+        <circle cx="${vw * 0.3}" cy="${vh * 0.5}" r="9" fill="rgba(255,255,255,0.45)" stroke="#8B6F4E" stroke-width="1"/>
+      `;
+    } else {
+      inner = `
+        <rect x="2" y="2" width="${vw - 4}" height="${vh - 4}" rx="4" fill="${fill}" stroke="#4A3B2C" stroke-width="2"/>
+        <line x1="${vw * 0.33}" y1="4" x2="${vw * 0.33}" y2="${vh - 4}" stroke="rgba(74,59,44,0.35)" stroke-width="1.2"/>
+        <line x1="${vw * 0.66}" y1="4" x2="${vw * 0.66}" y2="${vh - 4}" stroke="rgba(74,59,44,0.35)" stroke-width="1.2"/>
+      `;
+    }
+
+    let tf = '';
+    if (rot === 90) tf = `translate(${vh}, 0) rotate(90)`;
+    else if (rot === 180) tf = `translate(${vw}, ${vh}) rotate(180)`;
+    else if (rot === 270) tf = `translate(0, ${vw}) rotate(270)`;
+
+    const tallBadge = s === 'cabinet-tall'
+      ? `<rect x="${box.w - 38}" y="4" width="34" height="14" rx="3" fill="#36404D"/><text x="${box.w - 21}" y="14" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">HOOG</text>`
+      : '';
+
+    return (tf ? `<g transform="${tf}">${inner}</g>` : inner) + tallBadge;
+  }
+
+  // Radiator met zichtbare ribben
+  function renderRadiatorSvg(rad) {
+    let ribs = '';
+    for (let rx = rad.x + 8; rx < rad.x + rad.w - 4; rx += 10) {
+      ribs += `<line x1="${rx}" y1="2" x2="${rx}" y2="${rad.d - 2}" stroke="#CBD5E1" stroke-width="2"/>`;
+    }
+    return `
+      <rect x="${rad.x}" y="0" width="${rad.w}" height="${rad.clearanceD}" fill="rgba(217,119,6,0.09)" stroke="#B45309" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <rect x="${rad.x}" y="0" width="${rad.w}" height="${rad.d}" rx="2" fill="#475569"/>
+      ${ribs}
+      <text x="${rad.x + rad.w / 2}" y="29" text-anchor="middle" font-size="11.5" fill="#92400E" font-weight="700">Radiator vrij</text>
+    `;
+  }
+
+  // Gebalanceerde 1:50 SVG-plattegrondeditor (P1+P2+P3 verbeterd!)
   function createFloorPlanEditor(options) {
     const container = options.container;
     const caseKey = options.caseKey;
-    const state = options.state; // { widthCm, depthCm, items, floorId, wallId, fabricId }
+    const state = options.state;
     const onChange = options.onChange || function () {};
-    const onMistake = options.onMistake || function () {};
     const allowDimEdit = options.allowDimEdit !== false;
+    const showMetricsStrip = options.showMetricsStrip !== false;
 
     const cfg = CASES[caseKey];
     let selectedId = state.items[0] ? state.items[0].id : null;
@@ -1530,10 +1844,8 @@ document.addEventListener('DOMContentLoaded', function () {
       const item = state.items.find(i => i.id === selectedId);
       if (!item) return;
       const box = getItemBox(caseKey, item);
-      const nx = Math.max(-20, Math.min(state.widthCm - box.w + 20, snap10(item.x + dx)));
-      const ny = Math.max(-20, Math.min(state.depthCm - box.h + 20, snap10(item.y + dy)));
-      item.x = nx;
-      item.y = ny;
+      item.x = Math.max(-20, Math.min(state.widthCm - box.w + 20, snap10(item.x + dx)));
+      item.y = Math.max(-20, Math.min(state.depthCm - box.h + 20, snap10(item.y + dy)));
       Sound.click();
       render();
       onChange(getValidation());
@@ -1573,7 +1885,6 @@ document.addEventListener('DOMContentLoaded', function () {
         const cat = cfg.catalog.find(c => c.id === catId);
         const vIdx = typeof variantIdx === 'number' ? variantIdx : 0;
         const v = cat.variants[vIdx];
-        // Slimme vrije startpositie zodat meubel niet direct in de deur valt
         let sx = snap10(Math.min(state.widthCm - v.w - 20, Math.max(20, state.widthCm / 2 - v.w / 2)));
         let sy = snap10(Math.min(state.depthCm - v.h - 20, Math.max(110, state.depthCm / 2 - v.h / 2)));
         if (cat.isCeiling) {
@@ -1602,11 +1913,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function changeDim(axis, delta) {
-      if (axis === 'w') {
-        state.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, state.widthCm + delta));
-      } else {
-        state.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, state.depthCm + delta));
-      }
+      if (axis === 'w') state.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, state.widthCm + delta));
+      else state.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, state.depthCm + delta));
       Sound.click();
       render();
       onChange(getValidation());
@@ -1616,59 +1924,27 @@ document.addEventListener('DOMContentLoaded', function () {
       return validateFloorPlan(caseKey, state.widthCm, state.depthCm, state.items, state);
     }
 
-    function renderFurnitureGraphic(box) {
-      const s = box.variant.shape;
-      const w = box.w, h = box.h;
-      const fill = box.variant.color;
-      if (s === 'pendant') {
-        return `<circle cx="${w / 2}" cy="${h / 2}" r="${w / 2 - 4}" fill="rgba(245,158,11,0.22)" stroke="#D97706" stroke-width="3" stroke-dasharray="6 4"/>
-                <circle cx="${w / 2}" cy="${h / 2}" r="9" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>`;
-      }
-      if (s === 'dining-oval') {
-        return `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 4}" ry="${h / 2 - 4}" fill="${fill}" stroke="#5C442B" stroke-width="2.5"/>`;
-      }
-      if (s === 'lsofa') {
-        // Eenvoudige L-vorm herkenbaar als hoekbank
-        const arm = Math.min(w, h) * 0.48;
-        return `<path d="M2,2 H${w - 2} V${arm} H${arm} V${h - 2} H2 Z" fill="${fill}" stroke="#36404D" stroke-width="2.5" rx="6"/>`;
-      }
-      if (s === 'sofa') {
-        return `<rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="8" fill="${fill}" stroke="#36404D" stroke-width="2.5"/>
-                <rect x="8" y="8" width="${w - 16}" height="18" rx="4" fill="rgba(255,255,255,0.25)"/>`;
-      }
-      if (s === 'desk') {
-        return `<rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="4" fill="${fill}" stroke="#4A3B2C" stroke-width="2"/>
-                <rect x="${w / 2 - 18}" y="8" width="36" height="12" rx="2" fill="#36404D" opacity="0.65"/>`;
-      }
-      if (s === 'cabinet-tall') {
-        return `<rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="3" fill="${fill}" stroke="#36404D" stroke-width="2.5"/>
-                <line x1="2" y1="2" x2="${w - 2}" y2="${h - 2}" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2"/>
-                <line x1="${w - 2}" y1="2" x2="2" y2="${h - 2}" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2"/>`;
-      }
-      return `<rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="5" fill="${fill}" stroke="#4A3B2C" stroke-width="2.2"/>`;
-    }
-
     function render() {
       const val = getValidation();
       const feat = val.feat;
       const m = val.metrics;
-      const pad = 55;
+      const pad = 56;
       const vbW = state.widthCm + pad * 2;
-      const vbH = state.depthCm + pad * 2;
+      const vbH = state.depthCm + pad * 2 + 12;
       const selItem = state.items.find(i => i.id === selectedId);
       const selBox = selItem ? getItemBox(caseKey, selItem) : null;
       const selCat = selItem ? cfg.catalog.find(c => c.id === selItem.id) : null;
+      const selErrs = selItem && val.itemErrors[selItem.id] ? val.itemErrors[selItem.id] : [];
+      const pfx = 'fp-' + caseKey;
 
-      // Grid lines (elke 50 cm = 1 cm op schaal 1:50)
       let gridSvg = '';
       for (let gx = 0; gx <= state.widthCm; gx += 50) {
-        gridSvg += `<line x1="${gx}" y1="0" x2="${gx}" y2="${state.depthCm}" stroke="#E2E8F0" stroke-width="${gx % 100 === 0 ? 1.5 : 0.8}"/>`;
+        gridSvg += `<line x1="${gx}" y1="0" x2="${gx}" y2="${state.depthCm}" stroke="rgba(100,116,139,0.22)" stroke-width="${gx % 100 === 0 ? 1.4 : 0.7}"/>`;
       }
       for (let gy = 0; gy <= state.depthCm; gy += 50) {
-        gridSvg += `<line x1="0" y1="${gy}" x2="${state.widthCm}" y2="${gy}" stroke="#E2E8F0" stroke-width="${gy % 100 === 0 ? 1.5 : 0.8}"/>`;
+        gridSvg += `<line x1="0" y1="${gy}" x2="${state.widthCm}" y2="${gy}" stroke="rgba(100,116,139,0.22)" stroke-width="${gy % 100 === 0 ? 1.4 : 0.7}"/>`;
       }
 
-      // Looproute-overlay (bereikbare 80 cm cellen)
       let walkwaySvg = '';
       if (showWalkway) {
         for (let r = 0; r < val.rows; r++) {
@@ -1680,27 +1956,37 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }
 
-      // Items SVG (vloer eerst, hanglamp bovenop)
       const ordered = state.items
         .map(it => getItemBox(caseKey, it))
         .filter(Boolean)
         .sort((a, b) => (a.isCeiling ? 1 : 0) - (b.isCeiling ? 1 : 0));
 
+      const floorTint = getFloorBlueprintTint(state.floorId);
+      const sofaColor = caseKey === 'devries' ? getSofaFabricColor(state.fabricId) : null;
+
       const itemsSvg = ordered.map(box => {
         const isSel = box.id === selectedId;
         const hasErr = !!(val.itemErrors[box.id] && val.itemErrors[box.id].length);
-        const outline = hasErr ? '#991B1B' : (isSel ? '#1D4ED8' : 'none');
+        const outline = hasErr ? '#C2410C' : (isSel ? '#1D4ED8' : 'none');
         const labelShort = box.variant.name.split(' ')[0];
-        const labelY = box.variant.shape === 'lsofa' ? Math.round(Math.min(box.w, box.h) * 0.24) : (box.h / 2 - 2);
+        const rotNorm = ((box.rot || 0) % 360 + 360) % 360;
+        const arm = Math.min(box.variant.w, box.variant.h) * 0.50;
+        let labelY = box.h / 2 - 2;
+        if (box.variant.shape === 'lsofa') {
+          labelY = (rotNorm === 0 || rotNorm === 90) ? Math.round(arm * 0.54) : Math.round(box.h - arm * 0.46);
+        }
         return `
           <g class="fp-item" data-id="${box.id}" transform="translate(${box.x}, ${box.y})"
-             tabindex="0" role="button"
-             aria-label="${box.variant.name}, ${box.w} bij ${box.h} cm, positie ${box.x}, ${box.y} cm${hasErr ? ', let op: ' + val.itemErrors[box.id].join(' ') : ''}"
+             tabindex="0" role="button" filter="url(#${pfx}-shadow)"
+             aria-label="${box.variant.name}, ${box.w} bij ${box.h} cm, rotatie ${rotNorm} graden, positie ${box.x}, ${box.y} cm${hasErr ? ', let op: ' + val.itemErrors[box.id].join(' ') : ''}"
              style="cursor: move;">
-            ${renderFurnitureGraphic(box)}
-            ${outline !== 'none' ? `<rect x="-3" y="-3" width="${box.w + 6}" height="${box.h + 6}" rx="6" fill="none" stroke="${outline}" stroke-width="${isSel ? 4 : 3}" stroke-dasharray="${hasErr ? '8 4' : 'none'}"/>` : ''}
-            <text x="${box.w / 2}" y="${labelY}" text-anchor="middle" font-size="16" font-weight="700" fill="${box.isCeiling ? '#78350F' : '#1E293B'}" pointer-events="none">${labelShort}</text>
-            <text x="${box.w / 2}" y="${labelY + 17}" text-anchor="middle" font-size="13" fill="${box.isCeiling ? '#78350F' : '#334155'}" pointer-events="none">${box.w}×${box.h}</text>
+            ${renderFurnitureGraphic(box, sofaColor)}
+            ${hasErr ? `<rect x="0" y="0" width="${box.w}" height="${box.h}" rx="5" fill="url(#${pfx}-errhatch)" pointer-events="none"/>` : ''}
+            ${outline !== 'none' ? `<rect class="${hasErr ? 'svg-conflict-ring' : ''}" x="-3" y="-3" width="${box.w + 6}" height="${box.h + 6}" rx="7" fill="none" stroke="${outline}" stroke-width="${isSel ? 4 : 3}" stroke-dasharray="${hasErr ? '8 4' : 'none'}"/>` : ''}
+            <rect x="${box.w / 2 - 38}" y="${labelY - 13}" width="76" height="32" rx="4" fill="rgba(255,255,255,0.84)" pointer-events="none"/>
+            <text x="${box.w / 2}" y="${labelY}" text-anchor="middle" font-size="14" font-weight="700" fill="${box.isCeiling ? '#78350F' : '#1E293B'}" pointer-events="none">${labelShort}</text>
+            <text x="${box.w / 2}" y="${labelY + 14}" text-anchor="middle" font-size="11.5" fill="#334155" pointer-events="none">${box.w}×${box.h}</text>
+            ${hasErr ? `<g transform="translate(${box.w - 10}, -6)" pointer-events="none"><circle r="12" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"/><text y="4" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">!</text></g>` : ''}
           </g>
         `;
       }).join('');
@@ -1708,6 +1994,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const doorPath = `M ${feat.door.x} 0 L ${feat.door.x} ${feat.door.swingR} A ${feat.door.swingR} ${feat.door.swingR} 0 0 0 ${feat.door.x + feat.door.swingR} 0`;
 
       container.innerHTML = `
+        ${showMetricsStrip ? `
         <div class="impact-strip" aria-live="polite">
           <div class="impact-metric">
             <span class="impact-label">Actuele maat & oppervlak</span>
@@ -1721,122 +2008,142 @@ document.addEventListener('DOMContentLoaded', function () {
             <span class="impact-label">Doorwerking werkplanning (casuswaarde)</span>
             <span class="impact-value">${m.paintDays}d schilder · ${m.floorDays}d vloer · lev. ${m.maxLeadWeeks} wk</span>
           </div>
-        </div>
+        </div>` : ''}
 
         ${allowDimEdit ? `
         <div class="dim-controls">
-          <span class="small"><strong>Maatwijziging testen</strong> (werkt direct door in plattegrond, prijs & planning):</span>
+          <span class="small"><strong>Maatwijziging testen</strong> (werkt door in plattegrond, prijs & planning):</span>
           <div class="dim-group">
             <span>Lengte: ${(state.widthCm / 100).toFixed(2).replace('.', ',')} m</span>
-            <button type="button" class="btn btn-sm btn-icon" data-dim="w" data-delta="-20" aria-label="Lengte 20 cm kleiner">−</button>
-            <button type="button" class="btn btn-sm btn-icon" data-dim="w" data-delta="20" aria-label="Lengte 20 cm groter">+</button>
+            <button type="button" class="btn btn-xs btn-icon" data-dim="w" data-delta="-20" aria-label="Lengte 20 cm kleiner">−</button>
+            <button type="button" class="btn btn-xs btn-icon" data-dim="w" data-delta="20" aria-label="Lengte 20 cm groter">+</button>
           </div>
           <div class="dim-group">
             <span>Breedte: ${(state.depthCm / 100).toFixed(2).replace('.', ',')} m</span>
-            <button type="button" class="btn btn-sm btn-icon" data-dim="d" data-delta="-20" aria-label="Breedte 20 cm kleiner">−</button>
-            <button type="button" class="btn btn-sm btn-icon" data-dim="d" data-delta="20" aria-label="Breedte 20 cm groter">+</button>
+            <button type="button" class="btn btn-xs btn-icon" data-dim="d" data-delta="-20" aria-label="Breedte 20 cm kleiner">−</button>
+            <button type="button" class="btn btn-xs btn-icon" data-dim="d" data-delta="20" aria-label="Breedte 20 cm groter">+</button>
           </div>
         </div>` : ''}
 
-        <div class="grid-2">
-          <div>
+        <div class="fp-workspace-grid">
+          <div class="fp-area-canvas">
             <div class="svg-stage">
               <svg id="fp-svg-${caseKey}" viewBox="${-pad} ${-pad} ${vbW} ${vbH}" role="application" aria-label="Bewerkbare plattegrond op schaal 1 op 50">
+                ${renderSvgDefs(pfx, floorTint)}
                 <rect x="${-pad}" y="${-pad}" width="${vbW}" height="${vbH}" fill="#FFFFFF"/>
-                <!-- Daglichtzone -->
-                <rect x="0" y="${state.depthCm - feat.window.daylightDepth}" width="${state.widthCm}" height="${feat.window.daylightDepth}" fill="#FEFCE8" opacity="0.65"/>
+                <rect x="0" y="0" width="${state.widthCm}" height="${state.depthCm}" fill="url(#${pfx}-planks)"/>
+                <rect x="0" y="${state.depthCm - feat.window.daylightDepth}" width="${state.widthCm}" height="${feat.window.daylightDepth}" fill="#FEF9C3" opacity="0.45"/>
                 ${gridSvg}
                 ${walkwaySvg}
 
-                <!-- Radiator + vrije warmtezone -->
-                <rect x="${feat.radiator.x}" y="0" width="${feat.radiator.w}" height="${feat.radiator.clearanceD}" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5" stroke-dasharray="6 4"/>
-                <rect x="${feat.radiator.x}" y="0" width="${feat.radiator.w}" height="${feat.radiator.d}" fill="#64748B"/>
-                <text x="${feat.radiator.x + feat.radiator.w / 2}" y="28" text-anchor="middle" font-size="12" fill="#991B1B" font-weight="700">Radiator vrij</text>
+                ${renderRadiatorSvg(feat.radiator)}
 
-                <!-- Deurdraaicirkel (90 cm casuswaarde) -->
                 <path d="${doorPath}" fill="rgba(29,78,216,0.08)" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="6 4"/>
                 <line x1="${feat.door.x}" y1="0" x2="${feat.door.x}" y2="${feat.door.swingR}" stroke="#1D4ED8" stroke-width="4"/>
-                <text x="${feat.door.x + 48}" y="42" text-anchor="middle" font-size="13" fill="#1D4ED8" font-weight="700">Deur 90</text>
 
-                <!-- Elektra punten -->
-                ${feat.elektra.map(ep => `
-                  <g transform="translate(${ep.x}, ${ep.y})">
-                    <circle r="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
-                    <text y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">⚡</text>
-                  </g>
-                `).join('')}
-
-                <!-- Buitenwanden -->
                 <rect x="0" y="0" width="${state.widthCm}" height="${state.depthCm}" fill="none" stroke="#36404D" stroke-width="10"/>
-                <!-- Raamwand -->
                 <line x1="${feat.window.x1}" y1="${state.depthCm}" x2="${feat.window.x2}" y2="${state.depthCm}" stroke="#0284C7" stroke-width="10"/>
-                <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${state.depthCm + 28}" text-anchor="middle" font-size="15" font-weight="700" fill="#0369A1">☀ Raamwand · ${cfg.windowSide}</text>
+                <line x1="${feat.window.x1 + 4}" y1="${state.depthCm}" x2="${feat.window.x2 - 4}" y2="${state.depthCm}" stroke="#E0F2FE" stroke-width="3"/>
+                <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${state.depthCm + 28}" text-anchor="middle" font-size="14" font-weight="700" fill="#0369A1">Raamwand · ${cfg.windowSide}</text>
 
-                <!-- Maatvoering lijnen -->
                 <line x1="0" y1="-26" x2="${state.widthCm}" y2="-26" stroke="#1D4ED8" stroke-width="2"/>
-                <text x="${state.widthCm / 2}" y="-33" text-anchor="middle" font-size="15" font-weight="700" fill="#1D4ED8">${state.widthCm} cm (schaal 1:50)</text>
+                <text x="${state.widthCm / 2}" y="-33" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1D4ED8">${state.widthCm} cm (schaal 1:50)</text>
                 <line x1="-26" y1="0" x2="-26" y2="${state.depthCm}" stroke="#1D4ED8" stroke-width="2"/>
-                <text x="-34" y="${state.depthCm / 2}" text-anchor="middle" font-size="15" font-weight="700" fill="#1D4ED8" transform="rotate(-90 -34 ${state.depthCm / 2})">${state.depthCm} cm</text>
+                <text x="-34" y="${state.depthCm / 2}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1D4ED8" transform="rotate(-90 -34 ${state.depthCm / 2})">${state.depthCm} cm</text>
+                <g transform="translate(${state.widthCm - 200}, ${state.depthCm + 38})">
+                  <rect x="0" y="0" width="100" height="7" fill="#36404D"/>
+                  <rect x="100" y="0" width="100" height="7" fill="#FFFFFF" stroke="#36404D" stroke-width="1.5"/>
+                  <text x="0" y="19" font-size="11" fill="#5A6675">0 m</text>
+                  <text x="100" y="19" text-anchor="middle" font-size="11" fill="#5A6675">1 m</text>
+                  <text x="200" y="19" text-anchor="end" font-size="11" fill="#5A6675">2 m</text>
+                </g>
 
-                <!-- Geplaatste meubels & lamp -->
                 ${itemsSvg}
+
+                <g pointer-events="none">
+                  <rect x="${feat.door.x + 8}" y="-13" width="66" height="19" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
+                  <text x="${feat.door.x + 41}" y="0" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">Deur 90</text>
+                  ${feat.elektra.map(ep => `
+                    <g transform="translate(${ep.x}, ${ep.y})">
+                      <circle r="11" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+                      <path d="M1,-6 L-4,1 L0,1 L-1,6 L4,-1 L0,-1 Z" fill="#B45309"/>
+                    </g>
+                  `).join('')}
+                </g>
               </svg>
             </div>
 
+            <div class="context-tip ${selBox ? (selErrs.length ? 'tip-err' : 'tip-ok') : ''}" aria-live="polite">
+              ${selBox
+                ? (selErrs.length
+                  ? `<span><strong>⚠ ${selBox.variant.name}:</strong> ${selErrs[0]}</span>`
+                  : `<span><strong>✓ ${selBox.variant.name} (${selBox.w}×${selBox.h} cm · ${selBox.rot}°):</strong> Positie akkoord · ${formatEuroRound(selBox.variant.priceExcl)} excl. btw (casuswaarde).</span>`)
+                : `<span>Kies een meubel uit de catalogus om op de plattegrond te plaatsen of aan te passen.</span>`}
+            </div>
+
             <div class="svg-toolbar">
-              <button type="button" class="btn btn-sm ${showWalkway ? 'btn-active' : ''}" data-action="toggle-walkway">
-                ${showWalkway ? '✓ Looproute-overlay aan' : 'Looproute-overlay uit'}
+              <button type="button" class="btn btn-xs ${showWalkway ? 'btn-active' : ''}" data-action="toggle-walkway">
+                ${showWalkway ? '✓ Looproute' : 'Looproute'}
               </button>
-              <button type="button" class="btn btn-sm btn-icon" data-move="-10,0" ${!selItem ? 'disabled' : ''} aria-label="Verplaats 10 cm links">←</button>
-              <button type="button" class="btn btn-sm btn-icon" data-move="0,-10" ${!selItem ? 'disabled' : ''} aria-label="Verplaats 10 cm omhoog">↑</button>
-              <button type="button" class="btn btn-sm btn-icon" data-move="0,10" ${!selItem ? 'disabled' : ''} aria-label="Verplaats 10 cm omlaag">↓</button>
-              <button type="button" class="btn btn-sm btn-icon" data-move="10,0" ${!selItem ? 'disabled' : ''} aria-label="Verplaats 10 cm rechts">→</button>
-              <button type="button" class="btn btn-sm" data-action="rotate" ${!selItem ? 'disabled' : ''}>↻ Draai 90° (R)</button>
-              ${selCat && selCat.variants.length > 1 ? `<button type="button" class="btn btn-sm" data-action="variant">⇄ Andere maat/variant (V)</button>` : ''}
-              <button type="button" class="btn btn-sm" data-action="remove" ${!selItem ? 'disabled' : ''}>✕ Verwijder (Del)</button>
+              <button type="button" class="btn btn-xs btn-icon" data-move="-10,0" ${!selItem ? 'disabled' : ''} aria-label="Verplaats 10 cm links">←</button>
+              <button type="button" class="btn btn-xs btn-icon" data-move="0,-10" ${!selItem ? 'disabled' : ''} aria-label="Verplaats 10 cm omhoog">↑</button>
+              <button type="button" class="btn btn-xs btn-icon" data-move="0,10" ${!selItem ? 'disabled' : ''} aria-label="Verplaats 10 cm omlaag">↓</button>
+              <button type="button" class="btn btn-xs btn-icon" data-move="10,0" ${!selItem ? 'disabled' : ''} aria-label="Verplaats 10 cm rechts">→</button>
+              <button type="button" class="btn btn-xs" data-action="rotate" ${!selItem ? 'disabled' : ''}>↻ Draai (R)</button>
+              ${selCat && selCat.variants.length > 1 ? `<button type="button" class="btn btn-xs" data-action="variant">⇄ Variant (V)</button>` : ''}
+              <button type="button" class="btn btn-xs" data-action="remove" ${!selItem ? 'disabled' : ''}>✕ Wis (Del)</button>
             </div>
 
             <div class="kbd-hint">
-              <strong>Bediening met muis, aanraking én toetsenbord:</strong>
-              Selecteer een meubel (klik, tik of <kbd>Tab</kbd>), verplaats met <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> (10 cm; met <kbd>Shift</kbd> 20 cm), draai met <kbd>R</kbd>, wissel variant met <kbd>V</kbd>, verwijder met <kbd>Del</kbd>.
-              ${selBox ? `<br><strong>Geselecteerd:</strong> ${selBox.variant.name} (${selBox.w}×${selBox.h} cm · ${formatEuroRound(selBox.variant.priceExcl)} excl. btw, casuswaarde).` : '<br>Kies rechts een meubel om op de plattegrond te plaatsen.'}
+              <strong>Toetsenbord & aanraking:</strong> <kbd>Tab</kbd>/<kbd>Enter</kbd> selecteren · <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 10 cm (<kbd>Shift</kbd> 20 cm) · <kbd>R</kbd> draaien (4 standen) · <kbd>V</kbd> variant · <kbd>Del</kbd> wissen.
             </div>
           </div>
 
-          <div>
-            <h3>Meubelcatalogus (meerdere kloppende varianten)</h3>
-            <p class="small muted" style="margin-top:0;">Kies per functie een variant (alle prijzen excl. btw, casuswaarden). Meerdere indelingen zijn goed.</p>
-            <div class="choice-list" style="margin-bottom:14px;">
-              ${cfg.catalog.map(cat => {
-                const placed = state.items.find(i => i.id === cat.id);
-                const curV = placed ? cat.variants[placed.variantIdx] : cat.variants[0];
-                return `
-                  <div class="choice-card ${placed && placed.id === selectedId ? 'selected' : (placed ? 'is-ok' : '')}" style="cursor:default;flex-direction:column;gap:6px;">
-                    <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:8px;">
-                      <strong>${cat.label} ${cat.required ? '<span class="tag tag-casus">Verplicht</span>' : '<span class="tag">Optioneel</span>'}</strong>
-                      <span class="small muted">${placed ? '✓ Geplaatst' : 'Niet geplaatst'}</span>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;">
-                      ${cat.variants.map((v, idx) => `
-                        <button type="button" class="btn btn-sm ${placed && placed.variantIdx === idx ? 'btn-active' : ''}" data-add="${cat.id}" data-vidx="${idx}">
-                          ${v.name} (${v.w}×${v.h} · ${formatEuroRound(v.priceExcl)})
-                        </button>
-                      `).join('')}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-
-            <h3>Live ontwerptoets (casuswaarden)</h3>
+          <div class="fp-area-checks">
+            <h3 style="margin-top:2px;">Live ontwerptoets (${val.issues.filter(i => i.ok).length}/${val.issues.length} akkoord · casuswaarden)</h3>
             <ul class="check-list">
               ${val.issues.map(iss => `
                 <li class="check-item ${iss.ok ? 'pass' : 'fail'}">
-                  <span><strong>${iss.ok ? '✓' : '✕'}</strong></span>
+                  <span><strong>${iss.ok ? '✓' : '⚠'}</strong></span>
                   <span>${iss.text}</span>
                 </li>
               `).join('')}
             </ul>
+          </div>
+
+          <div class="fp-area-catalog">
+            <details class="client-brief">
+              <summary>
+                <span>Klantkaart — Woonwensen ${cfg.klantNaam.split('(')[0].trim()}</span>
+                <span class="small muted">Toon / verberg ▾</span>
+              </summary>
+              <div class="client-brief-body">
+                <ul style="margin:8px 0 0 18px;padding:0;">
+                  ${cfg.wensenLijst.map(w => `<li style="margin-bottom:4px;">${w}</li>`).join('')}
+                </ul>
+              </div>
+            </details>
+
+            <h3>Meubelcatalogus (meerdere kloppende varianten)</h3>
+            <p class="small muted" style="margin:0 0 8px;">Prijzen excl. btw (casuswaarden). Klik om te plaatsen of direct van maat/variant te wisselen.</p>
+            ${cfg.catalog.map(cat => {
+              const placed = state.items.find(i => i.id === cat.id);
+              return `
+                <div class="catalog-compact-card ${placed && placed.id === selectedId ? 'selected' : (placed ? 'is-ok' : '')}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                    <strong class="small">${cat.label} ${cat.required ? '<span class="tag tag-casus">Verplicht</span>' : '<span class="tag">Optioneel</span>'}</strong>
+                    <span class="small muted">${placed ? '✓ Geplaatst' : 'Niet geplaatst'}</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                    ${cat.variants.map((v, idx) => `
+                      <button type="button" class="btn btn-xs ${placed && placed.variantIdx === idx ? 'btn-active' : ''}" data-add="${cat.id}" data-vidx="${idx}">
+                        ${v.name} (${v.w}×${v.h} · ${formatEuroRound(v.priceExcl)})
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
       `;
@@ -1869,7 +2176,6 @@ document.addEventListener('DOMContentLoaded', function () {
       const remBtn = container.querySelector('[data-action="remove"]');
       if (remBtn) remBtn.addEventListener('click', removeSelected);
 
-      // SVG Pointer dragging & keyboard controls
       if (svg) {
         function clientToSvg(e) {
           const pt = svg.createSVGPoint();
@@ -1915,17 +2221,11 @@ document.addEventListener('DOMContentLoaded', function () {
               if (moved) Sound.click();
               render();
               onChange(getValidation());
-              // Focus terugzetten op geselecteerd meubel
-              const ref = container.querySelector(`.fp-item[data-id="${id}"]`);
-              if (ref) ref.focus();
+              restoreFocus(id);
             }
           });
 
-          el.addEventListener('focus', () => {
-            if (selectedId !== id) {
-              selectedId = id;
-            }
-          });
+          el.addEventListener('focus', () => { selectedId = id; });
 
           el.addEventListener('keydown', e => {
             selectedId = id;
@@ -1952,7 +2252,6 @@ document.addEventListener('DOMContentLoaded', function () {
     return { render, getValidation, moveSelected, rotateSelected, addCatalogItem, changeDim };
   }
 
-  // Embed-herkenning (?embed=true of plaatsing in iframe)
   function detectEmbed() {
     let isEmbed = false;
     try {
@@ -1961,49 +2260,69 @@ document.addEventListener('DOMContentLoaded', function () {
     } catch (e) { /* ignore */ }
     try {
       if (window.self !== window.top) isEmbed = true;
-    } catch (e) {
-      isEmbed = true;
-    }
+    } catch (e) { isEmbed = true; }
     if (isEmbed) document.body.classList.add('is-embed');
     return isEmbed;
   }
 
-  // Vaktermen modal (toegankelijk via klik/tik/toetsenbord, geen hover-only)
+  let lastFocusBeforeGlossary = null;
+
+  function openGlossary(highlightKey) {
+    const modal = document.getElementById('glossary-modal');
+    const listEl = document.getElementById('glossary-list');
+    const closeBtn = document.getElementById('btn-close-glossary');
+    if (!modal || !listEl) return;
+    lastFocusBeforeGlossary = document.activeElement;
+    listEl.innerHTML = GLOSSARY.map(g => `
+      <div class="glossary-item ${highlightKey && g.key === highlightKey ? 'highlight' : ''}" data-gkey="${g.key}">
+        <strong>${g.term}</strong>
+        <span class="small">${g.uitleg}</span>
+      </div>
+    `).join('');
+    modal.classList.add('open');
+    if (closeBtn) closeBtn.focus();
+    if (highlightKey) {
+      const target = listEl.querySelector(`[data-gkey="${highlightKey}"]`);
+      if (target && target.scrollIntoView) target.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
   function initGlossaryModal() {
     const modal = document.getElementById('glossary-modal');
     const openBtn = document.getElementById('btn-glossary');
     const closeBtn = document.getElementById('btn-close-glossary');
     if (!modal || !openBtn) return;
 
-    const listEl = document.getElementById('glossary-list');
-    if (listEl) {
-      listEl.innerHTML = GLOSSARY.map(g => `
-        <div class="glossary-item">
-          <strong>${g.term}</strong>
-          <span class="small">${g.uitleg}</span>
-        </div>
-      `).join('');
-    }
-    function open() {
-      modal.classList.add('open');
-      if (closeBtn) closeBtn.focus();
-    }
     function close() {
       modal.classList.remove('open');
-      openBtn.focus();
+      if (lastFocusBeforeGlossary && lastFocusBeforeGlossary.focus) lastFocusBeforeGlossary.focus();
+      else openBtn.focus();
     }
-    openBtn.addEventListener('click', open);
+
+    openBtn.addEventListener('click', () => openGlossary(null));
     if (closeBtn) closeBtn.addEventListener('click', close);
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && modal.classList.contains('open')) close();
     });
+
+    // Delegated click handler voor inline klikbare vakterm-chips (.term-chip)
+    document.addEventListener('click', e => {
+      const chip = e.target.closest && e.target.closest('.term-chip');
+      if (chip) {
+        Sound.click();
+        openGlossary(chip.dataset.term);
+      }
+    });
   }
 
   window.KDCore = {
+    ICONS,
     CASES,
     MATERIALS,
     GLOSSARY,
+    termChip,
+    guideStrip,
     Sound,
     formatEuro,
     formatEuroRound,
@@ -2015,8 +2334,14 @@ document.addEventListener('DOMContentLoaded', function () {
     getItemBox,
     computeMetrics,
     validateFloorPlan,
+    renderSvgDefs,
+    getFloorBlueprintTint,
+    getSofaFabricColor,
+    renderFurnitureGraphic,
+    renderRadiatorSvg,
     createFloorPlanEditor,
     detectEmbed,
+    openGlossary,
     initGlossaryModal
   };
 })();
@@ -2025,36 +2350,33 @@ document.addEventListener('DOMContentLoaded', function () {
   'use strict';
   const C = window.KDCore;
 
-  // Herbruikbare planning-validator (accepteert meerdere kloppende weekschema's!)
+  // Planning-validator met per-taak conflictmap (zodat conflicten direct op de Gantt-balk kleuren!)
   function validateTimeline(weeks, metrics, maxWeek) {
+    const orderOk = weeks.order === 1;
+    const paintBeforeFloorOk = weeks.paint >= 2 && weeks.paint < weeks.floor;
+    const floorBeforeDeliveryOk = weeks.floor < weeks.delivery;
+    const leadTimeOk = weeks.delivery >= (weeks.order + metrics.maxLeadWeeks);
+    const elektraOk = !weeks.elektra || (weeks.elektra >= weeks.paint && weeks.elektra <= weeks.handover);
+    const handoverOk = weeks.handover >= weeks.delivery && weeks.handover <= maxWeek && elektraOk;
+
     const rules = [
-      {
-        id: 'order',
-        ok: weeks.order === 1,
-        text: 'Bestellen meubels & materialen staat in week 1 (nodig i.v.m. levertijd ' + metrics.maxLeadWeeks + ' wk, casuswaarde).'
-      },
-      {
-        id: 'paintBeforeFloor',
-        ok: weeks.paint >= 2 && weeks.paint < weeks.floor,
-        text: 'Stuc- & schilderwerk (' + metrics.paintDays + ' werkdagen, casuswaarde) vindt plaats vóór vloerleggen (voorkomt verf-/stofschade).'
-      },
-      {
-        id: 'floorBeforeDelivery',
-        ok: weeks.floor < weeks.delivery,
-        text: 'Vloer leggen (' + metrics.floorDays + ' werkdag(en), casuswaarde) is klaar vóór meubellevering.'
-      },
-      {
-        id: 'leadTime',
-        ok: weeks.delivery >= (weeks.order + metrics.maxLeadWeeks),
-        text: 'Meubellevering staat op of na week ' + (weeks.order + metrics.maxLeadWeeks) + ' (levertijd ' + metrics.maxLeadWeeks + ' wk na bestelling, casuswaarde).'
-      },
-      {
-        id: 'handover',
-        ok: weeks.handover >= weeks.delivery && weeks.handover <= maxWeek && (!weeks.elektra || (weeks.elektra >= weeks.paint && weeks.elektra <= weeks.handover)),
-        text: 'Elektra/verlichting en eindoplevering sluiten logisch aan (uiterlijk week ' + maxWeek + ', casuswaarde).'
-      }
+      { id: 'order', ok: orderOk, text: 'Bestellen staat in week 1 (nodig i.v.m. levertijd ' + metrics.maxLeadWeeks + ' wk, casuswaarde).' },
+      { id: 'paintBeforeFloor', ok: paintBeforeFloorOk, text: 'Stuc- & schilderwerk (' + metrics.paintDays + 'd, casuswaarde) gebeurt vóór vloerleggen (voorkomt verf-/stofschade).' },
+      { id: 'floorBeforeDelivery', ok: floorBeforeDeliveryOk, text: 'Vloer leggen (' + metrics.floorDays + 'd, casuswaarde) is klaar vóór meubellevering.' },
+      { id: 'leadTime', ok: leadTimeOk, text: 'Meubellevering staat op of na week ' + (weeks.order + metrics.maxLeadWeeks) + ' (levertijd ' + metrics.maxLeadWeeks + ' wk na bestelling, casuswaarde).' },
+      { id: 'handover', ok: handoverOk, text: 'Elektra/verlichting en eindoplevering sluiten logisch aan (uiterlijk week ' + maxWeek + ', casuswaarde).' }
     ];
-    return { rules, allOk: rules.every(r => r.ok) };
+
+    const taskConflict = {
+      order: !orderOk,
+      paint: !paintBeforeFloorOk,
+      floor: !paintBeforeFloorOk || !floorBeforeDeliveryOk,
+      elektra: !elektraOk,
+      delivery: !floorBeforeDeliveryOk || !leadTimeOk,
+      handover: !handoverOk
+    };
+
+    return { rules, taskConflict, allOk: rules.every(r => r.ok) };
   }
 
   // =========================================================================
@@ -2091,7 +2413,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     ];
 
-    // Bewust foutieve startplanning (vloer vóór schilder, levering te vroeg) zodat student actief plant
     let local = {
       step: 1,
       answers: { q1: null, q2: null, q3: null },
@@ -2105,16 +2426,15 @@ document.addEventListener('DOMContentLoaded', function () {
       const sh = ctx.shared;
       const m = C.computeMetrics('devries', sh.widthCm, sh.depthCm, sh.items, sh);
       const tVal = validateTimeline(local.weeks, m, cfg.maxOpleverWeek);
-      const doneSteps = (local.partADone ? 1 : 0) + (local.partBDone ? 1 : 0);
-      ctx.setProgress(doneSteps, 2);
+      ctx.setProgress((local.partADone ? 1 : 0) + (local.partBDone ? 1 : 0), 2);
 
       const tasks = [
-        { key: 'order', name: '1. Bestellen meubels & vloer', dur: '1 dag (levertijd ' + m.maxLeadWeeks + ' wk, casuswaarde)' },
+        { key: 'order', name: '1. Bestellen meubels & vloer', dur: '1 dag · levertijd ' + m.maxLeadWeeks + ' wk (casuswaarde)' },
         { key: 'paint', name: '2. Stuc- & schilderwerk', dur: m.paintDays + ' werkdagen (' + m.wallNetM2 + ' m² wand, casuswaarde)' },
         { key: 'floor', name: '3. Vloer leggen & plinten', dur: m.floorDays + ' werkdag(en) (' + m.floorM2.toFixed(1).replace('.', ',') + ' m², casuswaarde)' },
-        { key: 'elektra', name: '4. Elektra & hanglamp monteren', dur: '1 werkdag (casuswaarde)' },
-        { key: 'delivery', name: '5. Meubellevering & montage', dur: '1 werkdag (vanaf week ' + (local.weeks.order + m.maxLeadWeeks) + ')' },
-        { key: 'handover', name: '6. Afstyling & eindoplevering', dur: 'Halve dag (uiterlijk week ' + cfg.maxOpleverWeek + ', casuswaarde)' }
+        { key: 'elektra', name: '4. Elektra & hanglamp monteren', dur: '1 werkdag (na schilder, ≤ oplevering)' },
+        { key: 'delivery', name: '5. Meubellevering & montage', dur: '1 werkdag (vanaf wk ' + (local.weeks.order + m.maxLeadWeeks) + ')' },
+        { key: 'handover', name: '6. Afstyling & eindoplevering', dur: 'Halve dag (uiterlijk wk ' + cfg.maxOpleverWeek + ', casuswaarde)' }
       ];
 
       root.innerHTML = `
@@ -2124,7 +2444,11 @@ document.addEventListener('DOMContentLoaded', function () {
             <span class="tag">${cfg.klantNaam}</span>
           </div>
           <h2>Adviesverkoop & uitvoeringsplanning</h2>
-          <p class="muted small" style="margin-top:0;">Beantwoord de vragen van Sanne & Bram om akkoord te krijgen en stel daarna een conflictvrije werkplanning op. Meerdere kloppende weekindelingen worden geaccepteerd.</p>
+          ${C.guideStrip(
+            'Drie klantvragen over ' + C.termChip('btw', 'aanbetaling') + '/kwaliteit en een concept-' + C.termChip('planning', 'werkplanning') + ' met conflicten.',
+            'Onderbouw de klantbezwaren en schuif oranje conflictblokken op de tijdlijn naar een logische week.',
+            'Akkoord op het adviesgesprek en alle 6 werkblokken staan zonder conflict (uiterlijk week 6).'
+          )}
 
           <div class="step-pills">
             <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.partADone ? 'done' : ''}" data-step="1">${local.partADone ? '✓' : 'A.'} Klantbezwaren & akkoord</button>
@@ -2133,13 +2457,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
           ${local.feedback ? `
             <div class="feedback-box feedback-${local.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : '✕'}</span>
+              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'err' ? '⚠' : 'ℹ')}</span>
               <div>${local.feedback.text}</div>
             </div>` : ''}
 
           ${local.step === 1 ? `
             ${objections.map((q, qi) => `
-              <div class="card card-compact" style="background:#F8FAFC;margin-bottom:12px;">
+              <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
                 <p style="margin:0 0 8px;font-weight:700;">Vraag ${qi + 1}: ${q.klant}</p>
                 <div class="choice-list">
                   ${q.options.map(opt => `
@@ -2152,47 +2476,52 @@ document.addEventListener('DOMContentLoaded', function () {
             `).join('')}
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary" id="ex4-check-a">Controleer verkoopgesprek</button>
-              ${local.partADone ? `<button type="button" class="btn" data-step="2">Naar deel B: Werkplanning →</button>` : ''}
+              ${local.partADone ? `<button type="button" class="btn" data-step="2">Volgende stap: Werkplanning →</button>` : ''}
             </div>
           ` : `
             <div class="dim-controls">
-              <span class="small"><strong>Doorwerking maat & variant op planning:</strong> ${sh.widthCm}×${sh.depthCm} cm (${m.floorM2.toFixed(2).replace('.', ',')} m²) · schilder <strong>${m.paintDays}d</strong> · vloer <strong>${m.floorDays}d</strong> · levertijd <strong>${m.maxLeadWeeks} wk</strong> (casuswaarden)</span>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm" data-ex4-dim="720,420">Maat 720×420</button>
-                <button type="button" class="btn btn-sm" data-ex4-dim="780,460">Groter 780×460 (+dagen)</button>
-                <button type="button" class="btn btn-sm" data-ex4-bank="0">Voorraadbank (3 wk)</button>
-                <button type="button" class="btn btn-sm" data-ex4-bank="2">Maatwerk XL (5 wk)</button>
+              <span class="small"><strong>Doorwerking maat & variant:</strong> ${sh.widthCm}×${sh.depthCm} cm (${m.floorM2.toFixed(2).replace('.', ',')} m²) · schilder <strong>${m.paintDays}d</strong> · vloer <strong>${m.floorDays}d</strong> · levertijd <strong>${m.maxLeadWeeks} wk</strong> (casuswaarden)</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-xs ${sh.widthCm === 720 && sh.depthCm === 420 ? 'btn-active' : ''}" data-ex4-dim="720,420">Maat 720×420</button>
+                <button type="button" class="btn btn-xs ${sh.widthCm === 780 && sh.depthCm === 460 ? 'btn-active' : ''}" data-ex4-dim="780,460">Groter 780×460 (+dagen)</button>
+                <button type="button" class="btn btn-xs ${m.maxLeadWeeks <= 3 ? 'btn-active' : ''}" data-ex4-bank="0">Voorraadbank (3 wk)</button>
+                <button type="button" class="btn btn-xs ${m.maxLeadWeeks >= 5 ? 'btn-active' : ''}" data-ex4-bank="2">Maatwerk XL (5 wk)</button>
               </div>
             </div>
 
-            <p class="small muted">Schuif elk uitvoeringsblok met <strong>− / +</strong> (muis, aanraking of toetsenbord) naar een kloppende week (Week 1 t/m Week 6).</p>
+            <p class="small muted" style="margin:0 0 8px;">Oranje blokken (<strong>⚠</strong>) hebben een volgorde- of levertijdconflict. Schuif met <strong>− / +</strong>; de lichtblauwe balk bij stap 1 toont de levertijd.</p>
 
             ${tasks.map(t => {
               const wk = local.weeks[t.key];
+              const isConf = !!tVal.taskConflict[t.key];
               return `
-                <div class="gantt-row">
+                <div class="gantt-row ${isConf ? 'conflict' : 'row-ok'}">
                   <div>
-                    <strong>${t.name}</strong>
+                    <strong>${isConf ? '⚠ ' : '✓ '}${t.name}</strong>
                     <div class="small muted">${t.dur}</div>
                   </div>
-                  <div class="gantt-track" aria-label="${t.name} staat in week ${wk}">
-                    ${[1, 2, 3, 4, 5, 6].map(w => `
-                      <div class="gantt-cell ${wk === w ? 'active' : ''}">Wk ${w}</div>
-                    `).join('')}
+                  <div class="gantt-track" aria-label="${t.name} staat in week ${wk}${isConf ? ', conflict' : ', akkoord'}">
+                    ${[1, 2, 3, 4, 5, 6].map(w => {
+                      const isAct = wk === w;
+                      const isLead = t.key === 'order' && w > wk && w < wk + m.maxLeadWeeks;
+                      const cls = isAct ? (isConf ? 'conflict-bar' : 'active') : (isLead ? 'lead-span' : '');
+                      const txt = isAct ? (isConf ? '⚠ Wk ' + w : '✓ Wk ' + w) : (isLead ? 'Lev.' : 'Wk ' + w);
+                      return `<div class="gantt-cell ${cls}">${txt}</div>`;
+                    }).join('')}
                   </div>
-                  <div style="display:flex;gap:6px;">
-                    <button type="button" class="btn btn-sm btn-icon" data-shift="${t.key},-1" ${wk <= 1 ? 'disabled' : ''} aria-label="${t.name} week eerder">−</button>
-                    <button type="button" class="btn btn-sm btn-icon" data-shift="${t.key},1" ${wk >= 6 ? 'disabled' : ''} aria-label="${t.name} week later">+</button>
+                  <div style="display:flex;gap:5px;">
+                    <button type="button" class="btn btn-xs btn-icon" data-shift="${t.key},-1" ${wk <= 1 ? 'disabled' : ''} aria-label="${t.name} week eerder">−</button>
+                    <button type="button" class="btn btn-xs btn-icon" data-shift="${t.key},1" ${wk >= 6 ? 'disabled' : ''} aria-label="${t.name} week later">+</button>
                   </div>
                 </div>
               `;
             }).join('')}
 
-            <h3 style="margin-top:14px;">Planningstoets (casuswaarden)</h3>
-            <ul class="check-list" style="margin-bottom:14px;">
+            <h3 style="margin-top:12px;">Planningstoets (${tVal.rules.filter(r => r.ok).length}/${tVal.rules.length} akkoord · casuswaarden)</h3>
+            <ul class="check-list" style="margin-bottom:12px;">
               ${tVal.rules.map(r => `
                 <li class="check-item ${r.ok ? 'pass' : 'fail'}">
-                  <span><strong>${r.ok ? '✓' : '✕'}</strong></span>
+                  <span><strong>${r.ok ? '✓' : '⚠'}</strong></span>
                   <span>${r.text}</span>
                 </li>
               `).join('')}
@@ -2200,7 +2529,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary" id="ex4-check-b">Controleer & bevestig werkplanning</button>
-              ${ctx.canNavigate && ctx.shared.completed[4] ? `<button type="button" class="btn" id="ex4-next">Door naar Oefening 5: Uitvoering & oplevering →</button>` : ''}
+              ${ctx.canNavigate && ctx.shared.completed[4] ? `<button type="button" class="btn" id="ex4-next">Volgende: Oefening 5 Uitvoering & oplevering →</button>` : ''}
             </div>
           `}
         </div>
@@ -2218,8 +2547,7 @@ document.addEventListener('DOMContentLoaded', function () {
         checkA.addEventListener('click', () => {
           for (let i = 0; i < objections.length; i++) {
             const q = objections[i];
-            const ans = local.answers[q.id];
-            const opt = q.options.find(o => o.id === ans);
+            const opt = q.options.find(o => o.id === local.answers[q.id]);
             if (!opt) {
               ctx.addMistake(); C.Sound.err();
               local.feedback = { type: 'err', text: 'Beantwoord eerst alle 3 klantvragen (vraag ' + (i + 1) + ' is nog open).' };
@@ -2231,9 +2559,8 @@ document.addEventListener('DOMContentLoaded', function () {
               render(); return;
             }
           }
-          local.partADone = true;
-          C.Sound.ok();
-          local.feedback = { type: 'ok', text: '<strong>Klant akkoord!</strong> Alle bezwaren zijn klantgericht en commercieel verantwoord beantwoord. Ga verder naar deel B voor de werkplanning.' };
+          local.partADone = true; C.Sound.ok();
+          local.feedback = { type: 'ok', text: '<strong>Klant akkoord!</strong> Alle bezwaren zijn klantgericht en commercieel verantwoord beantwoord. Ga verder naar deel B.' };
           render();
         });
       }
@@ -2242,8 +2569,7 @@ document.addEventListener('DOMContentLoaded', function () {
         b.addEventListener('click', () => {
           const [key, delta] = b.dataset.shift.split(',');
           local.weeks[key] = Math.max(1, Math.min(6, local.weeks[key] + parseInt(delta, 10)));
-          C.Sound.click();
-          render();
+          C.Sound.click(); render();
         });
       });
 
@@ -2263,9 +2589,8 @@ document.addEventListener('DOMContentLoaded', function () {
           let bank = ctx.shared.items.find(i => i.id === 'bank');
           if (!bank) { bank = { id: 'bank', variantIdx: vIdx, x: 40, y: 210, rot: 0 }; ctx.shared.items.push(bank); }
           else bank.variantIdx = vIdx;
-          ctx.save();
-          C.Sound.click();
-          local.feedback = { type: 'info', text: 'Bankvariant gewijzigd: levertijd en vroegste leverweek in de planning zijn direct bijgewerkt (casuswaarden).' };
+          ctx.save(); C.Sound.click();
+          local.feedback = { type: 'info', text: 'Bankvariant gewijzigd: levertijdbalk en vroegste leverweek zijn direct bijgewerkt (casuswaarden).' };
           render();
         });
       });
@@ -2278,13 +2603,10 @@ document.addEventListener('DOMContentLoaded', function () {
           if (!res.allOk) {
             ctx.addMistake(); C.Sound.err();
             const first = res.rules.find(r => !r.ok);
-            local.feedback = { type: 'err', text: '<strong>Planningsconflict:</strong> ' + first.text + ' Verschuif de betrokken werkblokken om schade of vertraging te voorkomen.' };
+            local.feedback = { type: 'err', text: '<strong>Planningsconflict:</strong> ' + first.text + ' Verschuif het oranje werkblok om schade of vertraging te voorkomen.' };
           } else {
             local.partBDone = true;
-            if (local.partADone) {
-              ctx.shared.completed[4] = true;
-              ctx.save();
-            }
+            if (local.partADone) { ctx.shared.completed[4] = true; ctx.save(); }
             C.Sound.ok();
             local.feedback = { type: 'ok', text: '<strong>Werkplanning vastgelegd!</strong> Levertijden, droogtijden en uitvoeringsvolgorde sluiten zonder conflict aan (oplevering week ' + local.weeks.handover + ').' };
           }
@@ -2300,9 +2622,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return {
       reset() {
         local = { step: 1, answers: { q1: null, q2: null, q3: null }, partADone: false, weeks: { order: 2, paint: 4, floor: 3, elektra: 2, delivery: 3, handover: 5 }, partBDone: false, feedback: null };
-        ctx.shared.completed[4] = false;
-        ctx.save();
-        render();
+        ctx.shared.completed[4] = false; ctx.save(); render();
       }
     };
   }
@@ -2314,36 +2634,32 @@ document.addEventListener('DOMContentLoaded', function () {
     const cfg = C.CASES.devries;
     const hotspots = [
       {
-        id: 'h1', label: 'Plint bij deurdorpel (beschadigd)', x: 85, y: 45,
-        status: 'gebrek',
-        prompt: 'Je ziet een kras en loszittende plint naast de binnendeur.',
+        id: 'h1', label: 'Plint bij deurdorpel (kras & losse naad)', x: 105, y: 48,
+        prompt: 'Links bij de deurdorpel zie je op de tekening een gekraste, kierende plint.',
         options: [
           { id: 'fix', ok: true, label: 'Registreer als oplevergebrek op het opleverprotocol en plan direct herstelafspraak met de vloerlegger.' },
           { id: 'ignore', ok: false, label: 'Niets melden; de klant ziet het waarschijnlijk niet.', reason: 'Onopgemerkte gebreken schaden het vertrouwen en leiden achteraf tot formele klachten.' }
         ]
       },
       {
-        id: 'h2', label: 'Hanglamp eettafel (25 cm uit midden)', x: 540, y: 155,
-        status: 'gebrek',
-        prompt: 'De hanglamp hangt 25 cm naast het midden van het eettafelblad.',
+        id: 'h2', label: 'Hanglamp eettafel (25 cm uit het midden)', x: 500, y: 155,
+        prompt: 'De hanglamp hangt zichtbaar 25 cm links van het midden van het eettafelblad.',
         options: [
           { id: 'center', ok: true, label: 'Laat de monteur het snoer direct met een plafondbeugel centreren boven de eettafel vóór eindakkoord.' },
           { id: 'move', ok: false, label: 'Schuif de hele eettafel maar tegen de radiator zodat de lamp klopt.', reason: 'Dan blokkeer je de radiator en verstoor je de looproute uit het definitieve ontwerp.' }
         ]
       },
       {
-        id: 'h3', label: 'Radiatorzone & schilderwerk', x: 580, y: 36,
-        status: 'ok',
-        prompt: 'De radiator staat volledig vrij en de saliegroene accentwand is strak afgewerkt.',
+        id: 'h3', label: 'Radiatorzone & schilderwerk (conform ontwerp)', x: 580, y: 58,
+        prompt: 'De radiator met ribben staat volledig vrij en de saliegroene accentwand is strak afgewerkt.',
         options: [
           { id: 'approve', ok: true, label: 'Keur dit punt goed: uitgevoerd conform definitief ontwerp en kwaliteitsafspraken.' },
           { id: 'redo', ok: false, label: 'Laat de schilder de hele muur opnieuw schilderen zonder aanleiding.', reason: 'Onnodige faalkosten en vertraging terwijl het werk voldoet aan de specificaties.' }
         ]
       },
       {
-        id: 'h4', label: 'Geoliede eiken vloer (montagestof)', x: 260, y: 270,
-        status: 'gebrek',
-        prompt: 'Na montage liggen er fijne hout- en zaagresten op de geoliede vloer.',
+        id: 'h4', label: 'Geoliede eiken vloer (montagestof)', x: 325, y: 278,
+        prompt: 'Naast de bank liggen zichtbare zaag- en montagestofsporen op de eiken vloerplanken.',
         options: [
           { id: 'clean', ok: true, label: 'Stofzuig met zachte parketborstel en reinig licht vochtig met pH-neutrale houtzeep vóór overdracht.' },
           { id: 'bleach', ok: false, label: 'Dweil grondig nat met allesreiniger en chloor.', reason: 'Nat dweilen met agressieve reiniger tast de olielaag aan en veroorzaakt blijvende vlekken/kromtrekken.' }
@@ -2353,9 +2669,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const careItems = [
       {
-        id: 'c1', material: 'Geolied eiken vloer / PVC',
+        id: 'c1', material: 'Geolied eiken vloer / klik-PVC',
         options: [
-          { id: 'a', ok: true, label: 'Viltglijders onder alle stoel- en tafelpoten + reinigen met pH-neutraal onderhoudsmiddel (niet kletsnat).' },
+          { id: 'a', ok: true, label: 'Viltglijders onder alle stoel- en tafelpoten + reinigen met pH-neutraal onderhoudsmiddel (licht vochtig).' },
           { id: 'b', ok: false, label: 'Wekelijks schuren met schuurspons en heet sodawater.', reason: 'Beschadigt direct de toplaag en laat garantie vervallen.' }
         ]
       },
@@ -2369,23 +2685,27 @@ document.addEventListener('DOMContentLoaded', function () {
     ];
 
     let local = {
-      step: 1,
-      bottleneckAns: null,
-      step1Done: false,
-      activeHotspot: 'h1',
-      hsSolved: {},
-      step2Done: false,
-      careAns: { c1: null, c2: null },
-      invoiceChecked: false,
-      step3Done: false,
+      step: 1, bottleneckAns: null, step1Done: false,
+      activeHotspot: 'h1', hsSolved: {}, step2Done: false,
+      careAns: { c1: null, c2: null }, invoiceChecked: false, step3Done: false,
       feedback: null
     };
 
     function render() {
-      const done = (local.step1Done ? 1 : 0) + (local.step2Done ? 1 : 0) + (local.step3Done ? 1 : 0);
-      ctx.setProgress(done, 3);
+      ctx.setProgress((local.step1Done ? 1 : 0) + (local.step2Done ? 1 : 0) + (local.step3Done ? 1 : 0), 3);
       const curHs = hotspots.find(h => h.id === local.activeHotspot) || hotspots[0];
       const solvedCount = Object.keys(local.hsSolved).length;
+      const feat = C.getRoomFeatures('devries', 720, 420);
+      const floorTint5 = ctx.shared.floorId === 'pvc-warm' ? '#DFC195' : (ctx.shared.floorId === 'gietvloer' ? '#CBD5E1' : '#E5CEA8');
+      const sofaCol5 = C.getSofaFabricColor(ctx.shared.fabricId);
+
+      // Architectonische meubels voor de opgeleverde kamer
+      const demoBoxes = [
+        C.getItemBox('devries', { id: 'bank', variantIdx: 0, x: 40, y: 210, rot: 0 }),
+        C.getItemBox('devries', { id: 'tafel', variantIdx: 0, x: 455, y: 110, rot: 0 }),
+        C.getItemBox('devries', { id: 'bureau', variantIdx: 0, x: 550, y: 340, rot: 0 }),
+        C.getItemBox('devries', { id: 'kast', variantIdx: 0, x: 225, y: 10, rot: 0 })
+      ].filter(Boolean);
 
       root.innerHTML = `
         <div class="card">
@@ -2394,7 +2714,11 @@ document.addEventListener('DOMContentLoaded', function () {
             <span class="tag">${cfg.klantNaam}</span>
           </div>
           <h2>Uitvoering bewaken, opleveren & onderhoudsadvies</h2>
-          <p class="muted small" style="margin-top:0;">Reageer op een uitvoeringsknelpunt, inspecteer de opgeleverde kamer tegen het ontwerp en geef het juiste onderhouds- en garantieadvies mee.</p>
+          ${C.guideStrip(
+            'Een planningsmelding in week 4 en de opgeleverde kamer met 4 zichtbare inspectiepunten.',
+            'Los het knelpunt op, beoordeel alle 4 blauwe punten op het ' + C.termChip('opleverprotocol', 'opleverprotocol') + ' en kies het onderhoudsadvies.',
+            'Knelpunt op tijd afgestemd, alle 4 opleverpunten afgehandeld en juist onderhoud/garantie vastgelegd.'
+          )}
 
           <div class="step-pills">
             <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.step1Done ? 'done' : ''}" data-step="1">${local.step1Done ? '✓' : '1.'} Uitvoering bewaken</button>
@@ -2404,12 +2728,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
           ${local.feedback ? `
             <div class="feedback-box feedback-${local.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : '✕'}</span>
+              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : '⚠'}</span>
               <div>${local.feedback.text}</div>
             </div>` : ''}
 
           ${local.step === 1 ? `
-            <div class="card card-compact" style="background:#FFFBEB;border-color:var(--warn-bd);margin-bottom:12px;">
+            <div class="card card-compact" style="background:var(--warn-bg);border-color:var(--warn-bd);margin-bottom:12px;">
               <strong>⚠ Melding van uitvoerende collega (week 4):</strong><br>
               "De afwerkplinten worden 2 dagen later geleverd, terwijl de meubelbezorger donderdag al ingepland staat. Hoe moeten we handelen?"
             </div>
@@ -2426,32 +2750,65 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
             <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary" id="ex5-check-s1">Bevestig regiebesluit</button>
-              ${local.step1Done ? `<button type="button" class="btn" data-step="2">Naar stap 2: Opleverinspectie →</button>` : ''}
+              ${local.step1Done ? `<button type="button" class="btn" data-step="2">Volgende stap: Opleverinspectie →</button>` : ''}
             </div>
           ` : ''}
 
           ${local.step === 2 ? `
-            <p class="small muted">Klik, tik of gebruik <kbd>Tab</kbd> + <kbd>Enter</kbd> op alle <strong>4 inspectiepunten</strong> in de opgeleverde kamer (${solvedCount}/4 gecontroleerd).</p>
+            <p class="small muted" style="margin-top:0;">Inspecteer de zichtbare details in de opgeleverde kamer en handel alle <strong>4 blauwe inspectiepunten</strong> af (${solvedCount}/4 gereed).</p>
             <div class="grid-2">
               <div class="svg-stage">
-                <svg viewBox="0 0 720 420" role="img" aria-label="Opleverinspectie woon- en eetkamer familie De Vries">
-                  <rect x="0" y="0" width="720" height="420" fill="#DEC29B" stroke="#36404D" stroke-width="8"/>
+                <svg viewBox="0 0 720 420" role="img" aria-label="Opleverinspectie woon- en eetkamer familie De Vries met getekende opleverpunten">
+                  ${C.renderSvgDefs('ex5', floorTint5)}
+                  <rect x="0" y="0" width="720" height="420" fill="url(#ex5-planks)"/>
+                  <line x1="420" y1="4" x2="716" y2="4" stroke="#6E8A6E" stroke-width="10"/>
+                  <rect x="0" y="0" width="720" height="420" fill="none" stroke="#36404D" stroke-width="8"/>
                   <line x1="100" y1="420" x2="620" y2="420" stroke="#0284C7" stroke-width="10"/>
-                  <!-- Meubels opgeleverd -->
-                  <rect x="40" y="210" width="230" height="140" rx="8" fill="#8FA58E" stroke="#36404D" stroke-width="2"/>
-                  <rect x="450" y="110" width="180" height="90" rx="5" fill="#B88F64" stroke="#36404D" stroke-width="2"/>
-                  <rect x="550" y="340" width="120" height="60" rx="4" fill="#D4B48C" stroke="#36404D" stroke-width="2"/>
-                  <rect x="510" y="4" width="140" height="14" fill="#64748B"/>
-                  <path d="M 40 4 L 40 90 A 90 90 0 0 0 130 4" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="5 3"/>
+                  <line x1="104" y1="420" x2="616" y2="420" stroke="#E0F2FE" stroke-width="3"/>
 
+                  <path d="M 40 4 L 40 90 A 90 90 0 0 0 130 4" fill="rgba(29,78,216,0.06)" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="5 3"/>
+                  ${C.renderRadiatorSvg(feat.radiator)}
+
+                  ${demoBoxes.map(b => `<g transform="translate(${b.x},${b.y})" filter="url(#ex5-shadow)">${C.renderFurnitureGraphic(b, sofaCol5)}</g>`).join('')}
+
+                  <!-- GETEKEND GEBREK 1: Gekraste/losse plint bij deurdorpel -->
+                  <g opacity="${local.hsSolved.h1 ? 0.35 : 1}">
+                    <rect x="128" y="6" width="52" height="7" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.5" transform="rotate(8 135 9)"/>
+                    <path d="M132,18 L148,25 M138,26 L154,20" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- GETEKEND GEBREK 2: Hanglamp zichtbaar 25 cm uit het midden van de eettafel -->
+                  <g>
+                    <!-- Middenkruis van eettafel (545, 155) -->
+                    <line x1="538" y1="155" x2="552" y2="155" stroke="#1D4ED8" stroke-width="2"/>
+                    <line x1="545" y1="148" x2="545" y2="162" stroke="#1D4ED8" stroke-width="2"/>
+                    <!-- Scheef hangende lamp op x=495 (of gecentreerd na oplossing!) -->
+                    ${!local.hsSolved.h2 ? `
+                      <line x1="495" y1="155" x2="545" y2="155" stroke="#C2410C" stroke-width="2.2" stroke-dasharray="4 3"/>
+                      <rect x="498" y="118" width="46" height="16" rx="3" fill="#FFF7ED" stroke="#C2410C"/>
+                      <text x="521" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9A3412">25 cm</text>
+                      <circle cx="495" cy="155" r="20" fill="rgba(245,158,11,0.32)" stroke="#B45309" stroke-width="2.5"/>
+                    ` : `
+                      <circle cx="545" cy="155" r="20" fill="rgba(245,158,11,0.38)" stroke="#166534" stroke-width="2.5"/>
+                    `}
+                  </g>
+
+                  <!-- GETEKEND GEBREK 4: Montagestof / zaagselsporen op vloer -->
+                  <g opacity="${local.hsSolved.h4 ? 0.12 : 0.95}">
+                    <circle cx="308" cy="272" r="4" fill="#A16207"/><circle cx="319" cy="285" r="3" fill="#78350F"/>
+                    <circle cx="336" cy="268" r="5" fill="#B45309" opacity="0.7"/><circle cx="348" cy="286" r="3.5" fill="#78350F"/>
+                    <ellipse cx="326" cy="280" rx="28" ry="14" fill="rgba(161,98,7,0.18)" stroke="#B45309" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  </g>
+
+                  <!-- Vaktechnische inspectiepunten in blauw (#1D4ED8) / groen (#166534) -->
                   ${hotspots.map((h, i) => {
                     const doneH = !!local.hsSolved[h.id];
                     const isAct = local.activeHotspot === h.id;
                     return `
                       <g class="hs-pt" data-hs="${h.id}" transform="translate(${h.x}, ${h.y})" tabindex="0" role="button"
                          aria-label="Inspectiepunt ${i + 1}: ${h.label}${doneH ? ', afgehandeld' : ''}" style="cursor:pointer;">
-                        <circle r="${isAct ? 26 : 22}" fill="${doneH ? '#166534' : '#E4002B'}" stroke="${isAct ? '#1D4ED8' : '#FFFFFF'}" stroke-width="4"/>
-                        <text y="6" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">${doneH ? '✓' : (i + 1)}</text>
+                        <circle r="${isAct ? 23 : 20}" fill="${doneH ? '#166534' : '#1D4ED8'}" stroke="${isAct ? '#0F172A' : '#FFFFFF'}" stroke-width="3.5"/>
+                        <text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${doneH ? '✓' : (i + 1)}</text>
                       </g>
                     `;
                   }).join('')}
@@ -2477,7 +2834,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     `).join('')}
                   </div>
                 </div>
-                ${local.step2Done ? `<button type="button" class="btn btn-primary" data-step="3" style="margin-top:10px;">Alle 4 punten gecontroleerd → Naar stap 3</button>` : ''}
+                ${local.step2Done ? `<button type="button" class="btn btn-primary" data-step="3" style="margin-top:10px;">Alle 4 punten gecontroleerd → Volgende stap</button>` : ''}
               </div>
             </div>
           ` : ''}
@@ -2485,7 +2842,7 @@ document.addEventListener('DOMContentLoaded', function () {
           ${local.step === 3 ? `
             <h3>Stap 3 — Onderhouds-, garantie- & opleverafspraken</h3>
             ${careItems.map(c => `
-              <div class="card card-compact" style="background:#F8FAFC;margin-bottom:12px;">
+              <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
                 <strong>Materiaal: ${c.material}</strong>
                 <div class="choice-list" style="margin-top:8px;">
                   ${c.options.map(o => `
@@ -2502,7 +2859,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </label>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary" id="ex5-check-s3">Rond oplevering af</button>
-              ${ctx.canNavigate && local.step3Done ? `<button type="button" class="btn" id="ex5-next">Door naar Oefening 6: Afsluitende oefencasus →</button>` : ''}
+              ${ctx.canNavigate && local.step3Done ? `<button type="button" class="btn" id="ex5-next">Volgende: Oefening 6 Afsluitende oefencasus →</button>` : ''}
             </div>
           ` : ''}
         </div>
@@ -2540,13 +2897,12 @@ document.addEventListener('DOMContentLoaded', function () {
           const h = hotspots.find(x => x.id === hid);
           const opt = h.options.find(o => o.id === oid);
           if (opt.ok) {
-            local.hsSolved[hid] = oid;
-            C.Sound.ok();
+            local.hsSolved[hid] = oid; C.Sound.ok();
             if (Object.keys(local.hsSolved).length === hotspots.length) {
               local.step2Done = true;
               local.feedback = { type: 'ok', text: '<strong>Opleverinspectie compleet!</strong> Alle 4 punten zijn vakkundig beoordeeld en afgehandeld.' };
             } else {
-              local.feedback = { type: 'ok', text: '<strong>Punt afgehandeld:</strong> ' + h.label + '. Controleer ook de overige punten op de tekening.' };
+              local.feedback = { type: 'ok', text: '<strong>Punt afgehandeld:</strong> ' + h.label + '. Controleer ook de overige blauwe punten.' };
             }
           } else {
             ctx.addMistake(); C.Sound.err();
@@ -2583,10 +2939,7 @@ document.addEventListener('DOMContentLoaded', function () {
             render(); return;
           }
           local.step3Done = true;
-          if (local.step1Done && local.step2Done) {
-            ctx.shared.completed[5] = true;
-            ctx.save();
-          }
+          if (local.step1Done && local.step2Done) { ctx.shared.completed[5] = true; ctx.save(); }
           C.Sound.ok();
           local.feedback = { type: 'ok', text: '<strong>Oplevering geslaagd!</strong> Het interieur van fam. De Vries is vakkundig opgeleverd met juist onderhouds- en garantieadvies.' };
           render();
@@ -2601,9 +2954,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return {
       reset() {
         local = { step: 1, bottleneckAns: null, step1Done: false, activeHotspot: 'h1', hsSolved: {}, step2Done: false, careAns: { c1: null, c2: null }, invoiceChecked: false, step3Done: false, feedback: null };
-        ctx.shared.completed[5] = false;
-        ctx.save();
-        render();
+        ctx.shared.completed[5] = false; ctx.save(); render();
       }
     };
   }
@@ -2618,28 +2969,21 @@ document.addEventListener('DOMContentLoaded', function () {
     function createBakkerState() {
       return {
         step: 1,
-        // Deel 1 (20%): intake + maatwijziging 600 -> 640 cm
         wishes: new Set(),
         maatUpdated: false,
-        // Deel 2 (30%): eigen bewerkbare plattegrond dhr. Bakker
         room: {
-          widthCm: 600, // start vóór verwijdering inbouwkast; wijzigt naar 640 cm (of eigen aanpassing)
+          widthCm: 600,
           depthCm: 380,
-          items: [
-            { id: 'slaapbank', variantIdx: 0, x: 40, y: 40, rot: 0 } // opzettelijk in deurzone als start
-          ],
+          items: [{ id: 'slaapbank', variantIdx: 0, x: 40, y: 40, rot: 0 }],
           floorId: 'gietvloer',
           wallId: 'antraciet',
           fabricId: 'zijdelinnen'
         },
-        // Deel 3 (20%): trend, materiaal, licht, budget
         trendId: '',
         light: { eet: 4000, zit: 2700, werk: 2200 },
-        // Deel 4 (15%): werkplanning
         weeks: { order: 2, paint: 4, floor: 3, delivery: 3, handover: 6 },
-        // Deel 5 (15%): opleverinspectie & onderhoud
         insp: { p1: null, p2: null, care: null },
-        // Resultaat & certificaat
+        activeInsp: 'p1',
         submitted: false,
         studentName: '',
         feedback: null
@@ -2661,16 +3005,13 @@ document.addEventListener('DOMContentLoaded', function () {
       const fpVal = C.validateFloorPlan('bakker', rm.widthCm, rm.depthCm, rm.items, rm);
       const met = fpVal.metrics;
 
-      // Deel 1 (20%): 10% wensen + 10% maatwijziging (640 cm toegepast)
       const wOk = bakkerWishes.filter(w => w.keep).every(w => st.wishes.has(w.id)) && !st.wishes.has('bw5');
       const mOk = st.maatUpdated && rm.widthCm >= 640;
       const s1 = (wOk ? 10 : 0) + (mOk ? 10 : 0);
 
-      // Deel 2 (30%): 7 ontwerpeisen proportioneel
       const fpPass = fpVal.issues.filter(i => i.ok).length;
       const s2 = Math.round((fpPass / fpVal.issues.length) * 30);
 
-      // Deel 3 (20%): 5 onderdelen x 4%
       const tr = M.trends.find(t => t.id === st.trendId);
       const fl = M.floors.find(f => f.id === rm.floorId);
       const wl = M.walls.find(w => w.id === rm.wallId);
@@ -2685,15 +3026,11 @@ document.addEventListener('DOMContentLoaded', function () {
       ];
       const s3 = d3Checks.filter(Boolean).length * 4;
 
-      // Deel 4 (15%): 5 planningsregels x 3%
       const tVal = validateTimeline(st.weeks, met, cfg.maxOpleverWeek);
       const s4 = tVal.rules.filter(r => r.ok).length * 3;
-
-      // Deel 5 (15%): 2 opleverpunten + 1 onderhoudsadvies x 5%
       const s5 = (st.insp.p1 === 'fix' ? 5 : 0) + (st.insp.p2 === 'ok' ? 5 : 0) + (st.insp.care === 'ph' ? 5 : 0);
-
       const total = s1 + s2 + s3 + s4 + s5;
-      return { total, s1, s2, s3, s4, s5, fpVal, met, tVal, wOk, mOk, d3Checks };
+      return { total, s1, s2, s3, s4, s5, fpVal, met, tVal, tr, wOk, mOk, d3Checks };
     }
 
     function render() {
@@ -2702,6 +3039,21 @@ document.addEventListener('DOMContentLoaded', function () {
       const passedCert = sc.total >= 80;
       const todayStr = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
       const logoSrc = window.COLLEGE_LOGO_SRC || '';
+      const feat = C.getRoomFeatures('bakker', st.room.widthCm, st.room.depthCm);
+
+      // Stap 5 toont het EIGEN ingetekende ontwerp van de student (met fallback als tafel nog ontbreekt)
+      const placedBoxes = st.room.items.map(it => C.getItemBox('bakker', it)).filter(Boolean);
+      const inspBoxes = placedBoxes.length >= 2 ? placedBoxes : [
+        C.getItemBox('bakker', { id: 'slaapbank', variantIdx: 0, x: 40, y: 200, rot: 0 }),
+        C.getItemBox('bakker', { id: 'eettafel4', variantIdx: 0, x: 410, y: 110, rot: 0 }),
+        C.getItemBox('bakker', { id: 'werkhoek', variantIdx: 0, x: 490, y: 300, rot: 0 }),
+        C.getItemBox('bakker', { id: 'opbergkast', variantIdx: 0, x: 200, y: 10, rot: 0 })
+      ].filter(Boolean);
+      const diningForInsp = inspBoxes.find(b => b.role === 'eet') || { x: 410, y: 110, w: 140, h: 85 };
+      const p1x = Math.round(diningForInsp.x + diningForInsp.w / 2);
+      const p1y = Math.round(diningForInsp.y + diningForInsp.h / 2);
+      const p2x = Math.round(feat.radiator.x + feat.radiator.w / 2);
+      const p2y = 58;
 
       root.innerHTML = `
         <div class="card non-cert-section">
@@ -2711,8 +3063,13 @@ document.addEventListener('DOMContentLoaded', function () {
             <span class="tag">Budget: € 6.800 incl. btw (casuswaarde)</span>
           </div>
           <h2>Afsluitende oefencasus — Stadsappartement dhr. K. Bakker</h2>
-          <p class="muted small" style="margin-top:0;">Voer zelfstandig de volledige interieuradviesketen uit voor een tweede fictieve klant (B1-K1-W2/W3, B1-K2-W2, B1-K3-W1 t/m W3 en B1-K4-W1). Bij minimaal <strong>80%</strong> wordt het printbare oefencertificaat vrijgegeven.</p>
+          ${C.guideStrip(
+            'Zelfstandige totaalcasus (B1-K1/K2/K3 + B1-K4-W1) met eigen maatwijziging en budget € 6.800.',
+            'Doorloop stap 1 t/m 5: wensen, ' + C.termChip('schaal', '1:50 plattegrond') + ', advies, ' + C.termChip('planning', 'planning') + ' en ' + C.termChip('opleverprotocol', 'oplevering') + '.',
+            'Vanaf 80% totaalscore wordt het printbare A4-oefencertificaat direct vrijgegeven.'
+          )}
 
+          <!-- Eén uniforme statusbalk (geen dubbele KPI-strip meer in stap 2!) -->
           <div class="impact-strip" aria-live="polite">
             <div class="impact-metric">
               <span class="impact-label">Huidige totaalscore oefencasus</span>
@@ -2743,38 +3100,38 @@ document.addEventListener('DOMContentLoaded', function () {
 
           ${st.feedback ? `
             <div class="feedback-box feedback-${st.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${st.feedback.type === 'ok' ? '✓' : (st.feedback.type === 'err' ? '✕' : 'ℹ')}</span>
+              <span class="fb-icon">${st.feedback.type === 'ok' ? '✓' : (st.feedback.type === 'err' ? '⚠' : 'ℹ')}</span>
               <div>${st.feedback.text}</div>
             </div>` : ''}
 
           ${st.step === 1 ? `
             <h3>Deel 1 (20%) — Klantwensen & maatwijziging dhr. K. Bakker</h3>
-            <p class="small muted">Selecteer de 4 kloppende woonwensen en verwerk het bericht van de klant over de verwijderde inbouwkast.</p>
-            <div class="choice-list" style="margin-bottom:14px;">
+            <p class="small muted" style="margin-top:0;">Selecteer de 4 kloppende woonwensen en verwerk het bericht over de verwijderde inbouwkast.</p>
+            <div class="choice-list" style="margin-bottom:12px;">
               ${bakkerWishes.map(w => `
                 <button type="button" class="choice-card ${st.wishes.has(w.id) ? 'selected' : ''}" data-bw="${w.id}">
                   <span><strong>${st.wishes.has(w.id) ? '☑' : '☐'}</strong> ${w.text}</span>
                 </button>
               `).join('')}
             </div>
-            <div class="card card-compact" style="background:#FFFBEB;border-color:var(--warn-bd);">
+            <div class="card card-compact" style="background:var(--warn-bg);border-color:var(--warn-bd);">
               <strong>Maatwijziging klant:</strong> "De oude inbouwkast van 40 cm diep is verwijderd! De kamerlengte wordt dus <strong>640 cm</strong> in plaats van 600 cm."
               <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
                 <button type="button" class="btn btn-primary" id="ex6-apply-maat">Verwerk maatwijziging naar 640 × 380 cm</button>
                 <span class="small">${st.maatUpdated ? '✓ Verwerkt (' + st.room.widthCm + '×' + st.room.depthCm + ' cm) — prijs en planning zijn bijgewerkt.' : 'Nog op oude maat 600 × 380 cm.'}</span>
               </div>
             </div>
-            <div style="margin-top:14px;">
-              <button type="button" class="btn" data-estep="2">Volgende: Bewerkbare plattegrond →</button>
+            <div style="margin-top:12px;">
+              <button type="button" class="btn" data-estep="2">Volgende stap: Bewerkbare plattegrond →</button>
             </div>
           ` : ''}
 
           ${st.step === 2 ? `
             <h3>Deel 2 (30%) — Bewerkbare 1:50 plattegrond (dhr. Bakker)</h3>
-            <p class="small muted">Plaats alle verplichte functies (slaapbank, 4-pers. eettafel, lees-/werkhoek bij daglicht, opbergkast en hanglamp) zonder botsingen en binnen € 6.800 (casuswaarde). Muis, aanraking én toetsenbord werken.</p>
+            <p class="small muted" style="margin-top:0;">Plaats alle verplichte functies zonder botsingen en binnen € 6.800 (casuswaarde). Jouw indeling wordt ook meegenomen naar stap 5 (opleverinspectie).</p>
             <div id="ex6-fp-slot"></div>
-            <div style="margin-top:14px;">
-              <button type="button" class="btn" data-estep="3">Volgende: Advies, trend & budget →</button>
+            <div style="margin-top:12px;">
+              <button type="button" class="btn" data-estep="3">Volgende stap: Advies, trend & budget →</button>
             </div>
           ` : ''}
 
@@ -2790,7 +3147,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </button>
                   `).join('')}
                 </div>
-                <h4>Vloer (${sc.met.floorOrderM2} m² incl. 8% snijverlies, casuswaarde)</h4>
+                <h4>Vloer (${sc.met.floorOrderM2} m² incl. ${C.termChip('snijverlies', '8% snijverlies')}, casuswaarde)</h4>
                 <div class="choice-list" style="margin-bottom:10px;">
                   ${M.floors.map(f => `
                     <button type="button" class="choice-card ${st.room.floorId === f.id ? 'selected' : ''}" data-e6room="floorId" data-val="${f.id}">
@@ -2798,8 +3155,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     </button>
                   `).join('')}
                 </div>
-                <h4>Wandkleur (LRV)</h4>
-                <div class="choice-list" style="margin-bottom:10px;">
+                <h4>Wandkleur (${C.termChip('lrv', 'LRV')})</h4>
+                <div class="choice-list">
                   ${M.walls.map(w => `
                     <button type="button" class="choice-card ${st.room.wallId === w.id ? 'selected' : ''}" data-e6room="wallId" data-val="${w.id}">
                       <span><strong>${w.name}</strong> — <span class="small muted">LRV ${w.lrv}% · € ${w.priceM2Excl}/m²</span></span>
@@ -2808,7 +3165,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
               </div>
               <div>
-                <h4>Meubelstof (Martindale ≥ 25.000, casuswaarde)</h4>
+                <h4>Meubelstof (${C.termChip('martindale', 'Martindale ≥ 25.000')}, casuswaarde)</h4>
                 <div class="choice-list" style="margin-bottom:10px;">
                   ${M.fabrics.map(f => `
                     <button type="button" class="choice-card ${st.room.fabricId === f.id ? 'selected' : ''}" data-e6room="fabricId" data-val="${f.id}">
@@ -2816,20 +3173,20 @@ document.addEventListener('DOMContentLoaded', function () {
                     </button>
                   `).join('')}
                 </div>
-                <h4>Lichtplan (Kelvin, casuswaarden)</h4>
-                <div class="grid-3" style="margin-bottom:12px;">
+                <h4>Lichtplan (${C.termChip('kelvin', 'Kelvin')}, casuswaarden)</h4>
+                <div class="grid-3" style="margin-bottom:10px;">
                   <div><strong class="small">Eethoek</strong><br>
-                    <button type="button" class="btn btn-sm ${st.light.eet === 2700 ? 'btn-active' : ''}" data-e6light="eet,2700">2700 K</button>
-                    <button type="button" class="btn btn-sm ${st.light.eet === 4000 ? 'btn-active' : ''}" data-e6light="eet,4000">4000 K</button>
+                    <button type="button" class="btn btn-xs ${st.light.eet === 2700 ? 'btn-active' : ''}" data-e6light="eet,2700">2700 K</button>
+                    <button type="button" class="btn btn-xs ${st.light.eet === 4000 ? 'btn-active' : ''}" data-e6light="eet,4000">4000 K</button>
                   </div>
                   <div><strong class="small">Zithoek</strong><br>
-                    <button type="button" class="btn btn-sm ${st.light.zit === 2700 ? 'btn-active' : ''}" data-e6light="zit,2700">2700 K</button>
-                    <button type="button" class="btn btn-sm ${st.light.zit === 4000 ? 'btn-active' : ''}" data-e6light="zit,4000">4000 K</button>
+                    <button type="button" class="btn btn-xs ${st.light.zit === 2700 ? 'btn-active' : ''}" data-e6light="zit,2700">2700 K</button>
+                    <button type="button" class="btn btn-xs ${st.light.zit === 4000 ? 'btn-active' : ''}" data-e6light="zit,4000">4000 K</button>
                   </div>
                   <div><strong class="small">Werkhoek</strong><br>
-                    <button type="button" class="btn btn-sm ${st.light.werk === 2200 ? 'btn-active' : ''}" data-e6light="werk,2200">2200 K</button>
-                    <button type="button" class="btn btn-sm ${st.light.werk === 3500 ? 'btn-active' : ''}" data-e6light="werk,3500">3500 K</button>
-                    <button type="button" class="btn btn-sm ${st.light.werk === 4000 ? 'btn-active' : ''}" data-e6light="werk,4000">4000 K</button>
+                    <button type="button" class="btn btn-xs ${st.light.werk === 2200 ? 'btn-active' : ''}" data-e6light="werk,2200">2200 K</button>
+                    <button type="button" class="btn btn-xs ${st.light.werk === 3500 ? 'btn-active' : ''}" data-e6light="werk,3500">3500 K</button>
+                    <button type="button" class="btn btn-xs ${st.light.werk === 4000 ? 'btn-active' : ''}" data-e6light="werk,4000">4000 K</button>
                   </div>
                 </div>
                 <table class="data-table">
@@ -2841,62 +3198,90 @@ document.addEventListener('DOMContentLoaded', function () {
                 </table>
               </div>
             </div>
-            <div style="margin-top:14px;">
-              <button type="button" class="btn" data-estep="4">Volgende: Werkplanning →</button>
+            <div style="margin-top:12px;">
+              <button type="button" class="btn" data-estep="4">Volgende stap: Werkplanning →</button>
             </div>
           ` : ''}
 
           ${st.step === 4 ? `
             <h3>Deel 4 (15%) — Werkplanning (uiterlijk oplevering week 6, casuswaarde)</h3>
-            <p class="small muted">Uitvoering op basis van actuele maat (${st.room.widthCm}×${st.room.depthCm} cm): schilder ${sc.met.paintDays}d, vloer ${sc.met.floorDays}d, levertijd ${sc.met.maxLeadWeeks} wk (casuswaarden).</p>
+            <p class="small muted" style="margin-top:0;">Oranje blokken (<strong>⚠</strong>) botsen met volgorde of levertijd (${sc.met.maxLeadWeeks} wk). Duur op basis van ${st.room.widthCm}×${st.room.depthCm} cm: schilder ${sc.met.paintDays}d, vloer ${sc.met.floorDays}d (casuswaarden).</p>
             ${[
               { key: 'order', name: '1. Bestellen meubels & vloer (lev. ' + sc.met.maxLeadWeeks + ' wk)' },
               { key: 'paint', name: '2. Schilderwerk (' + sc.met.paintDays + ' werkdagen)' },
               { key: 'floor', name: '3. Vloer leggen (' + sc.met.floorDays + ' werkdag(en))' },
               { key: 'delivery', name: '4. Levering & montage (na levertijd + vloer)' },
               { key: 'handover', name: '5. Afstyling & oplevering (≤ week 6)' }
-            ].map(t => `
-              <div class="gantt-row">
-                <strong>${t.name}</strong>
-                <div class="gantt-track">
-                  ${[1, 2, 3, 4, 5, 6].map(w => `<div class="gantt-cell ${st.weeks[t.key] === w ? 'active' : ''}">Wk ${w}</div>`).join('')}
+            ].map(t => {
+              const wk = st.weeks[t.key];
+              const isConf = !!sc.tVal.taskConflict[t.key];
+              return `
+                <div class="gantt-row ${isConf ? 'conflict' : 'row-ok'}">
+                  <strong>${isConf ? '⚠ ' : '✓ '}${t.name}</strong>
+                  <div class="gantt-track">
+                    ${[1, 2, 3, 4, 5, 6].map(w => {
+                      const isAct = wk === w;
+                      const isLead = t.key === 'order' && w > wk && w < wk + sc.met.maxLeadWeeks;
+                      const cls = isAct ? (isConf ? 'conflict-bar' : 'active') : (isLead ? 'lead-span' : '');
+                      const txt = isAct ? (isConf ? '⚠ Wk ' + w : '✓ Wk ' + w) : (isLead ? 'Lev.' : 'Wk ' + w);
+                      return `<div class="gantt-cell ${cls}">${txt}</div>`;
+                    }).join('')}
+                  </div>
+                  <div style="display:flex;gap:5px;">
+                    <button type="button" class="btn btn-xs btn-icon" data-e6wk="${t.key},-1" ${wk <= 1 ? 'disabled' : ''}>−</button>
+                    <button type="button" class="btn btn-xs btn-icon" data-e6wk="${t.key},1" ${wk >= 6 ? 'disabled' : ''}>+</button>
+                  </div>
                 </div>
-                <div style="display:flex;gap:6px;">
-                  <button type="button" class="btn btn-sm btn-icon" data-e6wk="${t.key},-1" ${st.weeks[t.key] <= 1 ? 'disabled' : ''}>−</button>
-                  <button type="button" class="btn btn-sm btn-icon" data-e6wk="${t.key},1" ${st.weeks[t.key] >= 6 ? 'disabled' : ''}>+</button>
-                </div>
-              </div>
-            `).join('')}
-            <ul class="check-list" style="margin:12px 0;">
-              ${sc.tVal.rules.map(r => `<li class="check-item ${r.ok ? 'pass' : 'fail'}"><span><strong>${r.ok ? '✓' : '✕'}</strong></span><span>${r.text}</span></li>`).join('')}
+              `;
+            }).join('')}
+            <ul class="check-list" style="margin:10px 0;">
+              ${sc.tVal.rules.map(r => `<li class="check-item ${r.ok ? 'pass' : 'fail'}"><span><strong>${r.ok ? '✓' : '⚠'}</strong></span><span>${r.text}</span></li>`).join('')}
             </ul>
-            <button type="button" class="btn" data-estep="5">Volgende: Oplevering & onderhoud →</button>
+            <button type="button" class="btn" data-estep="5">Volgende stap: Oplevering & onderhoud →</button>
           ` : ''}
 
           ${st.step === 5 ? `
-            <h3>Deel 5 (15%) — Opleverinspectie & onderhoudsadvies</h3>
+            <h3>Deel 5 (15%) — Opleverinspectie op jouw eigen ontwerp & onderhoudsadvies</h3>
+            <p class="small muted" style="margin-top:0;">De tekening toont jouw ingetekende kamer van dhr. Bakker (${st.room.widthCm}×${st.room.depthCm} cm) met 2 gemarkeerde controlepunten.</p>
             <div class="grid-2">
               <div class="svg-stage">
-                <svg viewBox="0 0 640 380" role="img" aria-label="Oplevering appartement dhr. Bakker">
-                  <rect x="0" y="0" width="640" height="380" fill="#DEC29B" stroke="#36404D" stroke-width="8"/>
-                  <line x1="100" y1="380" x2="540" y2="380" stroke="#0284C7" stroke-width="10"/>
-                  <rect x="40" y="190" width="200" height="100" rx="8" fill="#6E8594" stroke="#36404D" stroke-width="2"/>
-                  <rect x="420" y="110" width="140" height="85" rx="5" fill="#C89F72" stroke="#36404D" stroke-width="2"/>
-                  <circle cx="490" cy="152" r="22" fill="${st.insp.p1 === 'fix' ? '#166534' : '#E4002B'}" stroke="#FFFFFF" stroke-width="3"/>
-                  <text x="490" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">1</text>
-                  <circle cx="520" cy="30" r="22" fill="${st.insp.p2 === 'ok' ? '#166534' : '#E4002B'}" stroke="#FFFFFF" stroke-width="3"/>
-                  <text x="520" y="36" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">2</text>
+                <svg viewBox="0 0 ${st.room.widthCm} ${st.room.depthCm}" role="img" aria-label="Oplevering eigen ontwerp appartement dhr. Bakker">
+                  ${C.renderSvgDefs('ex6insp', C.getFloorBlueprintTint(st.room.floorId))}
+                  <rect x="0" y="0" width="${st.room.widthCm}" height="${st.room.depthCm}" fill="url(#ex6insp-planks)"/>
+                  <rect x="0" y="0" width="${st.room.widthCm}" height="${st.room.depthCm}" fill="none" stroke="#36404D" stroke-width="8"/>
+                  <line x1="${feat.window.x1}" y1="${st.room.depthCm}" x2="${feat.window.x2}" y2="${st.room.depthCm}" stroke="#0284C7" stroke-width="10"/>
+                  <path d="M ${feat.door.x} 4 L ${feat.door.x} 90 A 90 90 0 0 0 ${feat.door.x + 90} 4" fill="rgba(29,78,216,0.06)" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="5 3"/>
+                  ${C.renderRadiatorSvg(feat.radiator)}
+
+                  ${inspBoxes.map(b => `<g transform="translate(${b.x},${b.y})" filter="url(#ex6insp-shadow)">${C.renderFurnitureGraphic(b, C.getSofaFabricColor(st.room.fabricId))}</g>`).join('')}
+
+                  <!-- Getekend gebrek 1: krasspoor bij stoelpoot (ontbrekende viltglijder) -->
+                  <g opacity="${st.insp.p1 === 'fix' ? 0.2 : 1}">
+                    <path d="M${p1x - 28},${p1y + 26} L${p1x - 10},${p1y + 38} M${p1x - 24},${p1y + 36} L${p1x - 8},${p1y + 30}" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Klikbare en toetsenbord-bereikbare inspectiepunten in technisch blauw / groen -->
+                  <g class="e6-hs" data-e6hs="p1" transform="translate(${p1x}, ${p1y})" tabindex="0" role="button"
+                     aria-label="Controlepunt 1: Eettafel en stoelpoot" style="cursor:pointer;">
+                    <circle r="${st.activeInsp === 'p1' ? 23 : 20}" fill="${st.insp.p1 === 'fix' ? '#166534' : '#1D4ED8'}" stroke="${st.activeInsp === 'p1' ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
+                    <text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${st.insp.p1 === 'fix' ? '✓' : '1'}</text>
+                  </g>
+                  <g class="e6-hs" data-e6hs="p2" transform="translate(${p2x}, ${p2y})" tabindex="0" role="button"
+                     aria-label="Controlepunt 2: Radiator aan noordwand" style="cursor:pointer;">
+                    <circle r="${st.activeInsp === 'p2' ? 23 : 20}" fill="${st.insp.p2 === 'ok' ? '#166534' : '#1D4ED8'}" stroke="${st.activeInsp === 'p2' ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
+                    <text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${st.insp.p2 === 'ok' ? '✓' : '2'}</text>
+                  </g>
                 </svg>
               </div>
               <div>
-                <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
-                  <strong>Punt 1 (Eettafel):</strong> Een poot van een eetkamerstoel mist viltglijders en krast bijna op de nieuwe vloer.
+                <div id="e6-card-p1" class="card card-compact ${st.activeInsp === 'p1' ? 'insp-card-focus' : ''}" style="background:#F8FAFC;margin-bottom:10px;">
+                  <strong>Punt 1 (Eettafel):</strong> Een poot van een eetkamerstoel mist een viltglijder en krast op de nieuwe vloer.
                   <div class="choice-list" style="margin-top:6px;">
                     <button type="button" class="choice-card ${st.insp.p1 === 'fix' ? 'selected' : ''}" data-e6insp="p1,fix"><span>Direct viltglijders monteren en punt op opleverlijst afvinken.</span></button>
                     <button type="button" class="choice-card ${st.insp.p1 === 'skip' ? 'selected' : ''}" data-e6insp="p1,skip"><span>Laten zitten; de klant koopt later zelf viltjes.</span></button>
                   </div>
                 </div>
-                <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
+                <div id="e6-card-p2" class="card card-compact ${st.activeInsp === 'p2' ? 'insp-card-focus' : ''}" style="background:#F8FAFC;margin-bottom:10px;">
                   <strong>Punt 2 (Radiator):</strong> Radiator aan noordwand is volledig vrij en netjes afgewerkt.
                   <div class="choice-list" style="margin-top:6px;">
                     <button type="button" class="choice-card ${st.insp.p2 === 'ok' ? 'selected' : ''}" data-e6insp="p2,ok"><span>Goedkeuren: uitgevoerd conform definitief ontwerp.</span></button>
@@ -2912,22 +3297,22 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
               </div>
             </div>
-            <div style="margin-top:14px;">
+            <div style="margin-top:12px;">
               <button type="button" class="btn btn-primary" id="ex6-finish">Bereken eindscore oefencasus</button>
             </div>
           ` : ''}
 
           ${st.step === 6 ? `
             <h3>Deel 6 — Eindbeoordeling oefencasus</h3>
-            <table class="data-table" style="margin-bottom:14px;">
+            <table class="data-table" style="margin-bottom:12px;">
               <thead><tr><th>Onderdeel & werkproces</th><th class="num">Score</th><th>Status</th></tr></thead>
               <tbody>
-                <tr><td>1. Intake & maatwijziging (B1-K1-W2)</td><td class="num">${sc.s1} / 20%</td><td>${sc.s1 === 20 ? '✓ Volledig' : '⚠ Verbeterpunt: controleer wensen en maatwijziging 640 cm'}</td></tr>
-                <tr><td>2. Bewerkbare plattegrond 1:50 (B1-K2-W2)</td><td class="num">${sc.s2} / 30%</td><td>${sc.s2 === 30 ? '✓ Alle eisen akkoord' : '⚠ Verbeterpunt: los resterende plattegrondmeldingen op'}</td></tr>
-                <tr><td>3. Advies, trend, licht & budget (B1-K1-W3 / B1-K4-W1)</td><td class="num">${sc.s3} / 20%</td><td>${sc.s3 === 20 ? '✓ Samenhangend & binnen budget' : '⚠ Verbeterpunt: check trend, materialen, Kelvin en € 6.800 budget'}</td></tr>
-                <tr><td>4. Werkplanning (B1-K3-W1)</td><td class="num">${sc.s4} / 15%</td><td>${sc.s4 === 15 ? '✓ Conflictvrij ≤ week 6' : '⚠ Verbeterpunt: herstel volgorde of levertijd in planning'}</td></tr>
-                <tr><td>5. Oplevering & onderhoud (B1-K3-W2/W3)</td><td class="num">${sc.s5} / 15%</td><td>${sc.s5 === 15 ? '✓ Correct opgeleverd' : '⚠ Verbeterpunt: controleer opleverpunten en onderhoudsadvies'}</td></tr>
-                <tr class="total-row"><td>Totaalscore afsluitende oefencasus</td><td class="num">${sc.total}%</td><td>${passedCert ? '✓ Geslaagd (≥ 80%)' : '✕ Nog onder 80% — verbeter onderdelen en probeer opnieuw'}</td></tr>
+                <tr><td>1. Intake & maatwijziging (B1-K1-W2)</td><td class="num">${sc.s1} / 20%</td><td>${sc.s1 === 20 ? '✓ Volledig' : '⚠ Controleer wensen en maatwijziging 640 cm'}</td></tr>
+                <tr><td>2. Bewerkbare plattegrond 1:50 (B1-K2-W2)</td><td class="num">${sc.s2} / 30%</td><td>${sc.s2 === 30 ? '✓ Alle eisen akkoord' : '⚠ Los resterende plattegrondmeldingen op'}</td></tr>
+                <tr><td>3. Advies, trend, licht & budget (B1-K1-W3 / B1-K4-W1)</td><td class="num">${sc.s3} / 20%</td><td>${sc.s3 === 20 ? '✓ Samenhangend & binnen budget' : '⚠ Check trend, materialen, Kelvin en € 6.800 budget'}</td></tr>
+                <tr><td>4. Werkplanning (B1-K3-W1)</td><td class="num">${sc.s4} / 15%</td><td>${sc.s4 === 15 ? '✓ Conflictvrij ≤ week 6' : '⚠ Herstel oranje conflictblokken in planning'}</td></tr>
+                <tr><td>5. Oplevering & onderhoud (B1-K3-W2/W3)</td><td class="num">${sc.s5} / 15%</td><td>${sc.s5 === 15 ? '✓ Correct opgeleverd' : '⚠ Controleer opleverpunten en onderhoudsadvies'}</td></tr>
+                <tr class="total-row"><td>Totaalscore afsluitende oefencasus</td><td class="num">${sc.total}%</td><td>${passedCert ? '✓ Geslaagd (≥ 80%)' : '⚠ Nog onder 80% — verbeter onderdelen'}</td></tr>
               </tbody>
             </table>
 
@@ -2947,23 +3332,30 @@ document.addEventListener('DOMContentLoaded', function () {
                 <img src="${logoSrc}" alt="MBO College Zuid" class="cert-logo">
               </div>
               <div style="text-align:right;">
-                <span class="tag tag-ok">✓ Behaald: ${sc.total}% (grens ≥ 80%)</span>
+                <span class="tag tag-ok anim-pop">✓ Behaald: ${sc.total}% (grens ≥ 80%)</span>
                 <div class="small muted" style="margin-top:4px;">Datum: ${todayStr}</div>
               </div>
             </div>
 
-            <h2 style="margin:0 0 6px;font-size:1.45rem;">Oefencertificaat — Interieuradvies</h2>
-            <p class="small muted" style="margin:0 0 16px;">MBO College Zuid · ROC van Amsterdam · Kwalificatiedossier <strong>23307</strong> · Opleiding <strong>Interieuradviseur (25771, mbo-niveau 4)</strong></p>
+            <h2 style="margin:0 0 4px;font-size:1.42rem;">Oefencertificaat — Interieuradvies</h2>
+            <p class="small muted" style="margin:0 0 12px;">MBO College Zuid · ROC van Amsterdam · Kwalificatiedossier <strong>23307</strong> · Opleiding <strong>Interieuradviseur (25771, mbo-niveau 4)</strong></p>
 
-            <div class="cert-name-wrap no-print" style="margin-bottom:14px;">
+            <div class="cert-name-wrap no-print" style="margin-bottom:12px;">
               <label for="cert-student-name" style="display:block;font-weight:700;margin-bottom:4px;">Naam student (voor inlevering in Canvas):</label>
               <input type="text" id="cert-student-name" class="cert-name-input" value="${st.studentName.replace(/"/g, '&quot;')}" placeholder="Vul je voor- en achternaam in">
             </div>
             <p class="cert-print-name" id="cert-print-name-display">Student: ${st.studentName || '(Naam nog in te vullen)'}</p>
 
-            <p style="margin:10px 0;"><strong>Opdracht:</strong> Afsluitende oefencasus — Integraal interieurontwerp, kostenraming, werkplanning en oplevering voor fictieve opdrachtgever dhr. K. Bakker (${st.room.widthCm}×${st.room.depthCm} cm, budget € 6.800 incl. btw, casuswaarden).</p>
+            <p style="margin:8px 0;"><strong>Opdracht:</strong> Afsluitende oefencasus — Integraal interieurontwerp, kostenraming, werkplanning en oplevering voor fictieve opdrachtgever dhr. K. Bakker.</p>
 
-            <table class="data-table" style="margin:12px 0;">
+            <div class="cert-summary-grid">
+              <div><span class="impact-label">Gekozen maat</span><strong>${st.room.widthCm}×${st.room.depthCm} cm (${sc.met.floorM2.toFixed(2).replace('.', ',')} m²)</strong></div>
+              <div><span class="impact-label">Trend (B1-K4-W1)</span><strong>${sc.tr ? sc.tr.name.split('&')[0].trim() : '—'}</strong></div>
+              <div><span class="impact-label">Raming incl. btw</span><strong>${C.formatEuro(sc.met.totalIncl)}</strong></div>
+              <div><span class="impact-label">Oplevering</span><strong>Week ${st.weeks.handover} (casuswaarde)</strong></div>
+            </div>
+
+            <table class="data-table" style="margin:10px 0;">
               <thead><tr><th>Werkprocesonderdeel</th><th class="num">Behaald</th></tr></thead>
               <tbody>
                 <tr><td>B1-K1-W2 · Intake, woonwensen & maatwijziging</td><td class="num">${sc.s1}% / 20%</td></tr>
@@ -2975,16 +3367,19 @@ document.addEventListener('DOMContentLoaded', function () {
               </tbody>
             </table>
 
-            <p class="small muted" style="margin-top:12px;">Let op: dit betreft een oefencertificaat op basis van fictieve gegevens en casuswaarden, bedoeld voor oefening en inlevering in Canvas.</p>
+            <div class="cert-signoff">
+              <div><strong>Inlevering Canvas:</strong> PDF-oefenbewijs (${todayStr})</div>
+              <div><strong>Docentbeoordeling / opmerking:</strong> ________________________</div>
+            </div>
+            <p class="small muted" style="margin-top:8px;">Let op: dit oefencertificaat is gebaseerd op fictieve klantgegevens en gemarkeerde casuswaarden.</p>
 
-            <div class="no-print" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="no-print" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary" id="btn-print-cert">Printen / Opslaan als PDF</button>
             </div>
           </section>
         ` : ''}
       `;
 
-      // Bindings
       root.querySelectorAll('[data-estep]').forEach(b => {
         b.addEventListener('click', () => { st.step = parseInt(b.dataset.estep, 10); st.feedback = null; render(); });
       });
@@ -3008,7 +3403,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       }
 
-      // Mount floor plan editor in step 2
       if (st.step === 2) {
         const slot = root.querySelector('#ex6-fp-slot');
         if (slot) {
@@ -3017,6 +3411,7 @@ document.addEventListener('DOMContentLoaded', function () {
             caseKey: 'bakker',
             state: st.room,
             allowDimEdit: true,
+            showMetricsStrip: false, // voorkomt dubbele KPI-balk!
             onChange() {
               const cur = computeScores();
               ctx.setProgress(cur.total, 100);
@@ -3053,10 +3448,23 @@ document.addEventListener('DOMContentLoaded', function () {
           st.weeks[k] = Math.max(1, Math.min(6, st.weeks[k] + parseInt(d, 10))); C.Sound.click(); render();
         });
       });
+      root.querySelectorAll('[data-e6hs]').forEach(el => {
+        const activate = () => {
+          st.activeInsp = el.dataset.e6hs;
+          C.Sound.click();
+          render();
+          const card = root.querySelector('#e6-card-' + st.activeInsp + ' button');
+          if (card) card.focus();
+        };
+        el.addEventListener('click', activate);
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
+      });
       root.querySelectorAll('[data-e6insp]').forEach(b => {
         b.addEventListener('click', () => {
           const [k, v] = b.dataset.e6insp.split(',');
-          st.insp[k] = v; C.Sound.click(); render();
+          st.insp[k] = v;
+          if (k === 'p1' || k === 'p2') st.activeInsp = k;
+          C.Sound.click(); render();
         });
       });
 
@@ -3068,16 +3476,13 @@ document.addEventListener('DOMContentLoaded', function () {
           const cur = computeScores();
           ctx.shared.examScore = cur.total;
           if (cur.total >= 80) {
-            ctx.shared.completed[6] = true;
-            C.Sound.ok();
+            ctx.shared.completed[6] = true; C.Sound.ok();
             st.feedback = { type: 'ok', text: '<strong>Oefencasus behaald met ' + cur.total + '%!</strong> Vul je naam in op het oefencertificaat en kies Printen / Opslaan als PDF.' };
           } else {
-            ctx.addMistake();
-            C.Sound.err();
+            ctx.addMistake(); C.Sound.err();
             st.feedback = { type: 'err', text: '<strong>Score ' + cur.total + '% (nog onder 80%):</strong> Bekijk de verbeterpunten hieronder en pas de betreffende onderdelen aan.' };
           }
-          ctx.save();
-          render();
+          ctx.save(); render();
         });
       }
 
@@ -3113,8 +3518,7 @@ document.addEventListener('DOMContentLoaded', function () {
         st = createBakkerState();
         ctx.shared.completed[6] = false;
         ctx.shared.examScore = null;
-        ctx.save();
-        render();
+        ctx.save(); render();
       }
     };
   }
@@ -3127,12 +3531,42 @@ document.addEventListener('DOMContentLoaded', function () {
   const C = window.KDCore;
 
   const EXERCISE_META = [
-    { id: 1, code: 'B1-K1-W2', pdf: 'p. 8–9', klant: 'Fam. De Vries', title: '1. Klantintake, inmeten & budgetkader', desc: 'Filter woonwensen, meet de ruimte met de lasermeter op en leg het budgetkader (€ 8.500, casuswaarde) vast.' },
-    { id: 2, code: 'B1-K2-W1 / W2', pdf: 'p. 12', klant: 'Fam. De Vries', title: '2. Bewerkbare plattegrond (1:50)', desc: 'Plaats en roteer meubels met muis, aanraking of toetsenbord binnen maten, looproutes (≥ 80 cm) en budget.' },
-    { id: 3, code: 'B1-K1-W3 + B1-K4-W1', pdf: 'p. 9, 17–18', klant: 'Fam. De Vries', title: '3. Materiaal-, trend-, licht- & budgetadvies', desc: 'Kies een passende trend, stalen (Martindale/LRV), lichtplan (Kelvin) en controleer de 21% btw-kostenraming.' },
-    { id: 4, code: 'B1-K1-W4 / B1-K3-W1', pdf: 'p. 9–10, 14–15', klant: 'Fam. De Vries', title: '4. Adviesverkoop & uitvoeringsplanning', desc: 'Onderbouw klantbezwaren en plan schilder, vloerlegger, elektra en levering zonder conflict op de tijdlijn.' },
-    { id: 5, code: 'B1-K3-W2 / W3', pdf: 'p. 15–16', klant: 'Fam. De Vries', title: '5. Uitvoering bewaken & opleveren', desc: 'Los een planningsknelpunt op, inspecteer de opgeleverde kamer (SVG) en geef passend onderhoudsadvies.' },
-    { id: 6, code: 'B1-K1/K2/K3 + K4-W1', pdf: 'p. 8–16', klant: 'Dhr. K. Bakker', title: '6. Afsluitende oefencasus (certificaat ≥ 80%)', desc: 'Zelfstandige totaalopdracht voor tweede fictieve klant incl. maatwijziging en printbaar oefencertificaat.' }
+    {
+      id: 1, code: 'B1-K1-W2', pdf: 'p. 8–9', klant: 'Fam. De Vries', dur: '~5 min',
+      title: '1. Klantintake, inmeten & budgetkader',
+      desc: 'Filter woonwensen, meet de ruimte met de lasermeter op en leg het budgetkader (€ 8.500, casuswaarde) vast.',
+      svg: '<svg class="menu-mini-svg" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="22" rx="2" fill="#EFF6FF" stroke="#36404D" stroke-width="2"/><line x1="7" y1="15" x2="33" y2="15" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="3 2"/><circle cx="11" cy="15" r="2.5" fill="#1D4ED8"/><circle cx="29" cy="15" r="2.5" fill="#1D4ED8"/><path d="M9,8 V16 A8,8 0 0 0 17,8" fill="none" stroke="#1D4ED8" stroke-width="1.5"/></svg>'
+    },
+    {
+      id: 2, code: 'B1-K2-W1 / W2', pdf: 'p. 12', klant: 'Fam. De Vries', dur: '~8 min',
+      title: '2. Bewerkbare plattegrond (1:50)',
+      desc: 'Plaats en roteer meubels met muis, aanraking of toetsenbord binnen maten, looproutes (≥ 80 cm) en budget.',
+      svg: '<svg class="menu-mini-svg" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="28" rx="2" fill="#FBF7F0" stroke="#36404D" stroke-width="2"/><path d="M8,18 H20 V24 H13 V30 H8 Z" fill="#8FA58E" stroke="#36404D" stroke-width="1.2"/><rect x="22" y="10" width="11" height="8" rx="1.5" fill="#C89F72" stroke="#5C442B" stroke-width="1.2"/><circle cx="27.5" cy="14" r="3" fill="rgba(245,158,11,0.5)" stroke="#D97706" stroke-width="1.2"/></svg>'
+    },
+    {
+      id: 3, code: 'B1-K1-W3 + B1-K4-W1', pdf: 'p. 9, 17–18', klant: 'Fam. De Vries', dur: '~7 min',
+      title: '3. Materiaal-, trend-, licht- & budgetadvies',
+      desc: 'Kies een passende trend, stalen (Martindale/LRV), lichtplan (Kelvin) en controleer de 21% btw-kostenraming.',
+      svg: '<svg class="menu-mini-svg" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="18" height="16" fill="#E8DEC8"/><rect x="23" y="6" width="12" height="16" fill="#8FA58E"/><rect x="5" y="22" width="30" height="12" fill="#DEC29B"/><polygon points="20,9 12,22 28,22" fill="#FDE68A" opacity="0.75"/><rect x="5" y="6" width="30" height="28" rx="2" fill="none" stroke="#36404D" stroke-width="1.8"/></svg>'
+    },
+    {
+      id: 4, code: 'B1-K1-W4 / B1-K3-W1', pdf: 'p. 9–10, 14–15', klant: 'Fam. De Vries', dur: '~6 min',
+      title: '4. Adviesverkoop & uitvoeringsplanning',
+      desc: 'Onderbouw klantbezwaren en plan schilder, vloerlegger, elektra en levering zonder conflict op de tijdlijn.',
+      svg: '<svg class="menu-mini-svg" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="10" height="5" rx="2" fill="#1D4ED8"/><rect x="13" y="16" width="11" height="5" rx="2" fill="#1D4ED8"/><rect x="21" y="24" width="14" height="5" rx="2" fill="#166534"/><line x1="5" y1="33" x2="35" y2="33" stroke="#94A3B8" stroke-width="1.5"/></svg>'
+    },
+    {
+      id: 5, code: 'B1-K3-W2 / W3', pdf: 'p. 15–16', klant: 'Fam. De Vries', dur: '~6 min',
+      title: '5. Uitvoering bewaken & opleveren',
+      desc: 'Los een planningsknelpunt op, inspecteer de opgeleverde kamer (SVG) en geef passend onderhoudsadvies.',
+      svg: '<svg class="menu-mini-svg" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="3" fill="#ECFDF5" stroke="#166534" stroke-width="2"/><polyline points="12,20 18,26 29,14" fill="none" stroke="#166534" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    },
+    {
+      id: 6, code: 'B1-K1/K2/K3 + K4-W1', pdf: 'p. 8–16', klant: 'Dhr. K. Bakker', dur: '~12 min',
+      title: '6. Afsluitende oefencasus (certificaat ≥ 80%)',
+      desc: 'Zelfstandige totaalopdracht voor tweede fictieve klant incl. maatwijziging en printbaar oefencertificaat.',
+      svg: '<svg class="menu-mini-svg" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="22" rx="2" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/><line x1="11" y1="13" x2="29" y2="13" stroke="#36404D" stroke-width="1.8"/><line x1="11" y1="18" x2="23" y2="18" stroke="#64748B" stroke-width="1.6"/><circle cx="28" cy="26" r="6" fill="#166534" stroke="#FFFFFF" stroke-width="1.5"/><polyline points="25.5,26 27.3,27.8 30.8,24.3" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg>'
+    }
   ];
 
   function getMounter(id) {
@@ -3177,10 +3611,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (soundBtn) {
+      const renderSoundBtn = () => {
+        soundBtn.setAttribute('aria-pressed', String(C.Sound.enabled));
+        soundBtn.innerHTML = (C.Sound.enabled ? C.ICONS.soundOn : C.ICONS.soundOff) + '<span>' + (C.Sound.enabled ? 'Geluid: Aan' : 'Geluid: Uit') + '</span>';
+      };
+      renderSoundBtn();
       soundBtn.addEventListener('click', () => {
         C.Sound.enabled = !C.Sound.enabled;
-        soundBtn.setAttribute('aria-pressed', String(C.Sound.enabled));
-        soundBtn.textContent = C.Sound.enabled ? '🔊 Geluid: Aan' : '🔇 Geluid: Uit';
+        renderSoundBtn();
         if (C.Sound.enabled) C.Sound.click();
       });
     }
@@ -3271,10 +3709,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="menu-meta">
                       <span class="tag tag-casus">${ex.code} · ${ex.pdf}</span>
                       <span class="tag">${ex.klant}</span>
+                      <span class="tag">${ex.dur}</span>
                       ${isDone ? '<span class="tag tag-ok">✓ Afgerond</span>' : ''}
                     </div>
-                    <h3 style="margin:4px 0 6px;">${ex.title}</h3>
-                    <p class="small muted" style="margin:0;">${ex.desc}</p>
+                    <div class="menu-card-head">
+                      ${ex.svg}
+                      <div>
+                        <h3 style="margin:2px 0 4px;">${ex.title}</h3>
+                        <p class="small muted" style="margin:0;">${ex.desc}</p>
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <button type="button" class="btn btn-primary" data-open-ex="${ex.id}" style="width:100%;">
