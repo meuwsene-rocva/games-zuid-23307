@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Interieuradvies · MBO College Zuid (KD 23307)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ED1A3B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='700' fill='%23FFF' font-family='Arial'%3EZ%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  
+  
   <style>
 :root {
   --brand-primary: #E4002B;
@@ -836,6 +836,79 @@ kbd {
   border: 1px solid #9A3412;
   color: #FFFFFF;
   font-weight: 700;
+}
+
+.gantt-track-7 {
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.gantt-cell.promise-cell {
+  background: #EFF6FF;
+  border: 1.5px dashed var(--tech-blue);
+  color: var(--tech-blue-dark);
+  font-weight: 600;
+}
+
+.gantt-cell.delay-span {
+  background: var(--warn-bg);
+  border: 1px dashed var(--warn-bd);
+  color: var(--warn-fg);
+  font-weight: 600;
+}
+
+.gantt-cell.locked-bar {
+  background: #475569;
+  border: 1px solid #334155;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.case-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+}
+
+.case-bar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.hint-panel {
+  padding: 9px 12px;
+  margin: 0 0 10px;
+  border-radius: 8px;
+  background: var(--tech-blue-bg);
+  border: 1px solid var(--tech-blue-bd);
+  color: var(--tech-blue-dark);
+  font-size: 0.85rem;
+}
+
+.promise-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tech-blue-bd);
+  background: #F8FBFF;
+}
+
+.promise-banner.shifted {
+  border-color: var(--warn-bd);
+  background: var(--warn-bg);
 }
 
 /* Modal / Vaktermen */
@@ -3232,146 +3305,363 @@ document.addEventListener('DOMContentLoaded', function () {
   'use strict';
   const C = window.KDCore;
 
-  // Planning-validator met per-taak conflictmap (zodat conflicten direct op de Gantt-balk kleuren!)
-  function validateTimeline(weeks, metrics, maxWeek) {
+  // Planning-validator met per-taak conflictmap (backwards-compatible met Oefening 6)
+  function validateTimeline(weeks, metrics, maxWeek, opts) {
+    const o = opts || {};
+    const minPaintWeek = o.minPaintWeek || 2;
+    const promisedWeek = typeof o.promisedWeek === 'number' ? o.promisedWeek : null;
     const orderOk = weeks.order === 1;
-    const paintBeforeFloorOk = weeks.paint >= 2 && weeks.paint < weeks.floor;
+    const paintBeforeFloorOk = weeks.paint >= minPaintWeek && weeks.paint < weeks.floor;
     const floorBeforeDeliveryOk = weeks.floor < weeks.delivery;
-    const leadTimeOk = weeks.delivery >= (weeks.order + metrics.maxLeadWeeks);
+    const earliestDelivery = weeks.order + metrics.maxLeadWeeks;
+    const leadTimeOk = weeks.delivery >= earliestDelivery;
+    const promisedOk = promisedWeek === null ? true : (weeks.delivery === promisedWeek && promisedWeek >= earliestDelivery);
     const elektraOk = !weeks.elektra || (weeks.elektra >= weeks.paint && weeks.elektra <= weeks.handover);
     const handoverOk = weeks.handover >= weeks.delivery && weeks.handover <= maxWeek && elektraOk;
 
     const rules = [
       { id: 'order', ok: orderOk, text: 'Bestellen staat in week 1 (nodig i.v.m. levertijd ' + metrics.maxLeadWeeks + ' wk, casuswaarde).' },
-      { id: 'paintBeforeFloor', ok: paintBeforeFloorOk, text: 'Stuc- & schilderwerk (' + metrics.paintDays + 'd, casuswaarde) gebeurt vóór vloerleggen (voorkomt verf-/stofschade).' },
+      { id: 'paintBeforeFloor', ok: paintBeforeFloorOk, text: 'Stuc- & schilderwerk (' + metrics.paintDays + 'd, casuswaarde) start vanaf week ' + minPaintWeek + ' en vóór vloerleggen.' },
       { id: 'floorBeforeDelivery', ok: floorBeforeDeliveryOk, text: 'Vloer leggen (' + metrics.floorDays + 'd, casuswaarde) is klaar vóór meubellevering.' },
-      { id: 'leadTime', ok: leadTimeOk, text: 'Meubellevering staat op of na week ' + (weeks.order + metrics.maxLeadWeeks) + ' (levertijd ' + metrics.maxLeadWeeks + ' wk na bestelling, casuswaarde).' },
-      { id: 'handover', ok: handoverOk, text: 'Elektra/verlichting en eindoplevering sluiten logisch aan (uiterlijk week ' + maxWeek + ', casuswaarde).' }
+      { id: 'leadTime', ok: leadTimeOk, text: 'Meubellevering staat op of na week ' + earliestDelivery + ' (levertijd ' + metrics.maxLeadWeeks + ' wk na bestelling, casuswaarde).' }
     ];
+    if (promisedWeek !== null) {
+      rules.push({
+        id: 'promised',
+        ok: promisedOk,
+        text: promisedOk
+          ? 'Meubellevering sluit exact aan op de toegezegde leverafspraak uit het gesprek (week ' + promisedWeek + ').'
+          : 'Meubellevering (week ' + weeks.delivery + ') wijkt af van de toegezegde leverafspraak (week ' + promisedWeek + ') of is te vroeg voor de levertijd.'
+      });
+    }
+    rules.push({
+      id: 'handover',
+      ok: handoverOk,
+      text: 'Elektra/verlichting en eindoplevering sluiten logisch aan (uiterlijk week ' + maxWeek + ', casuswaarde).'
+    });
 
     const taskConflict = {
       order: !orderOk,
       paint: !paintBeforeFloorOk,
       floor: !paintBeforeFloorOk || !floorBeforeDeliveryOk,
       elektra: !elektraOk,
-      delivery: !floorBeforeDeliveryOk || !leadTimeOk,
+      delivery: !floorBeforeDeliveryOk || !leadTimeOk || !promisedOk,
       handover: !handoverOk
     };
 
-    return { rules, taskConflict, allOk: rules.every(r => r.ok) };
+    return { rules, taskConflict, allOk: rules.every(r => r.ok), earliestDelivery };
   }
 
   // =========================================================================
   // OEFENING 4 — Adviesverkoop & uitvoeringsplanning (B1-K1-W4 / B1-K3-W1)
   // =========================================================================
   function mountEx4(root, ctx) {
-    const cfg = C.CASES.devries;
-    const objections = [
-      {
-        id: 'q1',
-        klant: 'Sanne de Vries: "Waarom moeten we 30% aanbetalen en hoe zit het met de levertijd van de bank?"',
-        options: [
-          { id: 'a', ok: true, label: 'Licht de 30% aanbetaling (casuswaarde) helder toe als reservering bij leverancier, benoem de levertijd uit het voorstel en bevestig dat de restbetaling gekoppeld is aan levering en oplevering.' },
-          { id: 'b', ok: false, label: 'Zeg dat aanbetaling niet nodig is en beloof dat de bank er volgende week al staat.', reason: 'Onrealistische levertijd beloven en afwijken van bedrijfsafspraken leidt tot teleurstelling en klachten bij uitvoering.' },
-          { id: 'c', ok: false, label: 'Verwijs de klant naar de kleine lettertjes zonder verdere uitleg.', reason: 'Geen klantgerichte verkoopcommunicatie (B1-K1-W4); wekt wantrouwen bij een grote aankoop.' }
-        ]
+    const EX4_CASES = {
+      devries: {
+        id: 'devries',
+        label: 'Casus 1 · Fam. De Vries',
+        klantNaam: 'Sanne & Bram de Vries (fictieve klant)',
+        projectNote: 'Bestaande woning · ruimte direct beschikbaar vanaf week 2 · budget € 8.500 incl. btw (casuswaarde).',
+        weekDates: { 1: '5 mrt', 2: '12 mrt', 3: '19 mrt', 4: '26 mrt', 5: '2 apr', 6: '9 apr', 7: '16 apr' },
+        minPaintWeek: 2,
+        baseMaxWeek: 6,
+        variants: [
+          { idx: 0, label: 'Voorraadbank Nordik (3 wk)', leadWeeks: 3 },
+          { idx: 2, label: 'Maatwerk hoekbank XL (5 wk)', leadWeeks: 5 }
+        ],
+        dims: [
+          { w: 720, d: 420, label: 'Maat 720×420' },
+          { w: 780, d: 460, label: 'Groter 780×460 (+dagen)' }
+        ],
+        objection: {
+          klant: 'Bram de Vries: "We twijfelen of we € 300 kunnen besparen door de ondervloer uit het voorstel te schrappen."',
+          options: [
+            { id: 'c', ok: false, label: 'Bied direct € 300 extra projectkorting aan zodat de ondervloer gratis meegaat zonder wijziging in het voorstel.', reason: 'Ongevraagd korting geven tast de commerciële marge aan terwijl er vakinhoudelijke alternatieven zijn.' },
+            { id: 'a', ok: false, label: 'Laat de ondervloer vervallen op klantverzoek en noteer dat eventueel loopgeluid volledig voor eigen risico is.', reason: 'Zonder geschikte ondervloer vervalt doorgaans de vloergarantie en voldoet de vloer niet aan geluidsnormen.' },
+            { id: 'b', ok: true, label: 'Leg het gevolg uit voor garantie en akoestiek en laat klik-PVC zien als passend alternatief binnen het budget.' }
+          ]
+        },
+        buildPaymentQuestion(m) {
+          const depIncl = C.formatEuro(m.totalIncl * 0.30);
+          const depExcl = C.formatEuro(m.subtotalExcl * 0.30);
+          const depHalf = C.formatEuro(m.totalIncl * 0.50);
+          return {
+            klant: 'Sanne de Vries: "Welk aanbetalingsbedrag (30%, casuswaarde) en betalingsmoment zetten we op de orderbevestiging?"',
+            options: [
+              { id: 'excl', ok: false, label: '30% over subtotaal excl. btw (' + depExcl + ') bij tekenen; de restantfactuur volgt pas zes weken na oplevering.', reason: 'De 30% aanbetaling (casuswaarde) geldt over het totaalbedrag incl. 21% btw, met restant bij levering/oplevering.' },
+              { id: 'incl', ok: true, label: '30% over totaal incl. btw (' + depIncl + ') bij orderbevestiging; het restant (70%) volgt bij levering en oplevering.' },
+              { id: 'half', ok: false, label: '50% vooruitbetaling (' + depHalf + ') vóór het inmeten; daarna wordt de volledige uitvoering zonder tussentijdse check gestart.', reason: '50% vooraf wijkt af van de afgesproken 30% aanbetaling (casuswaarde) en laat het oplevermoment weg.' }
+            ]
+          };
+        },
+        hintA: 'Reken de 30% aanbetaling over het totaalbedrag incl. 21% btw. De vroegste bezorgweek is bestelweek 1 plus de gekozen levertijd (én ná schilder- en vloerwerk).',
+        hintB: 'De meubellevering moet exact op de toegezegde leverweek uit het gesprek staan. Verleng je de levertijd naar 5 weken, dan schuift de afspraak op en moet je bezorging en oplevering meeschuiven.'
       },
-      {
-        id: 'q2',
-        klant: 'Bram de Vries: "We twijfelen of we toch niet liever de goedkoopste vloer zonder ondervloer nemen om € 300 te besparen."',
-        options: [
-          { id: 'a', ok: false, label: 'Ga direct akkoord zonder iets over geluidsnorm of garantie te melden.', reason: 'Zonder geschikte ondervloer in een beneden-/appartementwoning vervalt vaak de vloergarantie en ontstaat loopgeluid.' },
-          { id: 'b', ok: true, label: 'Leg het gevolg uit voor garantie, egaliteit en akoestiek, en laat op de kostenraming zien dat het ontwerp al binnen € 8.500 (casuswaarde) past of toon een volwaardig klik-PVC alternatief.' },
-          { id: 'c', ok: false, label: 'Geef ongevraagd 25% korting op het hele project om de deal te sluiten.', reason: 'Buiten onderhandelingsruimte; schaadt de commerciële marge van de organisatie.' }
-        ]
-      },
-      {
-        id: 'q3',
-        klant: 'Sanne de Vries: "Wat gebeurt er precies nádat wij vandaag tekenen voor akkoord?"',
-        options: [
-          { id: 'a', ok: true, label: 'Schets het vervolgproces: definitieve bestelling, werkplanning met schilder/vloerlegger/montage, tussentijdse updates en gezamenlijke oplevering met onderhoudsadvies.' },
-          { id: 'b', ok: false, label: 'Zeg dat ze vanzelf een mailtje krijgen zodra de vrachtwagen voor de deur staat.', reason: 'Onvoldoende verwachtingsmanagement; B1-K1-W4 vraagt een heldere schets van het vervolgproces.' }
-        ]
+      vermeer: {
+        id: 'vermeer',
+        label: 'Nieuwe casus · Fam. Vermeer',
+        klantNaam: 'Dhr. & mw. Vermeer (fictieve klant)',
+        projectNote: 'Nieuwbouwappartement · sleuteloverdracht begin week 2 · budget € 8.500 incl. btw (casuswaarde).',
+        weekDates: { 1: '14 mei', 2: '21 mei', 3: '28 mei', 4: '4 jun', 5: '11 jun', 6: '18 jun', 7: '25 jun' },
+        minPaintWeek: 2,
+        baseMaxWeek: 6,
+        variants: [
+          { idx: 0, label: 'Standaard weefstof (4 wk)', leadWeeks: 4 },
+          { idx: 1, label: 'Speciaal geweven stof (6 wk)', leadWeeks: 6 }
+        ],
+        dims: [
+          { w: 680, d: 400, label: 'Maat 680×400' },
+          { w: 760, d: 440, label: 'Ruimer 760×440 (+dagen)' }
+        ],
+        objection: {
+          klant: 'Dhr. Vermeer: "Wij willen pas 100% betalen ná de volledige oplevering, zonder aanbetaling bij bestelling."',
+          options: [
+            { id: 'a', ok: true, label: 'Licht de 30% aanbetaling toe als reservering bij leveranciers en koppel de 70% restbetaling aan levering en oplevering.' },
+            { id: 'b', ok: false, label: 'Ga akkoord met 100% achterafbetaling, maar bereken direct 8% extra administratiekosten op de eindfactuur.', reason: 'Een onverwachte toeslag werkt klantonvriendelijk en wijkt af van transparante betalingsvoorwaarden.' },
+            { id: 'c', ok: false, label: 'Schrap de aanbetaling en wacht met het bestellen van de bank totdat het schilder- en vloerwerk gereed is.', reason: 'Pas bestellen na het vloerwerk verlengt de totale doorlooptijd onnodig met weken.' }
+          ]
+        },
+        buildPaymentQuestion(m) {
+          const depIncl = C.formatEuro(m.totalIncl * 0.30);
+          const depExcl = C.formatEuro(m.subtotalExcl * 0.30);
+          const totalExcl = C.formatEuro(m.subtotalExcl);
+          return {
+            klant: 'Mw. Vermeer: "Welke afspraak nemen we op over meerwerk en het aanbetalingsbedrag (30%, casuswaarde)?"',
+            options: [
+              { id: 'excl', ok: false, label: 'Aanbetaling van ' + depExcl + ' (30% excl. btw); eventueel meerwerk wordt zonder overleg op de eindfactuur gezet.', reason: 'Zowel de btw-grondslag (incl. btw) als vooraf schriftelijk akkoord bij meerwerk ontbreken hier.' },
+              { id: 'nooffer', ok: false, label: 'Eerst mondeling starten op basis van ' + totalExcl + ' excl. btw en pas na levering een definitieve offerte sturen.', reason: 'Zonder getekende offerte incl. btw en voorwaarden mag geen bestelling of uitvoering starten.' },
+              { id: 'incl', ok: true, label: 'Aanbetaling van ' + depIncl + ' (30% incl. btw) bij akkoord; meerwerk start pas na voorafgaand schriftelijk akkoord.' }
+            ]
+          };
+        },
+        hintA: 'Let op de sleuteloverdracht (week 2) én de levertijd (4 wk of 6 wk na bestelweek 1). Kies een haalbare leverweek en controleer of de 30% over het bedrag incl. btw gaat.',
+        hintB: 'Bestel alvast in week 1, schilder in week 2 (na sleuteloverdracht), vloer in week 3 en plan levering exact op de toegezegde leverweek (week 5 bij 4 wk, of week 7 bij 6 wk).'
       }
-    ];
-
-    let local = {
-      step: 1,
-      answers: { q1: null, q2: null, q3: null },
-      partADone: false,
-      weeks: { order: 2, paint: 4, floor: 3, elektra: 2, delivery: 3, handover: 5 },
-      partBDone: false,
-      feedback: null
     };
 
+    function createLocal(caseId) {
+      if (caseId === 'vermeer') {
+        return {
+          caseId: 'vermeer',
+          step: 1,
+          widthCm: 680,
+          depthCm: 400,
+          variantIdx: 0, // 4 wk
+          answers: { q1: null, q2: null },
+          promisedWeek: 3, // bewust te vroeg (4 wk levertijd -> min. wk 5)
+          shiftedFromWeek: null,
+          partADone: false,
+          weeks: { order: 2, paint: 4, floor: 3, elektra: 2, delivery: 4, handover: 5 },
+          partBDone: false,
+          showHint: false,
+          feedback: null
+        };
+      }
+      return {
+        caseId: 'devries',
+        step: 1,
+        widthCm: ctx.shared.widthCm,
+        depthCm: ctx.shared.depthCm,
+        variantIdx: null, // gebruikt ctx.shared bankvariant
+        answers: { q1: null, q2: null },
+        promisedWeek: 3, // bewust te vroeg (3 wk levertijd -> min. wk 4)
+        shiftedFromWeek: null,
+        partADone: false,
+        weeks: { order: 2, paint: 4, floor: 3, elektra: 2, delivery: 3, handover: 5 },
+        partBDone: false,
+        showHint: false,
+        feedback: null
+      };
+    }
+
+    let local = createLocal('devries');
+
+    function getCaseMetrics() {
+      const c = EX4_CASES[local.caseId];
+      if (local.caseId === 'devries') {
+        const sh = ctx.shared;
+        const m = C.computeMetrics('devries', sh.widthCm, sh.depthCm, sh.items, sh);
+        return { c, widthCm: sh.widthCm, depthCm: sh.depthCm, m };
+      }
+      const baseM = C.computeMetrics('devries', local.widthCm, local.depthCm, ctx.shared.items, ctx.shared);
+      const v = c.variants[local.variantIdx] || c.variants[0];
+      const m = Object.assign({}, baseM, { maxLeadWeeks: v.leadWeeks });
+      return { c, widthCm: local.widthCm, depthCm: local.depthCm, m };
+    }
+
+    function getEffectiveMaxWeek(c, leadWeeks) {
+      return Math.max(c.baseMaxWeek, 1 + leadWeeks);
+    }
+
+    function applyLeadTimeShift(newLeadWeeks, sourceLabel) {
+      const c = EX4_CASES[local.caseId];
+      const minDelivery = Math.max(c.minPaintWeek + 2, 1 + newLeadWeeks);
+      if ((local.partADone || local.step === 2) && local.promisedWeek < minDelivery) {
+        const oldWeek = local.promisedWeek;
+        local.shiftedFromWeek = oldWeek;
+        local.promisedWeek = minDelivery;
+        local.partBDone = false;
+        local.feedback = {
+          type: 'warn',
+          text: '<strong>Leverafspraak verschoven (' + sourceLabel + '):</strong> Door levertijd ' + newLeadWeeks + ' wk is week ' + oldWeek + ' (' + c.weekDates[oldWeek] + ') niet meer haalbaar. De toegezegde leverdatum schuift door naar <strong>week ' + minDelivery + ' (' + c.weekDates[minDelivery] + ')</strong>. Pas de planning hierop aan.'
+        };
+      } else if (local.step === 1 && !local.partADone) {
+        local.shiftedFromWeek = null;
+        local.feedback = {
+          type: 'info',
+          text: 'Variant gewijzigd naar ' + sourceLabel + '. Stel zelf een haalbare leverdatum in die past bij bestelweek 1 en deze levertijd.'
+        };
+      } else {
+        local.shiftedFromWeek = null;
+        local.feedback = {
+          type: 'info',
+          text: 'Levertijd aangepast (' + newLeadWeeks + ' wk, casuswaarde). Controleer of je toegezegde leverdatum en planning nog aansluiten.'
+        };
+      }
+    }
+
     function render() {
-      const sh = ctx.shared;
-      const m = C.computeMetrics('devries', sh.widthCm, sh.depthCm, sh.items, sh);
-      const tVal = validateTimeline(local.weeks, m, cfg.maxOpleverWeek);
+      const { c, widthCm, depthCm, m } = getCaseMetrics();
+      const maxWeek = getEffectiveMaxWeek(c, m.maxLeadWeeks);
+      const minPossibleDelivery = Math.max(c.minPaintWeek + 2, 1 + m.maxLeadWeeks);
+      const tVal = validateTimeline(local.weeks, m, maxWeek, {
+        minPaintWeek: c.minPaintWeek,
+        promisedWeek: local.promisedWeek
+      });
+      const payQ = c.buildPaymentQuestion(m);
       ctx.setProgress((local.partADone ? 1 : 0) + (local.partBDone ? 1 : 0), 2);
 
       const tasks = [
         { key: 'order', name: '1. Bestellen meubels & vloer', dur: '1 dag · levertijd ' + m.maxLeadWeeks + ' wk (casuswaarde)' },
-        { key: 'paint', name: '2. Stuc- & schilderwerk', dur: m.paintDays + ' werkdagen (' + m.wallNetM2 + ' m² wand, casuswaarde)' },
+        { key: 'paint', name: '2. Stuc- & schilderwerk', dur: m.paintDays + ' werkdagen (' + m.wallNetM2 + ' m² wand, vanaf wk ' + c.minPaintWeek + ')' },
         { key: 'floor', name: '3. Vloer leggen & plinten', dur: m.floorDays + ' werkdag(en) (' + m.floorM2.toFixed(1).replace('.', ',') + ' m², casuswaarde)' },
         { key: 'elektra', name: '4. Elektra & hanglamp monteren', dur: '1 werkdag (na schilder, ≤ oplevering)' },
-        { key: 'delivery', name: '5. Meubellevering & montage', dur: '1 werkdag (vanaf wk ' + (local.weeks.order + m.maxLeadWeeks) + ')' },
-        { key: 'handover', name: '6. Afstyling & eindoplevering', dur: 'Halve dag (uiterlijk wk ' + cfg.maxOpleverWeek + ', casuswaarde)' }
+        { key: 'delivery', name: '5. Meubellevering & montage', dur: 'Toegezegde afspraak: wk ' + local.promisedWeek + ' (' + c.weekDates[local.promisedWeek] + ')' },
+        { key: 'handover', name: '6. Afstyling & eindoplevering', dur: 'Halve dag (uiterlijk wk ' + maxWeek + ', casuswaarde)' }
       ];
+
+      const isShifted = local.shiftedFromWeek !== null && local.shiftedFromWeek !== local.promisedWeek;
 
       root.innerHTML = `
         <div class="card">
           <div class="menu-meta">
             <span class="tag tag-casus">Oefening 4 · B1-K1-W4 (p. 9–10) / B1-K3-W1 (p. 14–15)</span>
-            <span class="tag">${cfg.klantNaam}</span>
+            <span class="tag">${c.klantNaam}</span>
           </div>
           <h2>Adviesverkoop & uitvoeringsplanning</h2>
           ${C.guideStrip(
-            'Drie klantvragen over ' + C.termChip('btw', 'aanbetaling') + '/kwaliteit en een concept-' + C.termChip('planning', 'werkplanning') + ' met conflicten.',
-            'Onderbouw de klantbezwaren en schuif oranje conflictblokken op de tijdlijn naar een logische week.',
-            'Akkoord op het adviesgesprek en alle 6 werkblokken staan zonder conflict (uiterlijk week 6).'
+            'Klantbezwaar, 30% ' + C.termChip('btw', 'aanbetaling') + ' en een leverafspraak die direct doorwerkt in de ' + C.termChip('planning', 'werkplanning') + '.',
+            'Maak de verkoopafspraken, stel een haalbare leverdatum vast en lijn de tijdlijn (incl. levertijd) zonder conflict uit.',
+            'Verkoopafspraak klopt en alle 6 werkblokken sluiten conflictvrij aan op levertijd en toegezegde leverdatum.'
           )}
 
+          <div class="case-bar">
+            <div class="case-bar-group">
+              <span class="small"><strong>Casus:</strong></span>
+              <button type="button" class="btn btn-xs ${local.caseId === 'devries' ? 'btn-active' : ''}" data-ex4-case="devries">Casus 1 · Fam. De Vries</button>
+              <button type="button" class="btn btn-xs ${local.caseId === 'vermeer' ? 'btn-active' : ''}" data-ex4-case="vermeer">Nieuwe casus · Fam. Vermeer</button>
+            </div>
+            <button type="button" class="btn btn-xs" id="ex4-hint-btn" aria-expanded="${local.showHint ? 'true' : 'false'}">${local.showHint ? 'Verberg hint' : 'Toon hint'}</button>
+          </div>
+
+          ${local.showHint ? `<div class="hint-panel" id="ex4-hint-panel" role="note"><strong>Hint:</strong> ${local.step === 1 ? c.hintA : c.hintB}</div>` : ''}
+
           <div class="step-pills">
-            <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.partADone ? 'done' : ''}" data-step="1">${local.partADone ? '✓' : 'A.'} Klantbezwaren & akkoord</button>
+            <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.partADone ? 'done' : ''}" data-step="1">${local.partADone ? '✓' : 'A.'} Verkoopgesprek & leverdatum</button>
             <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.partBDone ? 'done' : ''}" data-step="2">${local.partBDone ? '✓' : 'B.'} Werkplanning (tijdlijn)</button>
           </div>
 
           ${local.feedback ? `
             <div class="feedback-box feedback-${local.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'err' ? '⚠' : 'ℹ')}</span>
+              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'err' || local.feedback.type === 'warn' ? '⚠' : 'ℹ')}</span>
               <div>${local.feedback.text}</div>
             </div>` : ''}
 
           ${local.step === 1 ? `
-            ${objections.map((q, qi) => `
-              <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
-                <p style="margin:0 0 8px;font-weight:700;">Vraag ${qi + 1}: ${q.klant}</p>
-                <div class="choice-list">
-                  ${q.options.map(opt => `
-                    <button type="button" class="choice-card ${local.answers[q.id] === opt.id ? 'selected' : ''}" data-q="${q.id}" data-opt="${opt.id}">
-                      <span>${opt.label}</span>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            `).join('')}
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" id="ex4-check-a">Controleer verkoopgesprek</button>
-              ${local.partADone ? `<button type="button" class="btn" data-step="2">Volgende stap: Werkplanning →</button>` : ''}
-            </div>
-          ` : `
-            <div class="dim-controls">
-              <span class="small"><strong>Doorwerking maat & variant:</strong> ${sh.widthCm}×${sh.depthCm} cm (${m.floorM2.toFixed(2).replace('.', ',')} m²) · schilder <strong>${m.paintDays}d</strong> · vloer <strong>${m.floorDays}d</strong> · levertijd <strong>${m.maxLeadWeeks} wk</strong> (casuswaarden)</span>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-xs ${sh.widthCm === 720 && sh.depthCm === 420 ? 'btn-active' : ''}" data-ex4-dim="720,420">Maat 720×420</button>
-                <button type="button" class="btn btn-xs ${sh.widthCm === 780 && sh.depthCm === 460 ? 'btn-active' : ''}" data-ex4-dim="780,460">Groter 780×460 (+dagen)</button>
-                <button type="button" class="btn btn-xs ${m.maxLeadWeeks <= 3 ? 'btn-active' : ''}" data-ex4-bank="0">Voorraadbank (3 wk)</button>
-                <button type="button" class="btn btn-xs ${m.maxLeadWeeks >= 5 ? 'btn-active' : ''}" data-ex4-bank="2">Maatwerk XL (5 wk)</button>
+            <p class="small muted" style="margin:0 0 10px;">${c.projectNote}</p>
+
+            <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
+              <p style="margin:0 0 8px;font-weight:700;">1. ${c.objection.klant}</p>
+              <div class="choice-list">
+                ${c.objection.options.map(opt => `
+                  <button type="button" class="choice-card ${local.answers.q1 === opt.id ? 'selected' : ''}" data-q="q1" data-opt="${opt.id}">
+                    <span>${opt.label}</span>
+                  </button>
+                `).join('')}
               </div>
             </div>
 
-            <p class="small muted" style="margin:0 0 8px;">Oranje blokken (<strong>⚠</strong>) hebben een volgorde- of levertijdconflict. Schuif met <strong>− / +</strong>; de lichtblauwe balk bij stap 1 toont de levertijd.</p>
+            <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
+              <p style="margin:0 0 8px;font-weight:700;">2. ${payQ.klant}</p>
+              <div class="choice-list">
+                ${payQ.options.map(opt => `
+                  <button type="button" class="choice-card ${local.answers.q2 === opt.id ? 'selected' : ''}" data-q="q2" data-opt="${opt.id}">
+                    <span>${opt.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card card-compact" style="background:#F8FBFF;border-color:var(--tech-blue-bd);margin-bottom:12px;">
+              <p style="margin:0 0 6px;font-weight:700;">3. Leg de toegezegde leverdatum voor het contract vast (werkt direct door in de werkplanning)</p>
+              <p class="small muted" style="margin:0 0 10px;">Bestellen gebeurt in week 1 (${c.weekDates[1]}). Kies eerst de meubeluitvoering en stel daarna een haalbare bezorgweek in.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                  <span class="small"><strong>Levertijd variant:</strong></span>
+                  ${c.variants.map((v, i) => {
+                    const active = local.caseId === 'devries'
+                      ? (i === 0 ? m.maxLeadWeeks <= 3 : m.maxLeadWeeks >= 5)
+                      : local.variantIdx === i;
+                    return `<button type="button" class="btn btn-xs ${active ? 'btn-active' : ''}" data-ex4-lead="${v.idx}">${v.label}</button>`;
+                  }).join('')}
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                  <span class="small"><strong>Toegezegde levering:</strong></span>
+                  <button type="button" class="btn btn-xs btn-icon" id="ex4-prom-dec" ${local.promisedWeek <= 2 ? 'disabled' : ''} aria-label="Toegezegde leverweek eerder">−</button>
+                  <span class="tag tag-casus" id="ex4-prom-label">Week ${local.promisedWeek} (${c.weekDates[local.promisedWeek]})</span>
+                  <button type="button" class="btn btn-xs btn-icon" id="ex4-prom-inc" ${local.promisedWeek >= 7 ? 'disabled' : ''} aria-label="Toegezegde leverweek later">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="ex4-check-a">Bevestig verkoop- & leverafspraak</button>
+              ${local.partADone ? `<button type="button" class="btn" data-step="2">Volgende stap: Werkplanning →</button>` : ''}
+            </div>
+          ` : `
+            <div class="promise-banner ${isShifted ? 'shifted' : ''}" id="ex4-promise-banner" aria-live="polite">
+              <div>
+                <div class="small"><strong>Toegezegde leverafspraak uit gesprek:</strong>
+                  <span id="ex4-promise-value">${isShifted
+                    ? 'Week ' + local.shiftedFromWeek + ' (' + c.weekDates[local.shiftedFromWeek] + ') → verschoven naar <strong>Week ' + local.promisedWeek + ' (' + c.weekDates[local.promisedWeek] + ')</strong>'
+                    : '<strong>Week ' + local.promisedWeek + ' (' + c.weekDates[local.promisedWeek] + ')</strong>'}</span>
+                </div>
+                <div class="small muted">Levertijd gekozen variant: ${m.maxLeadWeeks} wk (vroegste levering: wk ${1 + m.maxLeadWeeks}, casuswaarde) · Oplevergrens: wk ${maxWeek}</div>
+              </div>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <span class="small">Afspraak wk:</span>
+                <button type="button" class="btn btn-xs btn-icon" id="ex4-prom-b-dec" ${local.promisedWeek <= minPossibleDelivery ? 'disabled' : ''} aria-label="Leverafspraak week eerder">−</button>
+                <span class="tag tag-casus">Wk ${local.promisedWeek}</span>
+                <button type="button" class="btn btn-xs btn-icon" id="ex4-prom-b-inc" ${local.promisedWeek >= 7 ? 'disabled' : ''} aria-label="Leverafspraak week later">+</button>
+              </div>
+            </div>
+
+            <div class="dim-controls">
+              <span class="small"><strong>Doorwerking maat & levertijd:</strong> ${widthCm}×${depthCm} cm (${m.floorM2.toFixed(2).replace('.', ',')} m²) · schilder <strong>${m.paintDays}d</strong> · vloer <strong>${m.floorDays}d</strong> · levertijd <strong>${m.maxLeadWeeks} wk</strong> (casuswaarden)</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                ${c.dims.map(dm => `
+                  <button type="button" class="btn btn-xs ${widthCm === dm.w && depthCm === dm.d ? 'btn-active' : ''}" data-ex4-dim="${dm.w},${dm.d}">${dm.label}</button>
+                `).join('')}
+                ${c.variants.map((v, i) => {
+                  const active = local.caseId === 'devries'
+                    ? (i === 0 ? m.maxLeadWeeks <= 3 : m.maxLeadWeeks >= 5)
+                    : local.variantIdx === i;
+                  return `<button type="button" class="btn btn-xs ${active ? 'btn-active' : ''}" data-ex4-bank="${v.idx}">${v.label}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <p class="small muted" style="margin:0 0 8px;">Oranje blokken (<strong>⚠</strong>) hebben een volgorde-, levertijd- of afspraakconflict. Schuif met <strong>− / +</strong>; de stippelrand op <strong>Wk ${local.promisedWeek}</strong> markeert de toegezegde leverafspraak.</p>
 
             ${tasks.map(t => {
               const wk = local.weeks[t.key];
@@ -3382,18 +3672,19 @@ document.addEventListener('DOMContentLoaded', function () {
                     <strong>${isConf ? '⚠ ' : '✓ '}${t.name}</strong>
                     <div class="small muted">${t.dur}</div>
                   </div>
-                  <div class="gantt-track" aria-label="${t.name} staat in week ${wk}${isConf ? ', conflict' : ', akkoord'}">
-                    ${[1, 2, 3, 4, 5, 6].map(w => {
+                  <div class="gantt-track gantt-track-7" aria-label="${t.name} staat in week ${wk}${isConf ? ', conflict' : ', akkoord'}">
+                    ${[1, 2, 3, 4, 5, 6, 7].map(w => {
                       const isAct = wk === w;
                       const isLead = t.key === 'order' && w > wk && w < wk + m.maxLeadWeeks;
-                      const cls = isAct ? (isConf ? 'conflict-bar' : 'active') : (isLead ? 'lead-span' : '');
-                      const txt = isAct ? (isConf ? '⚠ Wk ' + w : '✓ Wk ' + w) : (isLead ? 'Lev.' : 'Wk ' + w);
+                      const isProm = t.key === 'delivery' && w === local.promisedWeek && !isAct;
+                      const cls = isAct ? (isConf ? 'conflict-bar' : 'active') : (isProm ? 'promise-cell' : (isLead ? 'lead-span' : ''));
+                      const txt = isAct ? (isConf ? '⚠ Wk ' + w : '✓ Wk ' + w) : (isProm ? 'Afsp.' : (isLead ? 'Lev.' : 'Wk ' + w));
                       return `<div class="gantt-cell ${cls}">${txt}</div>`;
                     }).join('')}
                   </div>
                   <div style="display:flex;gap:5px;">
                     <button type="button" class="btn btn-xs btn-icon" data-shift="${t.key},-1" ${wk <= 1 ? 'disabled' : ''} aria-label="${t.name} week eerder">−</button>
-                    <button type="button" class="btn btn-xs btn-icon" data-shift="${t.key},1" ${wk >= 6 ? 'disabled' : ''} aria-label="${t.name} week later">+</button>
+                    <button type="button" class="btn btn-xs btn-icon" data-shift="${t.key},1" ${wk >= 7 ? 'disabled' : ''} aria-label="${t.name} week later">+</button>
                   </div>
                 </div>
               `;
@@ -3417,32 +3708,96 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
       `;
 
+      root.querySelectorAll('[data-ex4-case]').forEach(b => {
+        b.addEventListener('click', () => {
+          local = createLocal(b.dataset.ex4Case);
+          C.Sound.click(); render();
+        });
+      });
+
+      const hintBtn = root.querySelector('#ex4-hint-btn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          local.showHint = !local.showHint;
+          C.Sound.click();
+          render();
+          const nb = root.querySelector('#ex4-hint-btn');
+          if (nb) nb.focus();
+        });
+      }
+
       root.querySelectorAll('[data-step]').forEach(b => {
         b.addEventListener('click', () => { local.step = parseInt(b.dataset.step, 10); local.feedback = null; render(); });
       });
+
       root.querySelectorAll('[data-q]').forEach(b => {
         b.addEventListener('click', () => { local.answers[b.dataset.q] = b.dataset.opt; C.Sound.click(); render(); });
       });
 
+      const setLead = (vIdx, sourceLabel) => {
+        if (local.caseId === 'devries') {
+          let bank = ctx.shared.items.find(i => i.id === 'bank');
+          if (!bank) { bank = { id: 'bank', variantIdx: vIdx, x: 40, y: 210, rot: 0 }; ctx.shared.items.push(bank); }
+          else bank.variantIdx = vIdx;
+          ctx.save();
+        } else {
+          local.variantIdx = vIdx;
+        }
+        const updated = getCaseMetrics();
+        applyLeadTimeShift(updated.m.maxLeadWeeks, sourceLabel);
+        C.Sound.click();
+        render();
+      };
+
+      root.querySelectorAll('[data-ex4-lead]').forEach(b => {
+        b.addEventListener('click', () => setLead(parseInt(b.dataset.ex4Lead, 10), b.textContent.trim()));
+      });
+
+      root.querySelectorAll('[data-ex4-bank]').forEach(b => {
+        b.addEventListener('click', () => setLead(parseInt(b.dataset.ex4Bank, 10), b.textContent.trim()));
+      });
+
+      const pDec = root.querySelector('#ex4-prom-dec');
+      const pInc = root.querySelector('#ex4-prom-inc');
+      if (pDec) pDec.addEventListener('click', () => { local.promisedWeek = Math.max(2, local.promisedWeek - 1); local.shiftedFromWeek = null; C.Sound.click(); render(); });
+      if (pInc) pInc.addEventListener('click', () => { local.promisedWeek = Math.min(7, local.promisedWeek + 1); local.shiftedFromWeek = null; C.Sound.click(); render(); });
+
+      const pbDec = root.querySelector('#ex4-prom-b-dec');
+      const pbInc = root.querySelector('#ex4-prom-b-inc');
+      if (pbDec) pbDec.addEventListener('click', () => { local.promisedWeek = Math.max(minPossibleDelivery, local.promisedWeek - 1); local.shiftedFromWeek = null; local.partBDone = false; C.Sound.click(); render(); });
+      if (pbInc) pbInc.addEventListener('click', () => { local.promisedWeek = Math.min(7, local.promisedWeek + 1); local.shiftedFromWeek = null; local.partBDone = false; C.Sound.click(); render(); });
+
       const checkA = root.querySelector('#ex4-check-a');
       if (checkA) {
         checkA.addEventListener('click', () => {
-          for (let i = 0; i < objections.length; i++) {
-            const q = objections[i];
-            const opt = q.options.find(o => o.id === local.answers[q.id]);
-            if (!opt) {
-              ctx.addMistake(); C.Sound.err();
-              local.feedback = { type: 'err', text: 'Beantwoord eerst alle 3 klantvragen (vraag ' + (i + 1) + ' is nog open).' };
-              render(); return;
-            }
-            if (!opt.ok) {
-              ctx.addMistake(); C.Sound.err();
-              local.feedback = { type: 'err', text: '<strong>Vraag ' + (i + 1) + ' aanpassen:</strong> ' + opt.reason };
-              render(); return;
-            }
+          const cur = getCaseMetrics();
+          const curPayQ = cur.c.buildPaymentQuestion(cur.m);
+          const opt1 = cur.c.objection.options.find(o => o.id === local.answers.q1);
+          if (!opt1 || !opt1.ok) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Besluit 1 aanpassen:</strong> ' + (opt1 ? opt1.reason : 'Kies eerst een commerciële reactie op het klantbezwaar.') };
+            render(); return;
+          }
+          const opt2 = curPayQ.options.find(o => o.id === local.answers.q2);
+          if (!opt2 || !opt2.ok) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Besluit 2 aanpassen:</strong> ' + (opt2 ? opt2.reason : 'Kies eerst de kloppende aanbetalings- en orderafspraak.') };
+            render(); return;
+          }
+          const minDel = Math.max(cur.c.minPaintWeek + 2, 1 + cur.m.maxLeadWeeks);
+          const effMax = getEffectiveMaxWeek(cur.c, cur.m.maxLeadWeeks);
+          if (local.promisedWeek < minDel) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Te vroege levertoezegging:</strong> Met bestellen in week 1, voorbereidend werk en een levertijd van ' + cur.m.maxLeadWeeks + ' weken is week ' + local.promisedWeek + ' niet haalbaar. Tel de levertijd op bij de bestelweek en schuif de toegezegde levering op.' };
+            render(); return;
+          }
+          if (local.promisedWeek > effMax) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Te late levertoezegging:</strong> Week ' + local.promisedWeek + ' overschrijdt de afgesproken oplevergrens (week ' + effMax + '). Kies een eerdere haalbare week.' };
+            render(); return;
           }
           local.partADone = true; C.Sound.ok();
-          local.feedback = { type: 'ok', text: '<strong>Klant akkoord!</strong> Alle bezwaren zijn klantgericht en commercieel verantwoord beantwoord. Ga verder naar deel B.' };
+          local.feedback = { type: 'ok', text: '<strong>Verkoop- & leverafspraak vastgelegd!</strong> Levering is toegezegd voor <strong>week ' + local.promisedWeek + ' (' + cur.c.weekDates[local.promisedWeek] + ')</strong>. Deze afspraak werkt nu direct door in deel B.' };
           render();
         });
       }
@@ -3450,7 +3805,8 @@ document.addEventListener('DOMContentLoaded', function () {
       root.querySelectorAll('[data-shift]').forEach(b => {
         b.addEventListener('click', () => {
           const [key, delta] = b.dataset.shift.split(',');
-          local.weeks[key] = Math.max(1, Math.min(6, local.weeks[key] + parseInt(delta, 10)));
+          local.weeks[key] = Math.max(1, Math.min(7, local.weeks[key] + parseInt(delta, 10)));
+          local.partBDone = false;
           C.Sound.click(); render();
         });
       });
@@ -3458,21 +3814,13 @@ document.addEventListener('DOMContentLoaded', function () {
       root.querySelectorAll('[data-ex4-dim]').forEach(b => {
         b.addEventListener('click', () => {
           const [w, d] = b.dataset.ex4Dim.split(',').map(Number);
-          ctx.shared.widthCm = w; ctx.shared.depthCm = d; ctx.save();
+          if (local.caseId === 'devries') {
+            ctx.shared.widthCm = w; ctx.shared.depthCm = d; ctx.save();
+          } else {
+            local.widthCm = w; local.depthCm = d;
+          }
           C.Sound.click();
           local.feedback = { type: 'info', text: 'Maatwijziging (' + w + '×' + d + ' cm) doorgevoerd in schilder- en vloerlegdagen (casuswaarden).' };
-          render();
-        });
-      });
-
-      root.querySelectorAll('[data-ex4-bank]').forEach(b => {
-        b.addEventListener('click', () => {
-          const vIdx = parseInt(b.dataset.ex4Bank, 10);
-          let bank = ctx.shared.items.find(i => i.id === 'bank');
-          if (!bank) { bank = { id: 'bank', variantIdx: vIdx, x: 40, y: 210, rot: 0 }; ctx.shared.items.push(bank); }
-          else bank.variantIdx = vIdx;
-          ctx.save(); C.Sound.click();
-          local.feedback = { type: 'info', text: 'Bankvariant gewijzigd: levertijdbalk en vroegste leverweek zijn direct bijgewerkt (casuswaarden).' };
           render();
         });
       });
@@ -3480,8 +3828,12 @@ document.addEventListener('DOMContentLoaded', function () {
       const checkB = root.querySelector('#ex4-check-b');
       if (checkB) {
         checkB.addEventListener('click', () => {
-          const curM = C.computeMetrics('devries', ctx.shared.widthCm, ctx.shared.depthCm, ctx.shared.items, ctx.shared);
-          const res = validateTimeline(local.weeks, curM, cfg.maxOpleverWeek);
+          const cur = getCaseMetrics();
+          const effMax = getEffectiveMaxWeek(cur.c, cur.m.maxLeadWeeks);
+          const res = validateTimeline(local.weeks, cur.m, effMax, {
+            minPaintWeek: cur.c.minPaintWeek,
+            promisedWeek: local.promisedWeek
+          });
           if (!res.allOk) {
             ctx.addMistake(); C.Sound.err();
             const first = res.rules.find(r => !r.ok);
@@ -3490,7 +3842,7 @@ document.addEventListener('DOMContentLoaded', function () {
             local.partBDone = true;
             if (local.partADone) { ctx.shared.completed[4] = true; ctx.save(); }
             C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Werkplanning vastgelegd!</strong> Levertijden, droogtijden en uitvoeringsvolgorde sluiten zonder conflict aan (oplevering week ' + local.weeks.handover + ').' };
+            local.feedback = { type: 'ok', text: '<strong>Werkplanning bevestigd!</strong> De planning sluit conflictvrij aan op levertijd (' + cur.m.maxLeadWeeks + ' wk) en de toegezegde leverafspraak in week ' + local.promisedWeek + ' (' + cur.c.weekDates[local.promisedWeek] + '), met oplevering in week ' + local.weeks.handover + '.' };
           }
           render();
         });
@@ -3503,7 +3855,7 @@ document.addEventListener('DOMContentLoaded', function () {
     render();
     return {
       reset() {
-        local = { step: 1, answers: { q1: null, q2: null, q3: null }, partADone: false, weeks: { order: 2, paint: 4, floor: 3, elektra: 2, delivery: 3, handover: 5 }, partBDone: false, feedback: null };
+        local = createLocal(local.caseId);
         ctx.shared.completed[4] = false; ctx.save(); render();
       }
     };
@@ -3513,134 +3865,447 @@ document.addEventListener('DOMContentLoaded', function () {
   // OEFENING 5 — Uitvoering bewaken, opleveren & onderhoud (B1-K3-W2 / W3)
   // =========================================================================
   function mountEx5(root, ctx) {
-    const cfg = C.CASES.devries;
-    const hotspots = [
-      {
-        id: 'h1', label: 'Plint bij deurdorpel (kras & losse naad)', x: 105, y: 48,
-        prompt: 'Links bij de deurdorpel zie je op de tekening een gekraste, kierende plint.',
-        options: [
-          { id: 'fix', ok: true, label: 'Registreer als oplevergebrek op het opleverprotocol en plan direct herstelafspraak met de vloerlegger.' },
-          { id: 'ignore', ok: false, label: 'Niets melden; de klant ziet het waarschijnlijk niet.', reason: 'Onopgemerkte gebreken schaden het vertrouwen en leiden achteraf tot formele klachten.' }
+    const EX5_CASES = {
+      devries: {
+        id: 'devries',
+        label: 'Casus 1 · Fam. De Vries',
+        klantNaam: 'Sanne & Bram de Vries (fictieve klant)',
+        weekLabel: 'Week 4',
+        days: [
+          { d: 1, short: 'Ma', full: 'Ma 23 mrt' },
+          { d: 2, short: 'Di', full: 'Di 24 mrt' },
+          { d: 3, short: 'Wo', full: 'Wo 25 mrt' },
+          { d: 4, short: 'Do', full: 'Do 26 mrt' },
+          { d: 5, short: 'Vr', full: 'Vr 27 mrt' },
+          { d: 6, short: 'Za', full: 'Za 28 mrt' }
+        ],
+        delayLabel0: 'Oorspronkelijk (0d)',
+        delayLabel2: 'Vertraging plinten (+2d)',
+        baseFixedDay: 2, // Di 24 mrt
+        delayDays: 2,    // -> Do 26 mrt
+        fixedTaskKey: 'floor',
+        fixedTaskName: '1. Vloer & afwerkplinten',
+        alertText0: 'Oorspronkelijke planning week 4: plinten klaar op Di 24 mrt, bezorging Wo 25 mrt, montage Do 26 mrt, oplevering Vr 27 mrt.',
+        alertText2: 'Melding vloerlegger (week 4): de afwerkplinten lopen +2 werkdagen vertraging op en komen pas op Do 26 mrt gereed. Herplan bezorging en montage en bevestig de nieuwe afspraak.',
+        confirmDayQuestion: 'Welke nieuwe bezorgdag bevestig je aan klant en transporteur?',
+        confirmTargetKey: 'delivery',
+        commQuestion: 'Hoe leg je deze planningswijziging met betrokkenen vast?',
+        commOptions: [
+          { id: 'c', ok: false, label: 'Bel alleen de meubelbezorger over de nieuwe dag en bespreek de wijziging met de klant bij oplevering.', reason: 'De klant en vloerlegger moeten vooraf schriftelijk akkoord zijn om wachttijd en misverstanden te voorkomen.' },
+          { id: 'a', ok: true, label: 'Bevestig de nieuwe bezorg- en montagedag schriftelijk aan klant, vloerlegger en meubelbezorger.' },
+          { id: 'b', ok: false, label: 'Laat de meubels toch woensdag in de woonkamer zetten zodat de vloerlegger er donderdag omheen werkt.', reason: 'Meubels op een onafgewerkte vloer blokkeren de plintmontage en geven grote kans op beschadiging.' }
+        ],
+        initialSchedule: { delivery: 3, montage: 4, handover: 5 },
+        hints: {
+          1: 'Met +2 werkdagen vertraging zijn de plinten pas donderdag klaar. Schuif bezorging ná donderdag, plan montage op of ná bezorging en kies exact diezelfde bezorgdag in de bevestiging.',
+          2: 'Vergelijk elk blauw inspectiepunt met het definitieve ontwerp en herstel echte gebreken vóór overdracht; keur correct uitgevoerd werk zonder onnodige faalkosten goed.',
+          3: 'Kies voor geolied hout/PVC én wolmix altijd zachte, pH-neutrale onderhoudsmiddelen zonder schuur- of bleekmiddel.'
+        },
+        hotspots: [
+          {
+            id: 'h1', label: 'Plint bij deurdorpel (kras & losse naad)', x: 105, y: 48,
+            prompt: 'Links bij de deurdorpel zie je op de tekening een gekraste, kierende plint.',
+            options: [
+              { id: 'ignore', ok: false, label: 'Keur de kamer volledig goed en geef de klant een stiftje mee om de kras later zelf bij te werken.', reason: 'Een kierende, gekraste plint is een oplevergebrek dat vakkundig door de uitvoerder moet worden hersteld.' },
+              { id: 'fix', ok: true, label: 'Noteer dit als oplevergebrek op het protocol en plan direct een herstelafspraak met de vloerlegger.' },
+              { id: 'cancel', ok: false, label: 'Houd de volledige eindfactuur onbepaald tegen en laat alle vloerplanken in de kamer opnieuw leggen.', reason: 'Disproportionele maatregel; alleen de beschadigde plint bij de dorpel hoeft te worden hersteld.' }
+            ]
+          },
+          {
+            id: 'h2', label: 'Hanglamp eettafel (25 cm uit het midden)', x: 500, y: 155,
+            prompt: 'De hanglamp hangt zichtbaar 25 cm links van het midden van het eettafelblad.',
+            options: [
+              { id: 'move', ok: false, label: 'Schuif de eettafel 25 cm richting de radiatorwand zodat het blad precies onder de huidige lamp valt.', reason: 'Dan blokkeer je de radiatorzone en wijk je af van de vrije looproutes uit het 1:50 ontwerp.' },
+              { id: 'leave', ok: false, label: 'Laat de lamp zo hangen omdat het snoer al is ingekort en geef € 50 korting op de montagepost.', reason: 'Een zichtbare montagefout los je technisch op; een kleine korting herstelt de lichtfunctie niet.' },
+              { id: 'center', ok: true, label: 'Laat de monteur het snoer direct met een plafondbeugel centreren boven de eettafel vóór eindakkoord.' }
+            ]
+          },
+          {
+            id: 'h3', label: 'Radiatorzone & schilderwerk (conform ontwerp)', x: 580, y: 58,
+            prompt: 'De radiator met ribben staat volledig vrij en de saliegroene accentwand is strak afgewerkt.',
+            options: [
+              { id: 'approve', ok: true, label: 'Keur dit punt goed op het opleverprotocol: uitgevoerd conform definitief ontwerp en kleurafspraak.' },
+              { id: 'redo', ok: false, label: 'Laat de schilder voor de zekerheid een extra laklaag aanbrengen voordat je de ruimte vrijgeeft.', reason: 'Onnodige faalkosten en vertraging terwijl het schilderwerk aantoonbaar voldoet aan de afspraak.' },
+              { id: 'cover', ok: false, label: 'Schuif het lage dressoir tegen de radiator aan zodat de metalen ribben niet meer in het zicht staan.', reason: 'Een meubel voor de radiator blokkeert de warmteafgifte en is in strijd met het ontwerp.' }
+            ]
+          },
+          {
+            id: 'h4', label: 'Geoliede eiken vloer (montagestof)', x: 325, y: 278,
+            prompt: 'Naast de bank liggen zichtbare zaag- en montagestofsporen op de eiken vloerplanken.',
+            options: [
+              { id: 'bleach', ok: false, label: 'Dweil de vloer direct grondig nat met allesreiniger en een scheut chloor voor een fris resultaat.', reason: 'Nat dweilen met agressieve reiniger tast de olielaag aan en veroorzaakt blijvende vlekken.' },
+              { id: 'clean', ok: true, label: 'Stofzuig met een zachte parketborstel en reinig licht vochtig met pH-neutrale houtzeep vóór overdracht.' },
+              { id: 'later', ok: false, label: 'Laat het montagestof liggen omdat de klant na verhuizing toch zelf de eerste schoonmaakbeurt doet.', reason: 'Bezemschoon en stofvrij opleveren hoort bij een professionele overdracht (B1-K3-W3).' }
+            ]
+          }
+        ],
+        careItems: [
+          {
+            id: 'c1', material: 'Geolied eiken vloer / klik-PVC',
+            options: [
+              { id: 'b', ok: false, label: 'Wekelijks schuren met een fijne schuurspons en heet sodawater om de planken vetvrij te houden.', reason: 'Schuren met soda beschadigt de toplaag en laat de vloergarantie vervallen.' },
+              { id: 'a', ok: true, label: 'Viltglijders onder alle stoel- en tafelpoten en licht vochtig reinigen met pH-neutraal vloermiddel.' },
+              { id: 'c', ok: false, label: 'Maandelijks behandelen met universele siliconenspray en daarna droogboenen met een harde borstel.', reason: 'Siliconen maken de vloer gevaarlijk glad en verhinderen later herstel met onderhoudsolie.' }
+            ]
+          },
+          {
+            id: 'c2', material: 'Wolmix meubelstof (40.000 Martindale, casuswaarde)',
+            options: [
+              { id: 'a', ok: false, label: 'Vlekken krachtig wegwrijven met verdund bleekmiddel en daarna nadrogen met een warme föhn.', reason: 'Bleek en hitte ontkleuren wol blijvend en laten de vezels vervilten.' },
+              { id: 'c', ok: false, label: 'De bank niet stofzuigen maar jaarlijks met een hogedruk-stoomreiniger op maximale stand reinigen.', reason: 'Hoge stoomtemperatuur en vocht beschadigen de wollen vezels en de vulling van de kussens.' },
+              { id: 'b', ok: true, label: 'Regelmatig zacht uitzuigen met meubelmondstuk en vlekken deppen met lauw water of wolreiniger.' }
+            ]
+          }
         ]
       },
-      {
-        id: 'h2', label: 'Hanglamp eettafel (25 cm uit het midden)', x: 500, y: 155,
-        prompt: 'De hanglamp hangt zichtbaar 25 cm links van het midden van het eettafelblad.',
-        options: [
-          { id: 'center', ok: true, label: 'Laat de monteur het snoer direct met een plafondbeugel centreren boven de eettafel vóór eindakkoord.' },
-          { id: 'move', ok: false, label: 'Schuif de hele eettafel maar tegen de radiator zodat de lamp klopt.', reason: 'Dan blokkeer je de radiator en verstoor je de looproute uit het definitieve ontwerp.' }
-        ]
-      },
-      {
-        id: 'h3', label: 'Radiatorzone & schilderwerk (conform ontwerp)', x: 580, y: 58,
-        prompt: 'De radiator met ribben staat volledig vrij en de saliegroene accentwand is strak afgewerkt.',
-        options: [
-          { id: 'approve', ok: true, label: 'Keur dit punt goed: uitgevoerd conform definitief ontwerp en kwaliteitsafspraken.' },
-          { id: 'redo', ok: false, label: 'Laat de schilder de hele muur opnieuw schilderen zonder aanleiding.', reason: 'Onnodige faalkosten en vertraging terwijl het werk voldoet aan de specificaties.' }
-        ]
-      },
-      {
-        id: 'h4', label: 'Geoliede eiken vloer (montagestof)', x: 325, y: 278,
-        prompt: 'Naast de bank liggen zichtbare zaag- en montagestofsporen op de eiken vloerplanken.',
-        options: [
-          { id: 'clean', ok: true, label: 'Stofzuig met zachte parketborstel en reinig licht vochtig met pH-neutrale houtzeep vóór overdracht.' },
-          { id: 'bleach', ok: false, label: 'Dweil grondig nat met allesreiniger en chloor.', reason: 'Nat dweilen met agressieve reiniger tast de olielaag aan en veroorzaakt blijvende vlekken/kromtrekken.' }
+      vermeer: {
+        id: 'vermeer',
+        label: 'Nieuwe casus · Fam. Vermeer',
+        klantNaam: 'Dhr. & mw. Vermeer (fictieve klant)',
+        weekLabel: 'Week 5',
+        days: [
+          { d: 1, short: 'Ma', full: 'Ma 15 jun' },
+          { d: 2, short: 'Di', full: 'Di 16 jun' },
+          { d: 3, short: 'Wo', full: 'Wo 17 jun' },
+          { d: 4, short: 'Do', full: 'Do 18 jun' },
+          { d: 5, short: 'Vr', full: 'Vr 19 jun' },
+          { d: 6, short: 'Za', full: 'Za 20 jun' }
+        ],
+        delayLabel0: 'Oorspronkelijk (0d)',
+        delayLabel2: 'Vertraging hoekbank (+2d)',
+        baseFixedDay: 2, // Di 16 jun
+        delayDays: 2,    // -> Do 18 jun
+        fixedTaskKey: 'delivery',
+        fixedTaskName: '1. Bezorging hoekbank (transport)',
+        alertText0: 'Oorspronkelijke planning week 5 (vloer gereed Ma): bezorging Di 16 jun, montage Wo 17 jun, elektra Do 18 jun, oplevering Vr 19 jun.',
+        alertText2: 'Melding transporteur (week 5): de hoekbank heeft +2 werkdagen vertraging en komt pas op Do 18 jun (de vloer lag al op Ma). Pas werkvolgorde en montagedag aan en bevestig de nieuwe afspraak.',
+        confirmDayQuestion: 'Welke nieuwe montagedag bevestig je aan klant en monteur?',
+        confirmTargetKey: 'montage',
+        commQuestion: 'Hoe stem je de omgedraaide werkvolgorde af met het uitvoeringsteam en de klant?',
+        commOptions: [
+          { id: 'a', ok: false, label: 'Laat de monteur woensdag alvast komen wachten tot het transport op donderdag alsnog arriveert.', reason: 'Onnodige wachttijd veroorzaakt faalkosten terwijl de elektricien woensdag juist vrij kan werken.' },
+          { id: 'b', ok: false, label: 'Schuif alleen de oplevering een week op en laat de elektricien tegelijk met het uitpakken werken.', reason: 'Plafondmontage uitvoeren terwijl grote meubels worden uitgepakt geeft risico op schade en onveiligheid.' },
+          { id: 'c', ok: true, label: 'Bevestig schriftelijk aan elektricien, monteur en klant dat elektra naar voren schuift en montage na bezorging volgt.' }
+        ],
+        initialSchedule: { elektra: 4, montage: 3, handover: 4 },
+        hints: {
+          1: 'De vloer is al klaar, maar de bank komt pas donderdag. Zet elektra vóór donderdag (Di of Wo, terwijl de ruimte leeg is), plan montage op of ná donderdag en bevestig precies die montagedag.',
+          2: 'Let goed op wat in deze nieuwe casus wél klopt (de plint is nu netjes!) en wat juist mis is (radiator geblokkeerd door tafel, dimmer bromt en stoelpoot krast).',
+          3: 'Let op het juiste advies voor zowel klik-PVC als gerecyclede chenille: nooit schuren, geen ammoniak/bleek, wél viltglijders en deppen.'
+        },
+        hotspots: [
+          {
+            id: 'h1', label: 'Plint bij deurdorpel (strak gemonteerd)', x: 105, y: 48,
+            prompt: 'De plint langs de deurdorpel sluit strak aan zonder kieren of beschadigingen.',
+            options: [
+              { id: 'redo', ok: false, label: 'Laat de plint loshalen en opnieuw kitten zodat de naad met het oog extra dik zichtbaar blijft.', reason: 'Onnodig herstelwerk bij een onderdeel dat aantoonbaar strak is opgeleverd.' },
+              { id: 'discount', ok: false, label: 'Registreer een gebrek op het protocol en geef de klant uit voorzorg korting op het vloerwerk.', reason: 'Er is geen gebrek geconstateerd; onterechte korting schaadt de projectmarge.' },
+              { id: 'approve', ok: true, label: 'Keur dit punt goed op het opleverprotocol: plintafwerking voldoet volledig aan het ontwerp.' }
+            ]
+          },
+          {
+            id: 'h2', label: 'Hanglamp & dimmer (lamp recht, dimmer bromt)', x: 500, y: 155,
+            prompt: 'De hanglamp hangt precies midden boven de tafel, maar de LED-dimmer bromt en flikkert merkbaar.',
+            options: [
+              { id: 'fixdim', ok: true, label: 'Registreer het gebrek en laat de elektricien direct een geschikte LED-dimmer monteren vóór overdracht.' },
+              { id: 'accept', ok: false, label: 'Leg uit dat elke LED-lamp op gedimde stand altijd bromt en rond de oplevering direct af.', reason: 'Een brommende/flikkerende dimmer duidt op een ongeschikte dimmer-lampcombinatie en is een gebrek.' },
+              { id: 'remove', ok: false, label: 'Verwijder de dimmer helemaal zodat de lamp alleen nog voluit aan of uit kan zonder overleg.', reason: 'Sfeervol dimbaar licht was onderdeel van het lichtplan; eerst technisch herstellen.' }
+            ]
+          },
+          {
+            id: 'h3', label: 'Eettafel tegen radiator geschoven', x: 580, y: 58,
+            prompt: 'De monteurs hebben de eettafel strak tegen de radiator gezet waardoor de warmtezone geblokkeerd is.',
+            options: [
+              { id: 'okrad', ok: false, label: 'Keur de opstelling goed omdat de loopruimte aan de raamkant nu twintig centimeter breder oogt.', reason: 'Een geblokkeerde radiator belemmert warmteafgifte en vervormt op termijn het houten tafelblad.' },
+              { id: 'reposition', ok: true, label: 'Zet de eettafel direct terug op de vrije positie uit het 1:50 ontwerp zodat de radiator vrij blijft.' },
+              { id: 'turnoff', ok: false, label: 'Adviseer de klant de radiator blijvend dicht te draaien zodat het tafelblad niet kan kromtrekken.', reason: 'Het verwarmingssysteem uitschakelen is geen vaktechnische oplossing voor een foutieve plaatsing.' }
+            ]
+          },
+          {
+            id: 'h4', label: 'Stoelpoot mist viltglijder (krasspoor)', x: 325, y: 278,
+            prompt: 'Onder een stoelpoot ontbreekt een viltglijder, waardoor een vers krasspoor op het klik-PVC zichtbaar is.',
+            options: [
+              { id: 'ignore', ok: false, label: 'Schuif een vloerkleed over het krasspoor en neem het punt niet op in het opleverprotocol.', reason: 'Gebreken verbergen is onprofessioneel en leidt tot klachten en garantiediscussies.' },
+              { id: 'sand', ok: false, label: 'Schuur de kunststof PVC-toplaag ter plekke op met grof schuurpapier om de kras weg te werken.', reason: 'Schuren vernielt de transparante slijtlaag van klik-PVC onherstelbaar.' },
+              { id: 'felt', ok: true, label: 'Monteer direct viltglijders onder alle poten en noteer het herstel van het krasspoor op het protocol.' }
+            ]
+          }
+        ],
+        careItems: [
+          {
+            id: 'c1', material: 'Klik-PVC warm eiken (slijtlaag 0,55 mm, casuswaarde)',
+            options: [
+              { id: 'b', ok: false, label: 'Reinigen met stoomreiniger op hoge stand en daarna inwrijven met boenwas voor extra glans.', reason: 'Hoge hitte en boenwas tasten de klikverbinding en matte PU-beschermlaag van PVC aan.' },
+              { id: 'c', ok: false, label: 'Zonder viltglijders gebruiken en hardnekkige strepen weghalen met aceton of schuurmiddel.', reason: 'Aceton en schuurmiddel maken de slijtlaag onherstelbaar dof en laten garantie vervallen.' },
+              { id: 'a', ok: true, label: 'Voorzien van viltglijders en licht vochtig dweilen met een pH-neutrale PVC-reiniger zonder was.' }
+            ]
+          },
+          {
+            id: 'c2', material: 'Gerecyclede chenille (35.000 Martindale, casuswaarde)',
+            options: [
+              { id: 'a', ok: true, label: 'Zacht stofzuigen met meubelmondstuk in de vleugrichting en vlekken voorzichtig deppen met lauw water.' },
+              { id: 'b', ok: false, label: 'Krachtig borstelen met een harde nagelborstel en onverdunde ammoniak tegen vleugvorming.', reason: 'Ammoniak en een harde borstel beschadigen de chenille-pool en veroorzaken kleurverschil.' },
+              { id: 'c', ok: false, label: 'De vaste kussens kletsnat afnemen met chlooroplossing en direct in de felle zon laten opdrogen.', reason: 'Chloor en felle zon ontkleuren de stof blijvend en beschadigen de bekleding.' }
+            ]
+          }
         ]
       }
-    ];
-
-    const careItems = [
-      {
-        id: 'c1', material: 'Geolied eiken vloer / klik-PVC',
-        options: [
-          { id: 'a', ok: true, label: 'Viltglijders onder alle stoel- en tafelpoten + reinigen met pH-neutraal onderhoudsmiddel (licht vochtig).' },
-          { id: 'b', ok: false, label: 'Wekelijks schuren met schuurspons en heet sodawater.', reason: 'Beschadigt direct de toplaag en laat garantie vervallen.' }
-        ]
-      },
-      {
-        id: 'c2', material: 'Wolmix meubelstof (40.000 Martindale, casuswaarde)',
-        options: [
-          { id: 'a', ok: false, label: 'Vlekken hard wegboenen met bleekmiddel.', reason: 'Bleek ontkleurt wol blijvend en tast de vezelstructuur aan.' },
-          { id: 'b', ok: true, label: 'Regelmatig zacht uitzuigen met meubelmondstuk; vlekken deppen met lauw water/wolreiniger (niet wrijven).' }
-        ]
-      }
-    ];
-
-    let local = {
-      step: 1, bottleneckAns: null, step1Done: false,
-      activeHotspot: 'h1', hsSolved: {}, step2Done: false,
-      careAns: { c1: null, c2: null }, invoiceChecked: false, step3Done: false,
-      feedback: null
     };
 
+    function createLocal(caseId) {
+      const c = EX5_CASES[caseId];
+      return {
+        caseId,
+        step: 1,
+        delayActive: true, // standaard start de gemelde vertraging (+2d) actief
+        sched: Object.assign({}, c.initialSchedule),
+        confirmDay: null,
+        commAns: null,
+        step1Done: false,
+        activeHotspot: 'h1',
+        hsSolved: {},
+        step2Done: false,
+        careAns: { c1: null, c2: null },
+        invoiceChecked: false,
+        step3Done: false,
+        showHint: false,
+        feedback: null
+      };
+    }
+
+    let local = createLocal('devries');
+
+    function validateStep1(c) {
+      const fixedDay = c.baseFixedDay + (local.delayActive ? c.delayDays : 0);
+      const s = local.sched;
+      if (c.id === 'devries') {
+        const delAfterFloor = s.delivery > fixedDay;
+        const montAfterDel = s.montage >= s.delivery;
+        const handAfterMont = s.handover >= s.montage;
+        const confirmMatches = local.confirmDay === s.delivery;
+        const commOpt = c.commOptions.find(o => o.id === local.commAns);
+        const commOk = !!(commOpt && commOpt.ok);
+        const rules = [
+          {
+            id: 'del', ok: delAfterFloor,
+            text: delAfterFloor
+              ? 'Meubelbezorging (' + c.days[s.delivery - 1].full + ') staat ná afronding vloer & plinten (' + c.days[fixedDay - 1].full + ').'
+              : 'Meubelbezorging (' + c.days[s.delivery - 1].full + ') botst met vloer & plinten (' + c.days[fixedDay - 1].full + ') — verplaats bezorging naar een latere dag.'
+          },
+          {
+            id: 'mont', ok: montAfterDel,
+            text: montAfterDel
+              ? 'Montage & hanglamp (' + c.days[s.montage - 1].full + ') sluit aan op of ná bezorging.'
+              : 'Montage (' + c.days[s.montage - 1].full + ') staat vóór meubelbezorging (' + c.days[s.delivery - 1].full + ') — verplaats montage mee.'
+          },
+          {
+            id: 'hand', ok: handAfterMont,
+            text: handAfterMont
+              ? 'Eindoplevering (' + c.days[s.handover - 1].full + ') volgt logisch op of ná montage.'
+              : 'Eindoplevering (' + c.days[s.handover - 1].full + ') staat vóór montage (' + c.days[s.montage - 1].full + ').'
+          }
+        ];
+        const conflicts = {
+          floor: false,
+          delivery: !delAfterFloor,
+          montage: !montAfterDel,
+          handover: !handAfterMont
+        };
+        return { fixedDay, rules, conflicts, scheduleOk: delAfterFloor && montAfterDel && handAfterMont, confirmMatches, commOk, commOpt };
+      } else {
+        // Casus 2: Fam. Vermeer — werkvolgorde omdraaien (elektra vóór vertraagde bezorging, montage op/ná bezorging!)
+        const elektraBeforeDel = local.delayActive ? (s.elektra < fixedDay && s.elektra >= 2) : (s.elektra >= 2);
+        const montAfterDel = s.montage >= fixedDay;
+        const handAfterAll = s.handover >= s.montage && s.handover >= s.elektra;
+        const confirmMatches = local.confirmDay === s.montage;
+        const commOpt = c.commOptions.find(o => o.id === local.commAns);
+        const commOk = !!(commOpt && commOpt.ok);
+        const rules = [
+          {
+            id: 'elektra', ok: elektraBeforeDel,
+            text: elektraBeforeDel
+              ? 'Werkvolgorde aangepast: elektra & plafondpunt (' + c.days[s.elektra - 1].full + ') gebeurt vóór bezorging in de vrije kamer.'
+              : 'Elektra (' + c.days[s.elektra - 1].full + ') botst met bezorging (' + c.days[fixedDay - 1].full + ') — haal elektra naar voren (Di of Wo) nu de bank later komt.'
+          },
+          {
+            id: 'mont', ok: montAfterDel,
+            text: montAfterDel
+              ? 'Montage & opstellen hoekbank (' + c.days[s.montage - 1].full + ') staat op of ná bezorging (' + c.days[fixedDay - 1].full + ').'
+              : 'Montage (' + c.days[s.montage - 1].full + ') staat vóór de vertraagde bezorging (' + c.days[fixedDay - 1].full + ') — verschuif montage naar Do, Vr of Za.'
+          },
+          {
+            id: 'hand', ok: handAfterAll,
+            text: handAfterAll
+              ? 'Eindoplevering (' + c.days[s.handover - 1].full + ') sluit aan ná elektra en montage.'
+              : 'Eindoplevering (' + c.days[s.handover - 1].full + ') staat vóór afronding van montage of elektra.'
+          }
+        ];
+        const conflicts = {
+          delivery: false,
+          elektra: !elektraBeforeDel,
+          montage: !montAfterDel,
+          handover: !handAfterAll
+        };
+        return { fixedDay, rules, conflicts, scheduleOk: elektraBeforeDel && montAfterDel && handAfterAll, confirmMatches, commOk, commOpt };
+      }
+    }
+
     function render() {
+      const c = EX5_CASES[local.caseId];
+      const hotspots = c.hotspots;
+      const careItems = c.careItems;
+      const s1 = validateStep1(c);
       ctx.setProgress((local.step1Done ? 1 : 0) + (local.step2Done ? 1 : 0) + (local.step3Done ? 1 : 0), 3);
       const curHs = hotspots.find(h => h.id === local.activeHotspot) || hotspots[0];
       const solvedCount = Object.keys(local.hsSolved).length;
       const feat = C.getRoomFeatures('devries', 720, 420);
-      const floorTint5 = ctx.shared.floorId === 'pvc-warm' ? '#DFC195' : (ctx.shared.floorId === 'gietvloer' ? '#CBD5E1' : '#E5CEA8');
-      const sofaCol5 = C.getSofaFabricColor(ctx.shared.fabricId);
+      const floorTint5 = local.caseId === 'vermeer'
+        ? '#DFC195'
+        : (ctx.shared.floorId === 'pvc-warm' ? '#DFC195' : (ctx.shared.floorId === 'gietvloer' ? '#CBD5E1' : '#E5CEA8'));
+      const sofaCol5 = local.caseId === 'vermeer' ? '#A39887' : C.getSofaFabricColor(ctx.shared.fabricId);
 
-      // Architectonische meubels voor de opgeleverde kamer
+      // In Casus 2 staat de eettafel in eerste instantie tegen de radiator (totdat h3 is opgelost!)
+      const tableY = (local.caseId === 'vermeer' && !local.hsSolved.h3) ? 40 : 110;
       const demoBoxes = [
         C.getItemBox('devries', { id: 'bank', variantIdx: 0, x: 40, y: 210, rot: 0 }),
-        C.getItemBox('devries', { id: 'tafel', variantIdx: 0, x: 455, y: 110, rot: 0 }),
+        C.getItemBox('devries', { id: 'tafel', variantIdx: 0, x: 455, y: tableY, rot: 0 }),
         C.getItemBox('devries', { id: 'bureau', variantIdx: 0, x: 550, y: 340, rot: 0 }),
         C.getItemBox('devries', { id: 'kast', variantIdx: 0, x: 225, y: 10, rot: 0 })
       ].filter(Boolean);
+
+      const schedRows = c.id === 'devries'
+        ? [
+            { key: 'floor', name: c.fixedTaskName, locked: true, day: s1.fixedDay, sub: local.delayActive ? 'Vertraagd +2d (was Di 24 mrt)' : 'Gepland volgens schema' },
+            { key: 'delivery', name: '2. Meubelbezorging', locked: false, day: local.sched.delivery, sub: 'Moet ná vloer & plinten' },
+            { key: 'montage', name: '3. Montage & hanglamp', locked: false, day: local.sched.montage, sub: 'Op of ná bezorging' },
+            { key: 'handover', name: '4. Eindoplevering klant', locked: false, day: local.sched.handover, sub: 'Op of ná montage' }
+          ]
+        : [
+            { key: 'delivery', name: c.fixedTaskName, locked: true, day: s1.fixedDay, sub: local.delayActive ? 'Transport +2d vertraagd (was Di 16 jun)' : 'Gepland volgens schema' },
+            { key: 'elektra', name: '2. Elektra & plafondpunt', locked: false, day: local.sched.elektra, sub: 'Werkvolgorde: in lege kamer vóór bezorging' },
+            { key: 'montage', name: '3. Montage & opstellen bank', locked: false, day: local.sched.montage, sub: 'Op of ná bezorging hoekbank' },
+            { key: 'handover', name: '4. Eindoplevering klant', locked: false, day: local.sched.handover, sub: 'Ná elektra en montage' }
+          ];
 
       root.innerHTML = `
         <div class="card">
           <div class="menu-meta">
             <span class="tag tag-casus">Oefening 5 · B1-K3-W2 / B1-K3-W3 (PDF p. 15–16)</span>
-            <span class="tag">${cfg.klantNaam}</span>
+            <span class="tag">${c.klantNaam}</span>
           </div>
           <h2>Uitvoering bewaken, opleveren & onderhoudsadvies</h2>
           ${C.guideStrip(
-            'Een planningsmelding in week 4 en de opgeleverde kamer met 4 zichtbare inspectiepunten.',
-            'Los het knelpunt op, beoordeel alle 4 blauwe punten op het ' + C.termChip('opleverprotocol', 'opleverprotocol') + ' en kies het onderhoudsadvies.',
-            'Knelpunt op tijd afgestemd, alle 4 opleverpunten afgehandeld en juist onderhoud/garantie vastgelegd.'
+            'Een vertragingsmelding in ' + c.weekLabel.toLowerCase() + ' en de opgeleverde kamer met 4 zichtbare inspectiepunten.',
+            'Herplan bezorging/montage op de werkdagen, bevestig de nieuwe afspraak, beoordeel de 4 punten op het ' + C.termChip('opleverprotocol', 'opleverprotocol') + ' en kies het onderhoudsadvies.',
+            'Uitvoeringsschema conflictvrij herpland en bevestigd, alle 4 opleverpunten afgehandeld en onderhoud/garantie vastgelegd.'
           )}
 
+          <div class="case-bar">
+            <div class="case-bar-group">
+              <span class="small"><strong>Casus:</strong></span>
+              <button type="button" class="btn btn-xs ${local.caseId === 'devries' ? 'btn-active' : ''}" data-ex5-case="devries">Casus 1 · Fam. De Vries</button>
+              <button type="button" class="btn btn-xs ${local.caseId === 'vermeer' ? 'btn-active' : ''}" data-ex5-case="vermeer">Nieuwe casus · Fam. Vermeer</button>
+            </div>
+            <button type="button" class="btn btn-xs" id="ex5-hint-btn" aria-expanded="${local.showHint ? 'true' : 'false'}">${local.showHint ? 'Verberg hint' : 'Toon hint'}</button>
+          </div>
+
+          ${local.showHint ? `<div class="hint-panel" id="ex5-hint-panel" role="note"><strong>Hint:</strong> ${c.hints[local.step]}</div>` : ''}
+
           <div class="step-pills">
-            <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.step1Done ? 'done' : ''}" data-step="1">${local.step1Done ? '✓' : '1.'} Uitvoering bewaken</button>
+            <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.step1Done ? 'done' : ''}" data-step="1">${local.step1Done ? '✓' : '1.'} Herplannen & bevestigen</button>
             <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.step2Done ? 'done' : ''}" data-step="2">${local.step2Done ? '✓' : '2.'} Opleverinspectie (SVG)</button>
             <button type="button" class="step-pill ${local.step === 3 ? 'current' : ''} ${local.step3Done ? 'done' : ''}" data-step="3">${local.step3Done ? '✓' : '3.'} Onderhoud & oplevering</button>
           </div>
 
           ${local.feedback ? `
             <div class="feedback-box feedback-${local.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : '⚠'}</span>
+              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'info' ? 'ℹ' : '⚠')}</span>
               <div>${local.feedback.text}</div>
             </div>` : ''}
 
           ${local.step === 1 ? `
-            <div class="card card-compact" style="background:var(--warn-bg);border-color:var(--warn-bd);margin-bottom:12px;">
-              <strong>⚠ Melding van uitvoerende collega (week 4):</strong><br>
-              "De afwerkplinten worden 2 dagen later geleverd, terwijl de meubelbezorger donderdag al ingepland staat. Hoe moeten we handelen?"
+            <div class="dim-controls">
+              <span class="small"><strong>Uitvoeringsmelding (${c.weekLabel}):</strong> schakel tussen oorspronkelijk schema en vertraging om het effect op bezorgdatum en werkvolgorde te testen.</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-xs ${!local.delayActive ? 'btn-active' : ''}" data-ex5-delay="0">${c.delayLabel0}</button>
+                <button type="button" class="btn btn-xs ${local.delayActive ? 'btn-active' : ''}" data-ex5-delay="1">${c.delayLabel2}</button>
+              </div>
             </div>
-            <div class="choice-list">
-              <button type="button" class="choice-card ${local.bottleneckAns === 'a' ? 'selected' : ''}" data-bn="a">
-                <span><strong>Optie A:</strong> Stem direct af met vloerlegger, meubelbezorger én klant: leg de vloer af, plaats meubels vrij van de plintwanden óf schuif de bezorging 2 dagen op, en leg de aangepaste afspraak schriftelijk vast.</span>
-              </button>
-              <button type="button" class="choice-card ${local.bottleneckAns === 'b' ? 'selected' : ''}" data-bn="b">
-                <span><strong>Optie B:</strong> Zeg niets tegen de klant en laat de bezorger de kasten alvast strak tegen de kale wanden schroeven.</span>
-              </button>
-              <button type="button" class="choice-card ${local.bottleneckAns === 'c' ? 'selected' : ''}" data-bn="c">
-                <span><strong>Optie C:</strong> Annuleer de volledige opdracht en stuur alle uitvoerende collega’s naar huis.</span>
-              </button>
+
+            <div class="card card-compact" style="background:${local.delayActive ? 'var(--warn-bg)' : '#F8FAFC'};border-color:${local.delayActive ? 'var(--warn-bd)' : 'var(--border)'};margin-bottom:10px;">
+              <strong>${local.delayActive ? '⚠ ' : 'ℹ '}${local.delayActive ? c.alertText2 : c.alertText0}</strong>
             </div>
-            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" id="ex5-check-s1">Bevestig regiebesluit</button>
+
+            ${schedRows.map(r => {
+              const isConf = !!s1.conflicts[r.key];
+              return `
+                <div class="gantt-row ${isConf ? 'conflict' : 'row-ok'}">
+                  <div>
+                    <strong>${isConf ? '⚠ ' : (r.locked ? '■ ' : '✓ ')}${r.name}</strong>
+                    <div class="small muted">${r.sub}</div>
+                  </div>
+                  <div class="gantt-track" aria-label="${r.name} staat op ${c.days[r.day - 1].full}${isConf ? ', conflict' : ''}">
+                    ${c.days.map(dy => {
+                      const isAct = r.day === dy.d;
+                      const isDelayTrail = r.locked && local.delayActive && dy.d >= c.baseFixedDay && dy.d < s1.fixedDay;
+                      const cls = isAct
+                        ? (r.locked ? 'locked-bar' : (isConf ? 'conflict-bar' : 'active'))
+                        : (isDelayTrail ? 'delay-span' : '');
+                      const txt = isAct
+                        ? (r.locked ? dy.short + ' (vast)' : (isConf ? '⚠ ' + dy.short : '✓ ' + dy.short))
+                        : (isDelayTrail ? '+2d' : dy.short);
+                      return `<div class="gantt-cell ${cls}" title="${dy.full}">${txt}</div>`;
+                    }).join('')}
+                  </div>
+                  <div style="display:flex;gap:5px;">
+                    ${r.locked
+                      ? `<span class="tag">${c.days[r.day - 1].short}</span>`
+                      : `
+                        <button type="button" class="btn btn-xs btn-icon" data-ex5-day="${r.key},-1" ${r.day <= 1 ? 'disabled' : ''} aria-label="${r.name} dag eerder">−</button>
+                        <button type="button" class="btn btn-xs btn-icon" data-ex5-day="${r.key},1" ${r.day >= 6 ? 'disabled' : ''} aria-label="${r.name} dag later">+</button>
+                      `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            <ul class="check-list" style="margin:8px 0 12px;">
+              ${s1.rules.map(r => `
+                <li class="check-item ${r.ok ? 'pass' : 'fail'}">
+                  <span><strong>${r.ok ? '✓' : '⚠'}</strong></span>
+                  <span>${r.text}</span>
+                </li>
+              `).join('')}
+            </ul>
+
+            <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
+              <p style="margin:0 0 8px;font-weight:700;">Aangepaste afspraak bevestigen — ${c.confirmDayQuestion}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                ${c.days.slice(1).map(dy => `
+                  <button type="button" class="btn btn-xs ${local.confirmDay === dy.d ? 'btn-active' : ''}" data-ex5-cday="${dy.d}">${dy.full}</button>
+                `).join('')}
+              </div>
+              <p style="margin:0 0 8px;font-weight:700;">${c.commQuestion}</p>
+              <div class="choice-list">
+                ${c.commOptions.map(opt => `
+                  <button type="button" class="choice-card ${local.commAns === opt.id ? 'selected' : ''}" data-ex5-comm="${opt.id}">
+                    <span>${opt.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="ex5-check-s1">Bevestig herplanning & afspraak</button>
               ${local.step1Done ? `<button type="button" class="btn" data-step="2">Volgende stap: Opleverinspectie →</button>` : ''}
             </div>
           ` : ''}
 
           ${local.step === 2 ? `
-            <p class="small muted" style="margin-top:0;">Inspecteer de zichtbare details in de opgeleverde kamer en handel alle <strong>4 blauwe inspectiepunten</strong> af (${solvedCount}/4 gereed).</p>
+            <p class="small muted" style="margin-top:0;">Inspecteer de zichtbare details in de opgeleverde kamer (${c.klantNaam}) en handel alle <strong>4 blauwe inspectiepunten</strong> af (${solvedCount}/4 gereed).</p>
             <div class="grid-2">
               <div class="svg-stage">
-                <svg viewBox="0 0 720 420" role="img" aria-label="Opleverinspectie woon- en eetkamer familie De Vries met getekende opleverpunten">
+                <svg viewBox="0 0 720 420" role="img" aria-label="Opleverinspectie kamer ${c.klantNaam} met getekende opleverpunten">
                   ${C.renderSvgDefs('ex5', floorTint5)}
                   <rect x="0" y="0" width="720" height="420" fill="url(#ex5-planks)"/>
                   <line x1="420" y1="4" x2="716" y2="4" stroke="#6E8A6E" stroke-width="10"/>
@@ -3653,34 +4318,42 @@ document.addEventListener('DOMContentLoaded', function () {
 
                   ${demoBoxes.map(b => `<g transform="translate(${b.x},${b.y})" filter="url(#ex5-shadow)">${C.renderFurnitureGraphic(b, sofaCol5)}</g>`).join('')}
 
-                  <!-- GETEKEND GEBREK 1: Gekraste/losse plint bij deurdorpel -->
-                  <g opacity="${local.hsSolved.h1 ? 0.35 : 1}">
-                    <rect x="128" y="6" width="52" height="7" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.5" transform="rotate(8 135 9)"/>
-                    <path d="M132,18 L148,25 M138,26 L154,20" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
-                  </g>
-
-                  <!-- GETEKEND GEBREK 2: Hanglamp zichtbaar 25 cm uit het midden van de eettafel -->
-                  <g>
-                    <!-- Middenkruis van eettafel (545, 155) -->
-                    <line x1="538" y1="155" x2="552" y2="155" stroke="#1D4ED8" stroke-width="2"/>
-                    <line x1="545" y1="148" x2="545" y2="162" stroke="#1D4ED8" stroke-width="2"/>
-                    <!-- Scheef hangende lamp op x=495 (of gecentreerd na oplossing!) -->
-                    ${!local.hsSolved.h2 ? `
-                      <line x1="495" y1="155" x2="545" y2="155" stroke="#C2410C" stroke-width="2.2" stroke-dasharray="4 3"/>
-                      <rect x="498" y="118" width="46" height="16" rx="3" fill="#FFF7ED" stroke="#C2410C"/>
-                      <text x="521" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9A3412">25 cm</text>
-                      <circle cx="495" cy="155" r="20" fill="rgba(245,158,11,0.32)" stroke="#B45309" stroke-width="2.5"/>
-                    ` : `
-                      <circle cx="545" cy="155" r="20" fill="rgba(245,158,11,0.38)" stroke="#166534" stroke-width="2.5"/>
-                    `}
-                  </g>
-
-                  <!-- GETEKEND GEBREK 4: Montagestof / zaagselsporen op vloer -->
-                  <g opacity="${local.hsSolved.h4 ? 0.12 : 0.95}">
-                    <circle cx="308" cy="272" r="4" fill="#A16207"/><circle cx="319" cy="285" r="3" fill="#78350F"/>
-                    <circle cx="336" cy="268" r="5" fill="#B45309" opacity="0.7"/><circle cx="348" cy="286" r="3.5" fill="#78350F"/>
-                    <ellipse cx="326" cy="280" rx="28" ry="14" fill="rgba(161,98,7,0.18)" stroke="#B45309" stroke-width="1.2" stroke-dasharray="4 3"/>
-                  </g>
+                  ${local.caseId === 'devries' ? `
+                    <!-- Casus 1 gebrek 1: Gekraste/losse plint bij deurdorpel -->
+                    <g opacity="${local.hsSolved.h1 ? 0.35 : 1}">
+                      <rect x="128" y="6" width="52" height="7" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.5" transform="rotate(8 135 9)"/>
+                      <path d="M132,18 L148,25 M138,26 L154,20" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+                    </g>
+                    <!-- Casus 1 gebrek 2: Hanglamp zichtbaar 25 cm uit het midden -->
+                    <g>
+                      <line x1="538" y1="155" x2="552" y2="155" stroke="#1D4ED8" stroke-width="2"/>
+                      <line x1="545" y1="148" x2="545" y2="162" stroke="#1D4ED8" stroke-width="2"/>
+                      ${!local.hsSolved.h2 ? `
+                        <line x1="495" y1="155" x2="545" y2="155" stroke="#C2410C" stroke-width="2.2" stroke-dasharray="4 3"/>
+                        <rect x="498" y="118" width="46" height="16" rx="3" fill="#FFF7ED" stroke="#C2410C"/>
+                        <text x="521" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9A3412">25 cm</text>
+                        <circle cx="495" cy="155" r="20" fill="rgba(245,158,11,0.32)" stroke="#B45309" stroke-width="2.5"/>
+                      ` : `
+                        <circle cx="545" cy="155" r="20" fill="rgba(245,158,11,0.38)" stroke="#166534" stroke-width="2.5"/>
+                      `}
+                    </g>
+                    <!-- Casus 1 gebrek 4: Montagestof -->
+                    <g opacity="${local.hsSolved.h4 ? 0.12 : 0.95}">
+                      <circle cx="308" cy="272" r="4" fill="#A16207"/><circle cx="319" cy="285" r="3" fill="#78350F"/>
+                      <circle cx="336" cy="268" r="5" fill="#B45309" opacity="0.7"/><circle cx="348" cy="286" r="3.5" fill="#78350F"/>
+                      <ellipse cx="326" cy="280" rx="28" ry="14" fill="rgba(161,98,7,0.18)" stroke="#B45309" stroke-width="1.2" stroke-dasharray="4 3"/>
+                    </g>
+                  ` : `
+                    <!-- Casus 2 gebrek 2: Flikkerende/brommende dimmer bij hanglamp -->
+                    <g>
+                      <circle cx="545" cy="${tableY + 45}" r="20" fill="rgba(245,158,11,0.34)" stroke="${local.hsSolved.h2 ? '#166534' : '#C2410C'}" stroke-width="2.5" stroke-dasharray="${local.hsSolved.h2 ? 'none' : '5 3'}"/>
+                      ${!local.hsSolved.h2 ? `<rect x="478" y="114" width="60" height="16" rx="3" fill="#FFF7ED" stroke="#C2410C"/><text x="508" y="126" text-anchor="middle" font-size="10" font-weight="700" fill="#9A3412">Dimmer!</text>` : ''}
+                    </g>
+                    <!-- Casus 2 gebrek 4: Krasspoor stoelpoot -->
+                    <g opacity="${local.hsSolved.h4 ? 0.15 : 1}">
+                      <path d="M306,272 L344,284 M312,286 L346,274" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+                  `}
 
                   <!-- Vaktechnische inspectiepunten in blauw (#1D4ED8) / groen (#166534) -->
                   ${hotspots.map((h, i) => {
@@ -3723,12 +4396,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
           ${local.step === 3 ? `
             <h3>Stap 3 — Onderhouds-, garantie- & opleverafspraken</h3>
-            ${careItems.map(c => `
+            ${careItems.map(ci => `
               <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
-                <strong>Materiaal: ${c.material}</strong>
+                <strong>Materiaal: ${ci.material}</strong>
                 <div class="choice-list" style="margin-top:8px;">
-                  ${c.options.map(o => `
-                    <button type="button" class="choice-card ${local.careAns[c.id] === o.id ? 'selected' : ''}" data-care="${c.id},${o.id}">
+                  ${ci.options.map(o => `
+                    <button type="button" class="choice-card ${local.careAns[ci.id] === o.id ? 'selected' : ''}" data-care="${ci.id},${o.id}">
                       <span>${o.label}</span>
                     </button>
                   `).join('')}
@@ -3747,23 +4420,96 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
       `;
 
+      root.querySelectorAll('[data-ex5-case]').forEach(b => {
+        b.addEventListener('click', () => {
+          local = createLocal(b.dataset.ex5Case);
+          C.Sound.click(); render();
+        });
+      });
+
+      const hintBtn = root.querySelector('#ex5-hint-btn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          local.showHint = !local.showHint;
+          C.Sound.click();
+          render();
+          const nb = root.querySelector('#ex5-hint-btn');
+          if (nb) nb.focus();
+        });
+      }
+
       root.querySelectorAll('[data-step]').forEach(b => {
         b.addEventListener('click', () => { local.step = parseInt(b.dataset.step, 10); local.feedback = null; render(); });
       });
-      root.querySelectorAll('[data-bn]').forEach(b => {
-        b.addEventListener('click', () => { local.bottleneckAns = b.dataset.bn; C.Sound.click(); render(); });
+
+      root.querySelectorAll('[data-ex5-delay]').forEach(b => {
+        b.addEventListener('click', () => {
+          const isDel = b.dataset.ex5Delay === '1';
+          local.delayActive = isDel;
+          local.step1Done = false;
+          local.feedback = isDel
+            ? { type: 'warn', text: '<strong>Vertraging (+2 werkdagen) actief:</strong> Bekijk de oranje conflictblokken en pas de bezorgdatum en/of werkvolgorde aan.' }
+            : { type: 'info', text: 'Oorspronkelijk schema zonder vertraging geladen. Schakel terug naar +2d vertraging om het herplannen te oefenen.' };
+          C.Sound.click(); render();
+        });
+      });
+
+      root.querySelectorAll('[data-ex5-day]').forEach(b => {
+        b.addEventListener('click', () => {
+          const [key, delta] = b.dataset.ex5Day.split(',');
+          local.sched[key] = Math.max(1, Math.min(6, local.sched[key] + parseInt(delta, 10)));
+          local.step1Done = false;
+          C.Sound.click(); render();
+        });
+      });
+
+      root.querySelectorAll('[data-ex5-cday]').forEach(b => {
+        b.addEventListener('click', () => {
+          local.confirmDay = parseInt(b.dataset.ex5Cday, 10);
+          C.Sound.click(); render();
+        });
+      });
+
+      root.querySelectorAll('[data-ex5-comm]').forEach(b => {
+        b.addEventListener('click', () => {
+          local.commAns = b.dataset.ex5Comm;
+          C.Sound.click(); render();
+        });
       });
 
       const s1Btn = root.querySelector('#ex5-check-s1');
       if (s1Btn) {
         s1Btn.addEventListener('click', () => {
-          if (local.bottleneckAns === 'a') {
-            local.step1Done = true; C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Goed geregisseerd!</strong> Door tijdig af te stemmen met uitvoerders én klant voorkom je beschadiging en ontevredenheid.' };
-          } else {
+          const cur = validateStep1(c);
+          if (!local.delayActive) {
             ctx.addMistake(); C.Sound.err();
-            local.feedback = { type: 'err', text: '<strong>Gevolg voor uitvoering:</strong> Zonder afstemming kunnen plinten niet geplaatst worden of valt het project stil. Kies de oplossing met tijdige regie en klantcommunicatie.' };
+            local.feedback = { type: 'err', text: '<strong>Vertraging nog niet verwerkt:</strong> Zet eerst de gemelde vertraging (+2 werkdagen) actief en herplan de uitvoeringsdagen daarop.' };
+            render(); return;
           }
+          if (!cur.scheduleOk) {
+            ctx.addMistake(); C.Sound.err();
+            const first = cur.rules.find(r => !r.ok);
+            local.feedback = { type: 'err', text: '<strong>Uitvoeringsconflict:</strong> ' + first.text };
+            render(); return;
+          }
+          if (!cur.confirmMatches) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = {
+              type: 'err',
+              text: local.confirmDay === null
+                ? '<strong>Nog geen datum bevestigd:</strong> Kies eerst de nieuwe datum die overeenkomt met jouw herplande schema.'
+                : '<strong>Bevestigingsdatum wijkt af van jouw schema:</strong> De gekozen bevestigingsdatum sluit niet aan op de dag die je hierboven hebt ingepland. Controleer beide en pas aan.'
+            };
+            render(); return;
+          }
+          if (!cur.commOk) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Afstemming aanpassen:</strong> ' + (cur.commOpt ? cur.commOpt.reason : 'Kies hoe je de aangepaste afspraak met betrokkenen vastlegt.') };
+            render(); return;
+          }
+          local.step1Done = true; C.Sound.ok();
+          const confirmedFull = c.days[local.confirmDay - 1].full;
+          local.feedback = { type: 'ok', text: '<strong>Herplanning & afspraak bevestigd!</strong> De aangepaste datum (' + confirmedFull + ') en werkvolgorde zijn conflictvrij ingepland en schriftelijk vastgelegd.' };
           render();
         });
       }
@@ -3823,7 +4569,7 @@ document.addEventListener('DOMContentLoaded', function () {
           local.step3Done = true;
           if (local.step1Done && local.step2Done) { ctx.shared.completed[5] = true; ctx.save(); }
           C.Sound.ok();
-          local.feedback = { type: 'ok', text: '<strong>Oplevering geslaagd!</strong> Het interieur van fam. De Vries is vakkundig opgeleverd met juist onderhouds- en garantieadvies.' };
+          local.feedback = { type: 'ok', text: '<strong>Oplevering geslaagd!</strong> Het interieur (' + c.klantNaam + ') is vakkundig opgeleverd met juist onderhouds- en garantieadvies.' };
           render();
         });
       }
@@ -3835,7 +4581,7 @@ document.addEventListener('DOMContentLoaded', function () {
     render();
     return {
       reset() {
-        local = { step: 1, bottleneckAns: null, step1Done: false, activeHotspot: 'h1', hsSolved: {}, step2Done: false, careAns: { c1: null, c2: null }, invoiceChecked: false, step3Done: false, feedback: null };
+        local = createLocal(local.caseId);
         ctx.shared.completed[5] = false; ctx.save(); render();
       }
     };
