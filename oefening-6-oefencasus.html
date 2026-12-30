@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Oefening 6 · Afsluitende oefencasus · MBO College Zuid</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ED1A3B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='700' fill='%23FFF' font-family='Arial'%3EZ%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
 :root {
   --brand-primary: #E4002B;
@@ -44,7 +41,7 @@ html, body {
   padding: 0;
   background: var(--bg-page);
   color: var(--text-main);
-  font-family: 'Figtree', Helvetica, Arial, sans-serif;
+  font-family: 'Figtree', 'Helvetica Neue', Helvetica, Arial, system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -838,6 +835,132 @@ kbd {
   font-weight: 700;
 }
 
+.gantt-track-7 {
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.gantt-cell.promise-cell {
+  background: #EFF6FF;
+  border: 1.5px dashed var(--tech-blue);
+  color: var(--tech-blue-dark);
+  font-weight: 600;
+}
+
+.gantt-cell.delay-span {
+  background: var(--warn-bg);
+  border: 1px dashed var(--warn-bd);
+  color: var(--warn-fg);
+  font-weight: 600;
+}
+
+.gantt-cell.locked-bar {
+  background: #475569;
+  border: 1px solid #334155;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.case-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+}
+
+.case-bar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.hint-panel {
+  padding: 9px 12px;
+  margin: 0 0 10px;
+  border-radius: 8px;
+  background: var(--tech-blue-bg);
+  border: 1px solid var(--tech-blue-bd);
+  color: var(--tech-blue-dark);
+  font-size: 0.85rem;
+}
+
+.promise-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tech-blue-bd);
+  background: #F8FBFF;
+}
+
+.promise-banner.shifted {
+  border-color: var(--warn-bd);
+  background: var(--warn-bg);
+}
+
+.stat-pill.score-pass {
+  background: var(--ok-bg);
+  border-color: var(--ok-bd);
+  color: var(--ok-fg);
+}
+
+.tool-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+}
+
+.fault-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  margin-bottom: 6px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.fault-row.is-picked { border-color: var(--tech-blue); background: var(--tech-blue-bg); }
+.fault-row.is-fixed { border-color: var(--ok-bd); background: var(--ok-bg); }
+.fault-row.is-warn { border-color: var(--err-bd); background: var(--err-bg); }
+
+.budget-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+  margin: 6px 0 4px;
+}
+
+.budget-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tech-blue);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.budget-bar-fill.over { background: #C2410C; }
+.budget-bar-fill.ok { background: var(--ok-fg); }
+
 /* Modal / Vaktermen */
 .modal-backdrop {
   position: fixed;
@@ -1073,6 +1196,7 @@ body.is-embed .dim-controls { padding: 5px 9px; margin-bottom: 8px; }
       <div class="header-controls">
         
         <span class="stat-pill" id="stat-progress" aria-live="polite">Voortgang: 0 / 0</span>
+        <span class="stat-pill" id="stat-score" style="display:none;" aria-live="polite">Punten: 0 / 100</span>
         <span class="stat-pill" id="stat-errors" aria-live="polite">Fouten: 0</span>
         <button type="button" class="btn btn-sm" id="btn-glossary"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Vaktermen</span></button>
         <button type="button" class="btn btn-sm" id="btn-sound" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span>Geluid: Aan</span></button>
@@ -1839,84 +1963,148 @@ document.addEventListener('DOMContentLoaded', function () {
     let dragState = null;
 
     function snap10(v) { return Math.round(v / 10) * 10; }
+    function snap20(v) { return Math.round(v / 20) * 20; }
 
-    function moveSelected(dx, dy) {
+    function boxesCollide(a, b, pad) {
+      const p = pad || 0;
+      return a.x < b.x + b.w + p && a.x + a.w + p > b.x && a.y < b.y + b.h + p && a.y + a.h + p > b.y;
+    }
+
+    function findFreeSpot(cat, v) {
+      const feat = getRoomFeatures(caseKey, state.widthCm, state.depthCm);
+      const existing = state.items.map(it => getItemBox(caseKey, it)).filter(b => b && !b.isCeiling);
+      const doorZone = { x: feat.door.x - 10, y: 0, w: feat.door.swingR + 20, h: feat.door.swingR + 10 };
+      const radZone = { x: feat.radiator.x - 10, y: 0, w: feat.radiator.w + 20, h: feat.radiator.zoneD + 10 };
+      const maxX = Math.max(0, state.widthCm - v.w);
+      const maxY = Math.max(0, state.depthCm - v.h);
+
+      let best = null;
+      let bestScore = Infinity;
+      for (let y = 10; y <= maxY - 10; y += 20) {
+        for (let x = 10; x <= maxX - 10; x += 20) {
+          const cand = { x, y, w: v.w, h: v.h };
+          if (boxesCollide(cand, doorZone, 0) || boxesCollide(cand, radZone, 0)) continue;
+          if (existing.some(ex => boxesCollide(cand, ex, 10))) continue;
+          // Prefer natural functional zone per role
+          let score = 0;
+          if (cat.role === 'werk') score = Math.abs((y + v.h) - (state.depthCm - 15)) * 2 + Math.abs(x - (state.widthCm - v.w - 30));
+          else if (cat.role === 'opberg') score = y * 3 + Math.abs(x - Math.round(state.widthCm * 0.34));
+          else if (cat.role === 'eet') score = Math.abs(x - Math.round(state.widthCm * 0.62)) + Math.abs(y - 110);
+          else score = Math.abs(x - 40) + Math.abs(y - Math.round(state.depthCm * 0.52));
+          if (score < bestScore) { bestScore = score; best = { x, y }; }
+        }
+      }
+      if (best) return best;
+      return {
+        x: snap10(Math.max(10, Math.min(maxX, Math.round(state.widthCm / 2 - v.w / 2)))),
+        y: snap10(Math.max(100, Math.min(maxY, Math.round(state.depthCm / 2 - v.h / 2))))
+      };
+    }
+
+    function clampAllItemsInsideRoom() {
+      state.items.forEach(item => {
+        const box = getItemBox(caseKey, item);
+        if (!box) return;
+        item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x)));
+        item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y)));
+      });
+    }
+
+    function moveSelected(dx, dy, focusSel) {
       const item = state.items.find(i => i.id === selectedId);
       if (!item) return;
       const box = getItemBox(caseKey, item);
-      item.x = Math.max(-20, Math.min(state.widthCm - box.w + 20, snap10(item.x + dx)));
-      item.y = Math.max(-20, Math.min(state.depthCm - box.h + 20, snap10(item.y + dy)));
+      item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x + dx)));
+      item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y + dy)));
       Sound.click();
-      render();
+      render(focusSel || `.fp-item[data-id="${item.id}"]`);
       onChange(getValidation());
     }
 
-    function rotateSelected() {
+    function rotateSelected(focusSel) {
       const item = state.items.find(i => i.id === selectedId);
       if (!item) return;
       item.rot = (item.rot + 90) % 360;
       const box = getItemBox(caseKey, item);
-      item.x = Math.max(0, Math.min(state.widthCm - box.w, snap10(item.x)));
-      item.y = Math.max(0, Math.min(state.depthCm - box.h, snap10(item.y)));
+      item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x)));
+      item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y)));
       Sound.click();
-      render();
+      render(focusSel || `.fp-item[data-id="${item.id}"]`);
       onChange(getValidation());
     }
 
-    function cycleVariant(itemId) {
+    function cycleVariant(itemId, focusSel) {
       const item = state.items.find(i => i.id === itemId);
       const cat = cfg.catalog.find(c => c.id === itemId);
       if (!item || !cat || cat.variants.length < 2) return;
       item.variantIdx = (item.variantIdx + 1) % cat.variants.length;
       const box = getItemBox(caseKey, item);
-      item.x = Math.max(0, Math.min(state.widthCm - box.w, snap10(item.x)));
-      item.y = Math.max(0, Math.min(state.depthCm - box.h, snap10(item.y)));
+      item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x)));
+      item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y)));
       Sound.click();
-      render();
+      render(focusSel || `.fp-item[data-id="${item.id}"]`);
       onChange(getValidation());
     }
 
-    function addCatalogItem(catId, variantIdx) {
+    function addCatalogItem(catId, variantIdx, focusSel) {
       const existing = state.items.find(i => i.id === catId);
+      const cat = cfg.catalog.find(c => c.id === catId);
+      const vIdx = typeof variantIdx === 'number' ? variantIdx : 0;
       if (existing) {
         if (typeof variantIdx === 'number') existing.variantIdx = variantIdx;
         selectedId = catId;
+        clampAllItemsInsideRoom();
       } else {
-        const cat = cfg.catalog.find(c => c.id === catId);
-        const vIdx = typeof variantIdx === 'number' ? variantIdx : 0;
         const v = cat.variants[vIdx];
-        let sx = snap10(Math.min(state.widthCm - v.w - 20, Math.max(20, state.widthCm / 2 - v.w / 2)));
-        let sy = snap10(Math.min(state.depthCm - v.h - 20, Math.max(110, state.depthCm / 2 - v.h / 2)));
+        let sx, sy;
         if (cat.isCeiling) {
           const dining = state.items.find(i => i.id === 'tafel' || i.id === 'eettafel4');
           if (dining) {
             const db = getItemBox(caseKey, dining);
-            sx = snap10(db.x + db.w / 2 - v.w / 2);
-            sy = snap10(db.y + db.h / 2 - v.h / 2);
+            sx = snap10(Math.max(0, Math.min(state.widthCm - v.w, db.x + db.w / 2 - v.w / 2)));
+            sy = snap10(Math.max(0, Math.min(state.depthCm - v.h, db.y + db.h / 2 - v.h / 2)));
+          } else {
+            const pt = findFreeSpot(cat, v);
+            sx = pt.x; sy = pt.y;
           }
+        } else {
+          const pt = findFreeSpot(cat, v);
+          sx = pt.x; sy = pt.y;
         }
         state.items.push({ id: catId, variantIdx: vIdx, x: sx, y: sy, rot: 0 });
         selectedId = catId;
       }
       Sound.click();
-      render();
+      render(focusSel || `[data-add="${catId}"][data-vidx="${vIdx}"]`);
       onChange(getValidation());
     }
 
-    function removeSelected() {
+    function removeSelected(focusSel) {
       if (!selectedId) return;
       state.items = state.items.filter(i => i.id !== selectedId);
       selectedId = state.items[0] ? state.items[0].id : null;
       Sound.click();
-      render();
+      render(focusSel || (selectedId ? `.fp-item[data-id="${selectedId}"]` : '[data-action="toggle-walkway"]'));
       onChange(getValidation());
     }
 
-    function changeDim(axis, delta) {
+    function setDimValue(axis, newVal, focusSel) {
+      const n = parseInt(newVal, 10);
+      if (isNaN(n)) return;
+      if (axis === 'w') state.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, snap20(n)));
+      else state.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, snap20(n)));
+      clampAllItemsInsideRoom();
+      Sound.click();
+      render(focusSel);
+      onChange(getValidation());
+    }
+
+    function changeDim(axis, delta, focusSel) {
       if (axis === 'w') state.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, state.widthCm + delta));
       else state.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, state.depthCm + delta));
+      clampAllItemsInsideRoom();
       Sound.click();
-      render();
+      render(focusSel || `[data-dim="${axis}"][data-delta="${delta}"]`);
       onChange(getValidation());
     }
 
@@ -1924,13 +2112,13 @@ document.addEventListener('DOMContentLoaded', function () {
       return validateFloorPlan(caseKey, state.widthCm, state.depthCm, state.items, state);
     }
 
-    function render() {
+    function render(focusSel) {
       const val = getValidation();
       const feat = val.feat;
       const m = val.metrics;
       const pad = 56;
       const vbW = state.widthCm + pad * 2;
-      const vbH = state.depthCm + pad * 2 + 12;
+      const vbH = state.depthCm + pad * 2 + 16;
       const selItem = state.items.find(i => i.id === selectedId);
       const selBox = selItem ? getItemBox(caseKey, selItem) : null;
       const selCat = selItem ? cfg.catalog.find(c => c.id === selItem.id) : null;
@@ -1962,19 +2150,22 @@ document.addEventListener('DOMContentLoaded', function () {
         .sort((a, b) => (a.isCeiling ? 1 : 0) - (b.isCeiling ? 1 : 0));
 
       const floorTint = getFloorBlueprintTint(state.floorId);
-      const sofaColor = caseKey === 'devries' ? getSofaFabricColor(state.fabricId) : null;
+      const sofaColor = getSofaFabricColor(state.fabricId);
 
       const itemsSvg = ordered.map(box => {
         const isSel = box.id === selectedId;
         const hasErr = !!(val.itemErrors[box.id] && val.itemErrors[box.id].length);
         const outline = hasErr ? '#C2410C' : (isSel ? '#1D4ED8' : 'none');
-        const labelShort = box.variant.name.split(' ')[0];
+        const labelShort = box.isCeiling ? 'Lamp' : box.variant.name.split(' ')[0];
         const rotNorm = ((box.rot || 0) % 360 + 360) % 360;
         const arm = Math.min(box.variant.w, box.variant.h) * 0.50;
         let labelY = box.h / 2 - 2;
         if (box.variant.shape === 'lsofa') {
           labelY = (rotNorm === 0 || rotNorm === 90) ? Math.round(arm * 0.54) : Math.round(box.h - arm * 0.46);
         }
+        const lw = Math.min(76, Math.max(42, box.w - 4));
+        const narrow = lw < 62;
+        const displayLabel = box.isCeiling ? 'Lamp' : (narrow ? labelShort.slice(0, 7) : labelShort);
         return `
           <g class="fp-item" data-id="${box.id}" transform="translate(${box.x}, ${box.y})"
              tabindex="0" role="button" filter="url(#${pfx}-shadow)"
@@ -1983,9 +2174,9 @@ document.addEventListener('DOMContentLoaded', function () {
             ${renderFurnitureGraphic(box, sofaColor)}
             ${hasErr ? `<rect x="0" y="0" width="${box.w}" height="${box.h}" rx="5" fill="url(#${pfx}-errhatch)" pointer-events="none"/>` : ''}
             ${outline !== 'none' ? `<rect class="${hasErr ? 'svg-conflict-ring' : ''}" x="-3" y="-3" width="${box.w + 6}" height="${box.h + 6}" rx="7" fill="none" stroke="${outline}" stroke-width="${isSel ? 4 : 3}" stroke-dasharray="${hasErr ? '8 4' : 'none'}"/>` : ''}
-            <rect x="${box.w / 2 - 38}" y="${labelY - 13}" width="76" height="32" rx="4" fill="rgba(255,255,255,0.84)" pointer-events="none"/>
-            <text x="${box.w / 2}" y="${labelY}" text-anchor="middle" font-size="14" font-weight="700" fill="${box.isCeiling ? '#78350F' : '#1E293B'}" pointer-events="none">${labelShort}</text>
-            <text x="${box.w / 2}" y="${labelY + 14}" text-anchor="middle" font-size="11.5" fill="#334155" pointer-events="none">${box.w}×${box.h}</text>
+            <rect x="${box.w / 2 - lw / 2}" y="${labelY - 12}" width="${lw}" height="28" rx="4" fill="rgba(255,255,255,0.9)" pointer-events="none"/>
+            <text x="${box.w / 2}" y="${labelY}" text-anchor="middle" font-size="${narrow ? 10 : 13}" font-weight="700" fill="${box.isCeiling ? '#78350F' : '#1E293B'}" pointer-events="none">${displayLabel}</text>
+            <text x="${box.w / 2}" y="${labelY + 12}" text-anchor="middle" font-size="${narrow ? 9 : 11}" fill="#334155" pointer-events="none">${box.w}×${box.h}</text>
             ${hasErr ? `<g transform="translate(${box.w - 10}, -6)" pointer-events="none"><circle r="12" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"/><text y="4" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">!</text></g>` : ''}
           </g>
         `;
@@ -2012,15 +2203,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         ${allowDimEdit ? `
         <div class="dim-controls">
-          <span class="small"><strong>Maatwijziging testen</strong> (werkt door in plattegrond, prijs & planning):</span>
+          <span class="small"><strong>Kamermaat (toetsenbord & klik):</strong></span>
           <div class="dim-group">
-            <span>Lengte: ${(state.widthCm / 100).toFixed(2).replace('.', ',')} m</span>
+            <label for="fp-dim-w-${caseKey}">Lengte (cm):</label>
             <button type="button" class="btn btn-xs btn-icon" data-dim="w" data-delta="-20" aria-label="Lengte 20 cm kleiner">−</button>
+            <input type="number" id="fp-dim-w-${caseKey}" data-dim-input="w" value="${state.widthCm}" min="${cfg.minWidthCm}" max="${cfg.maxWidthCm}" step="20" aria-label="Kamerlengte in centimeter" style="width:74px;min-height:34px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-weight:700;">
             <button type="button" class="btn btn-xs btn-icon" data-dim="w" data-delta="20" aria-label="Lengte 20 cm groter">+</button>
           </div>
           <div class="dim-group">
-            <span>Breedte: ${(state.depthCm / 100).toFixed(2).replace('.', ',')} m</span>
+            <label for="fp-dim-d-${caseKey}">Breedte (cm):</label>
             <button type="button" class="btn btn-xs btn-icon" data-dim="d" data-delta="-20" aria-label="Breedte 20 cm kleiner">−</button>
+            <input type="number" id="fp-dim-d-${caseKey}" data-dim-input="d" value="${state.depthCm}" min="${cfg.minDepthCm}" max="${cfg.maxDepthCm}" step="20" aria-label="Kamerbreedte in centimeter" style="width:74px;min-height:34px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-weight:700;">
             <button type="button" class="btn btn-xs btn-icon" data-dim="d" data-delta="20" aria-label="Breedte 20 cm groter">+</button>
           </div>
         </div>` : ''}
@@ -2044,25 +2237,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 <rect x="0" y="0" width="${state.widthCm}" height="${state.depthCm}" fill="none" stroke="#36404D" stroke-width="10"/>
                 <line x1="${feat.window.x1}" y1="${state.depthCm}" x2="${feat.window.x2}" y2="${state.depthCm}" stroke="#0284C7" stroke-width="10"/>
                 <line x1="${feat.window.x1 + 4}" y1="${state.depthCm}" x2="${feat.window.x2 - 4}" y2="${state.depthCm}" stroke="#E0F2FE" stroke-width="3"/>
-                <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${state.depthCm + 28}" text-anchor="middle" font-size="14" font-weight="700" fill="#0369A1">Raamwand · ${cfg.windowSide}</text>
+                <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${state.depthCm + 26}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0369A1">Raamwand · ${cfg.windowSide}</text>
 
-                <line x1="0" y1="-26" x2="${state.widthCm}" y2="-26" stroke="#1D4ED8" stroke-width="2"/>
-                <text x="${state.widthCm / 2}" y="-33" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1D4ED8">${state.widthCm} cm (schaal 1:50)</text>
-                <line x1="-26" y1="0" x2="-26" y2="${state.depthCm}" stroke="#1D4ED8" stroke-width="2"/>
-                <text x="-34" y="${state.depthCm / 2}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1D4ED8" transform="rotate(-90 -34 ${state.depthCm / 2})">${state.depthCm} cm</text>
-                <g transform="translate(${state.widthCm - 200}, ${state.depthCm + 38})">
-                  <rect x="0" y="0" width="100" height="7" fill="#36404D"/>
-                  <rect x="100" y="0" width="100" height="7" fill="#FFFFFF" stroke="#36404D" stroke-width="1.5"/>
-                  <text x="0" y="19" font-size="11" fill="#5A6675">0 m</text>
-                  <text x="100" y="19" text-anchor="middle" font-size="11" fill="#5A6675">1 m</text>
-                  <text x="200" y="19" text-anchor="end" font-size="11" fill="#5A6675">2 m</text>
+                <line x1="0" y1="-28" x2="${state.widthCm}" y2="-28" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="${state.widthCm / 2}" y="-35" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4ED8">${state.widthCm} cm (schaal 1:50)</text>
+                <line x1="-28" y1="0" x2="-28" y2="${state.depthCm}" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="-36" y="${state.depthCm / 2}" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4ED8" transform="rotate(-90 -36 ${state.depthCm / 2})">${state.depthCm} cm</text>
+                <g transform="translate(${state.widthCm - 180}, ${state.depthCm + 38})">
+                  <rect x="0" y="0" width="90" height="6" fill="#36404D"/>
+                  <rect x="90" y="0" width="90" height="6" fill="#FFFFFF" stroke="#36404D" stroke-width="1.5"/>
+                  <text x="0" y="18" font-size="10.5" fill="#5A6675">0 m</text>
+                  <text x="90" y="18" text-anchor="middle" font-size="10.5" fill="#5A6675">1 m</text>
+                  <text x="180" y="18" text-anchor="end" font-size="10.5" fill="#5A6675">2 m</text>
                 </g>
 
                 ${itemsSvg}
 
                 <g pointer-events="none">
-                  <rect x="${feat.door.x + 8}" y="-13" width="66" height="19" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
-                  <text x="${feat.door.x + 41}" y="0" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">Deur 90</text>
+                  <rect x="${feat.door.x + 8}" y="-14" width="64" height="18" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
+                  <text x="${feat.door.x + 40}" y="-1" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">Deur 90</text>
                   ${feat.elektra.map(ep => `
                     <g transform="translate(${ep.x}, ${ep.y})">
                       <circle r="11" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
@@ -2077,7 +2270,7 @@ document.addEventListener('DOMContentLoaded', function () {
               ${selBox
                 ? (selErrs.length
                   ? `<span><strong>⚠ ${selBox.variant.name}:</strong> ${selErrs[0]}</span>`
-                  : `<span><strong>✓ ${selBox.variant.name} (${selBox.w}×${selBox.h} cm · ${selBox.rot}°):</strong> Positie akkoord · ${formatEuroRound(selBox.variant.priceExcl)} excl. btw (casuswaarde).</span>`)
+                  : `<span><strong>✓ ${selBox.variant.name} (${selBox.w}×${selBox.h} cm · ${selBox.rot}° · pos ${selBox.x},${selBox.y}):</strong> Positie akkoord · ${formatEuroRound(selBox.variant.priceExcl)} excl. btw (casuswaarde).</span>`)
                 : `<span>Kies een meubel uit de catalogus om op de plattegrond te plaatsen of aan te passen.</span>`}
             </div>
 
@@ -2095,7 +2288,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
 
             <div class="kbd-hint">
-              <strong>Toetsenbord & aanraking:</strong> <kbd>Tab</kbd>/<kbd>Enter</kbd> selecteren · <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 10 cm (<kbd>Shift</kbd> 20 cm) · <kbd>R</kbd> draaien (4 standen) · <kbd>V</kbd> variant · <kbd>Del</kbd> wissen.
+              <strong>Toetsenbord & aanraking:</strong> <kbd>Tab</kbd>/<kbd>Enter</kbd> selecteren · <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 10 cm (<kbd>Shift</kbd> 20 cm) · <kbd>R</kbd> draaien · <kbd>V</kbd> variant · <kbd>[</kbd>/<kbd>]</kbd> volgend meubel · <kbd>Del</kbd> wissen.
             </div>
           </div>
 
@@ -2125,7 +2318,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </details>
 
             <h3>Meubelcatalogus (meerdere kloppende varianten)</h3>
-            <p class="small muted" style="margin:0 0 8px;">Prijzen excl. btw (casuswaarden). Klik om te plaatsen of direct van maat/variant te wisselen.</p>
+            <p class="small muted" style="margin:0 0 8px;">Prijzen excl. btw (casuswaarden). Nieuw meubel wordt automatisch op een vrije plek geplaatst.</p>
             ${cfg.catalog.map(cat => {
               const placed = state.items.find(i => i.id === cat.id);
               return `
@@ -2149,32 +2342,58 @@ document.addEventListener('DOMContentLoaded', function () {
       `;
 
       bindEvents();
+      if (focusSel) {
+        let ref = container.querySelector(focusSel);
+        if (ref && ref.disabled && ref.parentElement) {
+          ref = ref.parentElement.querySelector('button:not(:disabled), input:not(:disabled)') || ref;
+        }
+        if (ref && !ref.disabled && ref.focus) ref.focus({ preventScroll: true });
+      }
     }
 
     function bindEvents() {
       const svg = container.querySelector('svg');
 
       container.querySelectorAll('[data-dim]').forEach(btn => {
-        btn.addEventListener('click', () => changeDim(btn.dataset.dim, parseInt(btn.dataset.delta, 10)));
-      });
-      container.querySelectorAll('[data-move]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const [dx, dy] = btn.dataset.move.split(',').map(Number);
-          moveSelected(dx, dy);
+          const ax = btn.dataset.dim;
+          const dl = parseInt(btn.dataset.delta, 10);
+          changeDim(ax, dl, `[data-dim="${ax}"][data-delta="${dl}"]`);
         });
       });
+
+      container.querySelectorAll('[data-dim-input]').forEach(inp => {
+        const ax = inp.dataset.dimInput;
+        inp.addEventListener('change', () => setDimValue(ax, inp.value, `[data-dim-input="${ax}"]`));
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); setDimValue(ax, inp.value, `[data-dim-input="${ax}"]`); }
+        });
+      });
+
+      container.querySelectorAll('[data-move]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mv = btn.dataset.move;
+          const [dx, dy] = mv.split(',').map(Number);
+          moveSelected(dx, dy, `[data-move="${mv}"]`);
+        });
+      });
+
       container.querySelectorAll('[data-add]').forEach(btn => {
-        btn.addEventListener('click', () => addCatalogItem(btn.dataset.add, parseInt(btn.dataset.vidx, 10)));
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.add;
+          const vi = parseInt(btn.dataset.vidx, 10);
+          addCatalogItem(cid, vi, `[data-add="${cid}"][data-vidx="${vi}"]`);
+        });
       });
 
       const toggleBtn = container.querySelector('[data-action="toggle-walkway"]');
-      if (toggleBtn) toggleBtn.addEventListener('click', () => { showWalkway = !showWalkway; render(); });
+      if (toggleBtn) toggleBtn.addEventListener('click', () => { showWalkway = !showWalkway; render('[data-action="toggle-walkway"]'); });
       const rotBtn = container.querySelector('[data-action="rotate"]');
-      if (rotBtn) rotBtn.addEventListener('click', rotateSelected);
+      if (rotBtn) rotBtn.addEventListener('click', () => rotateSelected('[data-action="rotate"]'));
       const varBtn = container.querySelector('[data-action="variant"]');
-      if (varBtn) varBtn.addEventListener('click', () => cycleVariant(selectedId));
+      if (varBtn) varBtn.addEventListener('click', () => cycleVariant(selectedId, '[data-action="variant"]'));
       const remBtn = container.querySelector('[data-action="remove"]');
-      if (remBtn) remBtn.addEventListener('click', removeSelected);
+      if (remBtn) remBtn.addEventListener('click', () => removeSelected());
 
       if (svg) {
         function clientToSvg(e) {
@@ -2204,8 +2423,8 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!item) return;
             const p = clientToSvg(e);
             const box = getItemBox(caseKey, item);
-            const nx = Math.max(-20, Math.min(state.widthCm - box.w + 20, snap10(p.x - dragState.offsetX)));
-            const ny = Math.max(-20, Math.min(state.depthCm - box.h + 20, snap10(p.y - dragState.offsetY)));
+            const nx = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(p.x - dragState.offsetX)));
+            const ny = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(p.y - dragState.offsetY)));
             if (nx !== item.x || ny !== item.y) {
               item.x = nx;
               item.y = ny;
@@ -2219,9 +2438,8 @@ document.addEventListener('DOMContentLoaded', function () {
               const moved = dragState.moved;
               dragState = null;
               if (moved) Sound.click();
-              render();
+              render(`.fp-item[data-id="${id}"]`);
               onChange(getValidation());
-              restoreFocus(id);
             }
           });
 
@@ -2230,22 +2448,28 @@ document.addEventListener('DOMContentLoaded', function () {
           el.addEventListener('keydown', e => {
             selectedId = id;
             const stepMove = e.shiftKey ? 20 : 10;
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Sound.click(); render(); restoreFocus(id); }
-            else if (e.key === 'ArrowLeft') { e.preventDefault(); moveSelected(-stepMove, 0); restoreFocus(id); }
-            else if (e.key === 'ArrowRight') { e.preventDefault(); moveSelected(stepMove, 0); restoreFocus(id); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); moveSelected(0, -stepMove); restoreFocus(id); }
-            else if (e.key === 'ArrowDown') { e.preventDefault(); moveSelected(0, stepMove); restoreFocus(id); }
-            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rotateSelected(); restoreFocus(id); }
-            else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); cycleVariant(id); restoreFocus(id); }
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Sound.click(); render(`.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); moveSelected(-stepMove, 0, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); moveSelected(stepMove, 0, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); moveSelected(0, -stepMove, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); moveSelected(0, stepMove, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rotateSelected(`.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); cycleVariant(id, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === '[' || e.key === ']') {
+              e.preventDefault();
+              const ids = state.items.map(it => it.id);
+              const idx = ids.indexOf(id);
+              if (ids.length > 1 && idx >= 0) {
+                const nextId = ids[(idx + (e.key === ']' ? 1 : -1) + ids.length) % ids.length];
+                selectedId = nextId;
+                Sound.click();
+                render(`.fp-item[data-id="${nextId}"]`);
+              }
+            }
             else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); }
           });
         });
       }
-    }
-
-    function restoreFocus(id) {
-      const ref = container.querySelector(`.fp-item[data-id="${id}"]`);
-      if (ref) ref.focus();
     }
 
     render();
@@ -2350,146 +2574,498 @@ document.addEventListener('DOMContentLoaded', function () {
   'use strict';
   const C = window.KDCore;
 
-  // Planning-validator met per-taak conflictmap (zodat conflicten direct op de Gantt-balk kleuren!)
-  function validateTimeline(weeks, metrics, maxWeek) {
+  // Planning-validator met per-taak conflictmap (backwards-compatible met Oefening 6)
+  function validateTimeline(weeks, metrics, maxWeek, opts) {
+    const o = opts || {};
+    const minPaintWeek = o.minPaintWeek || 2;
+    const promisedWeek = typeof o.promisedWeek === 'number' ? o.promisedWeek : null;
     const orderOk = weeks.order === 1;
-    const paintBeforeFloorOk = weeks.paint >= 2 && weeks.paint < weeks.floor;
+    const paintBeforeFloorOk = weeks.paint >= minPaintWeek && weeks.paint < weeks.floor;
     const floorBeforeDeliveryOk = weeks.floor < weeks.delivery;
-    const leadTimeOk = weeks.delivery >= (weeks.order + metrics.maxLeadWeeks);
+    const earliestDelivery = weeks.order + metrics.maxLeadWeeks;
+    const leadTimeOk = weeks.delivery >= earliestDelivery;
+    const promisedOk = promisedWeek === null ? true : (weeks.delivery === promisedWeek && promisedWeek >= earliestDelivery);
     const elektraOk = !weeks.elektra || (weeks.elektra >= weeks.paint && weeks.elektra <= weeks.handover);
     const handoverOk = weeks.handover >= weeks.delivery && weeks.handover <= maxWeek && elektraOk;
 
     const rules = [
       { id: 'order', ok: orderOk, text: 'Bestellen staat in week 1 (nodig i.v.m. levertijd ' + metrics.maxLeadWeeks + ' wk, casuswaarde).' },
-      { id: 'paintBeforeFloor', ok: paintBeforeFloorOk, text: 'Stuc- & schilderwerk (' + metrics.paintDays + 'd, casuswaarde) gebeurt vóór vloerleggen (voorkomt verf-/stofschade).' },
+      { id: 'paintBeforeFloor', ok: paintBeforeFloorOk, text: 'Stuc- & schilderwerk (' + metrics.paintDays + 'd, casuswaarde) start vanaf week ' + minPaintWeek + ' en vóór vloerleggen.' },
       { id: 'floorBeforeDelivery', ok: floorBeforeDeliveryOk, text: 'Vloer leggen (' + metrics.floorDays + 'd, casuswaarde) is klaar vóór meubellevering.' },
-      { id: 'leadTime', ok: leadTimeOk, text: 'Meubellevering staat op of na week ' + (weeks.order + metrics.maxLeadWeeks) + ' (levertijd ' + metrics.maxLeadWeeks + ' wk na bestelling, casuswaarde).' },
-      { id: 'handover', ok: handoverOk, text: 'Elektra/verlichting en eindoplevering sluiten logisch aan (uiterlijk week ' + maxWeek + ', casuswaarde).' }
+      { id: 'leadTime', ok: leadTimeOk, text: 'Meubellevering staat op of na week ' + earliestDelivery + ' (levertijd ' + metrics.maxLeadWeeks + ' wk na bestelling, casuswaarde).' }
     ];
+    if (promisedWeek !== null) {
+      rules.push({
+        id: 'promised',
+        ok: promisedOk,
+        text: promisedOk
+          ? 'Meubellevering sluit exact aan op de toegezegde leverafspraak uit het gesprek (week ' + promisedWeek + ').'
+          : 'Meubellevering (week ' + weeks.delivery + ') wijkt af van de toegezegde leverafspraak (week ' + promisedWeek + ') of is te vroeg voor de levertijd.'
+      });
+    }
+    rules.push({
+      id: 'handover',
+      ok: handoverOk,
+      text: 'Elektra/verlichting en eindoplevering sluiten logisch aan (uiterlijk week ' + maxWeek + ', casuswaarde).'
+    });
 
     const taskConflict = {
       order: !orderOk,
       paint: !paintBeforeFloorOk,
       floor: !paintBeforeFloorOk || !floorBeforeDeliveryOk,
       elektra: !elektraOk,
-      delivery: !floorBeforeDeliveryOk || !leadTimeOk,
+      delivery: !floorBeforeDeliveryOk || !leadTimeOk || !promisedOk,
       handover: !handoverOk
     };
 
-    return { rules, taskConflict, allOk: rules.every(r => r.ok) };
+    return { rules, taskConflict, allOk: rules.every(r => r.ok), earliestDelivery };
   }
 
   // =========================================================================
   // OEFENING 4 — Adviesverkoop & uitvoeringsplanning (B1-K1-W4 / B1-K3-W1)
   // =========================================================================
   function mountEx4(root, ctx) {
-    const cfg = C.CASES.devries;
-    const objections = [
-      {
-        id: 'q1',
-        klant: 'Sanne de Vries: "Waarom moeten we 30% aanbetalen en hoe zit het met de levertijd van de bank?"',
-        options: [
-          { id: 'a', ok: true, label: 'Licht de 30% aanbetaling (casuswaarde) helder toe als reservering bij leverancier, benoem de levertijd uit het voorstel en bevestig dat de restbetaling gekoppeld is aan levering en oplevering.' },
-          { id: 'b', ok: false, label: 'Zeg dat aanbetaling niet nodig is en beloof dat de bank er volgende week al staat.', reason: 'Onrealistische levertijd beloven en afwijken van bedrijfsafspraken leidt tot teleurstelling en klachten bij uitvoering.' },
-          { id: 'c', ok: false, label: 'Verwijs de klant naar de kleine lettertjes zonder verdere uitleg.', reason: 'Geen klantgerichte verkoopcommunicatie (B1-K1-W4); wekt wantrouwen bij een grote aankoop.' }
-        ]
-      },
-      {
-        id: 'q2',
-        klant: 'Bram de Vries: "We twijfelen of we toch niet liever de goedkoopste vloer zonder ondervloer nemen om € 300 te besparen."',
-        options: [
-          { id: 'a', ok: false, label: 'Ga direct akkoord zonder iets over geluidsnorm of garantie te melden.', reason: 'Zonder geschikte ondervloer in een beneden-/appartementwoning vervalt vaak de vloergarantie en ontstaat loopgeluid.' },
-          { id: 'b', ok: true, label: 'Leg het gevolg uit voor garantie, egaliteit en akoestiek, en laat op de kostenraming zien dat het ontwerp al binnen € 8.500 (casuswaarde) past of toon een volwaardig klik-PVC alternatief.' },
-          { id: 'c', ok: false, label: 'Geef ongevraagd 25% korting op het hele project om de deal te sluiten.', reason: 'Buiten onderhandelingsruimte; schaadt de commerciële marge van de organisatie.' }
-        ]
-      },
-      {
-        id: 'q3',
-        klant: 'Sanne de Vries: "Wat gebeurt er precies nádat wij vandaag tekenen voor akkoord?"',
-        options: [
-          { id: 'a', ok: true, label: 'Schets het vervolgproces: definitieve bestelling, werkplanning met schilder/vloerlegger/montage, tussentijdse updates en gezamenlijke oplevering met onderhoudsadvies.' },
-          { id: 'b', ok: false, label: 'Zeg dat ze vanzelf een mailtje krijgen zodra de vrachtwagen voor de deur staat.', reason: 'Onvoldoende verwachtingsmanagement; B1-K1-W4 vraagt een heldere schets van het vervolgproces.' }
-        ]
-      }
+    const FLOOR_SPECS = [
+      { id: 'pvc-warm', name: 'Klik-PVC warm eiken', swatch: '#D6B688', leadWk: 2, advice: 'Slijtvast (0,55 mm), budgetvriendelijk en direct beloopbaar na 1 dag leggen.' },
+      { id: 'lamel-eik', name: 'Licht eiken lamelparket', swatch: '#E2C799', leadWk: 3, advice: 'Natuurlijke geoliede houtlaag; 24 uur acclimatiseren en onderhouden met houtzeep.' },
+      { id: 'gietvloer', name: 'PU-gietvloer', swatch: '#CBD5E1', leadWk: 4, advice: 'Strak en naadloos, maar 4 wk levertijd, 3 dagen uitharden en overschrijdt het € 8.500 budget.' }
     ];
 
-    let local = {
-      step: 1,
-      answers: { q1: null, q2: null, q3: null },
-      partADone: false,
-      weeks: { order: 2, paint: 4, floor: 3, elektra: 2, delivery: 3, handover: 5 },
-      partBDone: false,
-      feedback: null
+    const EX4_CASES = {
+      devries: {
+        id: 'devries',
+        label: 'Casus 1 · Fam. De Vries',
+        klantNaam: 'Sanne & Bram de Vries (fictieve klant)',
+        projectNote: 'Bestaande woning · ruimte direct beschikbaar vanaf week 2 · budget € 8.500 incl. btw (casuswaarde).',
+        weekDates: { 1: '5 mrt', 2: '12 mrt', 3: '19 mrt', 4: '26 mrt', 5: '2 apr', 6: '9 apr', 7: '16 apr' },
+        minPaintWeek: 2,
+        baseMaxWeek: 6,
+        variants: [
+          { idx: 0, label: 'Voorraadbank Nordik (3 wk)', leadWeeks: 3, swatch: '#8FA58E' },
+          { idx: 2, label: 'Maatwerk hoekbank XL (5 wk)', leadWeeks: 5, swatch: '#7C8E7B' }
+        ],
+        dims: [
+          { w: 720, d: 420, label: 'Maat 720×420' },
+          { w: 780, d: 460, label: 'Groter 780×460 (+dagen)' }
+        ],
+        objection: {
+          klant: 'Bram de Vries: "We twijfelen of we € 300 kunnen besparen door de ondervloer uit het voorstel te schrappen."',
+          options: [
+            { id: 'c', ok: false, label: 'Bied direct € 300 extra projectkorting aan zodat de ondervloer gratis meegaat zonder wijziging in het voorstel.', reason: 'Ongevraagd korting geven tast de commerciële marge aan terwijl er vakinhoudelijke alternatieven zijn.' },
+            { id: 'a', ok: false, label: 'Laat de ondervloer vervallen op klantverzoek en noteer dat eventueel loopgeluid volledig voor eigen risico is.', reason: 'Zonder geschikte ondervloer vervalt doorgaans de vloergarantie en voldoet de vloer niet aan geluidsnormen.' },
+            { id: 'b', ok: true, label: 'Leg het gevolg uit voor garantie en akoestiek en laat klik-PVC zien als passend alternatief binnen het budget.' }
+          ]
+        },
+        buildPaymentQuestion(m) {
+          const depIncl = C.formatEuro(m.totalIncl * 0.30);
+          const depExcl = C.formatEuro(m.subtotalExcl * 0.30);
+          const depHalf = C.formatEuro(m.totalIncl * 0.50);
+          return {
+            klant: 'Sanne de Vries: "Welk aanbetalingsbedrag (30%, casuswaarde) en betalingsmoment zetten we op de orderbevestiging?"',
+            options: [
+              { id: 'excl', ok: false, label: '30% over subtotaal excl. btw (' + depExcl + ') bij tekenen; de restantfactuur volgt pas zes weken na oplevering.', reason: 'De 30% aanbetaling (casuswaarde) geldt over het totaalbedrag incl. 21% btw, met restant bij levering/oplevering.' },
+              { id: 'incl', ok: true, label: '30% over totaal incl. btw (' + depIncl + ') bij orderbevestiging; het restant (70%) volgt bij levering en oplevering.' },
+              { id: 'half', ok: false, label: '50% vooruitbetaling (' + depHalf + ') vóór het inmeten; daarna wordt de volledige uitvoering zonder tussentijdse check gestart.', reason: '50% vooraf wijkt af van de afgesproken 30% aanbetaling (casuswaarde) en laat het oplevermoment weg.' }
+            ]
+          };
+        },
+        hintA: 'Controleer eerst op de offerte of vloer en bank binnen € 8.500 incl. btw blijven. Reken 30% aanbetaling over het totaal incl. btw en tel de langste levertijd op bij bestelweek 1.',
+        hintB: 'Los elk leverconflict in het montageplan op: bestellen in week 1, schilder vóór vloer, vloer vóór bezorging, en bezorging exact op de toegezegde leverweek.'
+      },
+      vermeer: {
+        id: 'vermeer',
+        label: 'Nieuwe casus · Fam. Vermeer',
+        klantNaam: 'Dhr. & mw. Vermeer (fictieve klant)',
+        projectNote: 'Nieuwbouwappartement · sleuteloverdracht begin week 2 · budget € 8.500 incl. btw (casuswaarde).',
+        weekDates: { 1: '14 mei', 2: '21 mei', 3: '28 mei', 4: '4 jun', 5: '11 jun', 6: '18 jun', 7: '25 jun' },
+        minPaintWeek: 2,
+        baseMaxWeek: 6,
+        variants: [
+          { idx: 0, label: 'Standaard weefstof (4 wk)', leadWeeks: 4, swatch: '#A39887' },
+          { idx: 1, label: 'Speciaal geweven stof (6 wk)', leadWeeks: 6, swatch: '#8D806E' }
+        ],
+        dims: [
+          { w: 680, d: 400, label: 'Maat 680×400' },
+          { w: 760, d: 440, label: 'Ruimer 760×440 (+dagen)' }
+        ],
+        objection: {
+          klant: 'Dhr. Vermeer: "Wij willen pas 100% betalen ná de volledige oplevering, zonder aanbetaling bij bestelling."',
+          options: [
+            { id: 'a', ok: true, label: 'Licht de 30% aanbetaling toe als reservering bij leveranciers en koppel de 70% restbetaling aan levering en oplevering.' },
+            { id: 'b', ok: false, label: 'Ga akkoord met 100% achterafbetaling, maar bereken direct 8% extra administratiekosten op de eindfactuur.', reason: 'Een onverwachte toeslag werkt klantonvriendelijk en wijkt af van transparante betalingsvoorwaarden.' },
+            { id: 'c', ok: false, label: 'Schrap de aanbetaling en wacht met het bestellen van de bank totdat het schilder- en vloerwerk gereed is.', reason: 'Pas bestellen na het vloerwerk verlengt de totale doorlooptijd onnodig met weken.' }
+          ]
+        },
+        buildPaymentQuestion(m) {
+          const depIncl = C.formatEuro(m.totalIncl * 0.30);
+          const depExcl = C.formatEuro(m.subtotalExcl * 0.30);
+          const totalExcl = C.formatEuro(m.subtotalExcl);
+          return {
+            klant: 'Mw. Vermeer: "Welke afspraak nemen we op over meerwerk en het aanbetalingsbedrag (30%, casuswaarde)?"',
+            options: [
+              { id: 'excl', ok: false, label: 'Aanbetaling van ' + depExcl + ' (30% excl. btw); eventueel meerwerk wordt zonder overleg op de eindfactuur gezet.', reason: 'Zowel de btw-grondslag (incl. btw) als vooraf schriftelijk akkoord bij meerwerk ontbreken hier.' },
+              { id: 'nooffer', ok: false, label: 'Eerst mondeling starten op basis van ' + totalExcl + ' excl. btw en pas na levering een definitieve offerte sturen.', reason: 'Zonder getekende offerte incl. btw en voorwaarden mag geen bestelling of uitvoering starten.' },
+              { id: 'incl', ok: true, label: 'Aanbetaling van ' + depIncl + ' (30% incl. btw) bij akkoord; meerwerk start pas na voorafgaand schriftelijk akkoord.' }
+            ]
+          };
+        },
+        hintA: 'Let op het budget (€ 8.500), de sleuteloverdracht (week 2) én de levertijd (4 wk of 6 wk na bestelweek 1). Kies een passende vloer + haalbare leverweek.',
+        hintB: 'Bestel in week 1, schilder in week 2, vloer in week 3 en plan levering exact op de toegezegde leverweek (week 5 bij 4 wk, of week 7 bij 6 wk).'
+      }
     };
 
-    function render() {
-      const sh = ctx.shared;
-      const m = C.computeMetrics('devries', sh.widthCm, sh.depthCm, sh.items, sh);
-      const tVal = validateTimeline(local.weeks, m, cfg.maxOpleverWeek);
+    let replayCount = 0;
+
+    function createLocal(caseId) {
+      if (caseId === 'vermeer') {
+        return {
+          caseId: 'vermeer',
+          step: 1,
+          widthCm: 680,
+          depthCm: 400,
+          floorId: 'pvc-warm',
+          variantIdx: 0, // 4 wk
+          answers: { q1: null, q2: null },
+          promisedWeek: 3, // bewust te vroeg (4 wk levertijd -> min. wk 5)
+          shiftedFromWeek: null,
+          partADone: false,
+          weeks: { order: 2, paint: 4, floor: 3, elektra: 2, delivery: 4, handover: 5 },
+          partBDone: false,
+          showHint: false,
+          feedback: null
+        };
+      }
+      return {
+        caseId: 'devries',
+        step: 1,
+        widthCm: ctx.shared.widthCm,
+        depthCm: ctx.shared.depthCm,
+        floorId: ctx.shared.floorId || 'lamel-eik',
+        variantIdx: null, // gebruikt ctx.shared bankvariant
+        answers: { q1: null, q2: null },
+        promisedWeek: 3, // bewust te vroeg (3 wk levertijd -> min. wk 4)
+        shiftedFromWeek: null,
+        partADone: false,
+        weeks: { order: 2, paint: 4, floor: 3, elektra: 2, delivery: 3, handover: 5 },
+        partBDone: false,
+        showHint: false,
+        feedback: null
+      };
+    }
+
+    let local = createLocal('devries');
+
+    function getCaseMetrics() {
+      const c = EX4_CASES[local.caseId];
+      const floorSpec = FLOOR_SPECS.find(f => f.id === (local.caseId === 'devries' ? ctx.shared.floorId : local.floorId)) || FLOOR_SPECS[1];
+      if (local.caseId === 'devries') {
+        const sh = ctx.shared;
+        const baseM = C.computeMetrics('devries', sh.widthCm, sh.depthCm, sh.items, sh);
+        const effLead = Math.max(baseM.maxLeadWeeks, floorSpec.leadWk);
+        const m = Object.assign({}, baseM, { maxLeadWeeks: effLead });
+        const bankItem = sh.items.find(i => i.id === 'bank');
+        const activeVar = (bankItem && bankItem.variantIdx === 2) ? c.variants[1] : c.variants[0];
+        return { c, widthCm: sh.widthCm, depthCm: sh.depthCm, m, floorSpec, activeVar };
+      }
+      const matOverride = Object.assign({}, ctx.shared, { floorId: local.floorId });
+      const baseM = C.computeMetrics('devries', local.widthCm, local.depthCm, ctx.shared.items, matOverride);
+      const activeVar = c.variants[local.variantIdx] || c.variants[0];
+      const effLead = Math.max(activeVar.leadWeeks, floorSpec.leadWk);
+      const m = Object.assign({}, baseM, { maxLeadWeeks: effLead });
+      return { c, widthCm: local.widthCm, depthCm: local.depthCm, m, floorSpec, activeVar };
+    }
+
+    function getEffectiveMaxWeek(c, leadWeeks) {
+      return Math.max(c.baseMaxWeek, 1 + leadWeeks);
+    }
+
+    function applyLeadTimeShift(newLeadWeeks, sourceLabel) {
+      const c = EX4_CASES[local.caseId];
+      const minDelivery = Math.max(c.minPaintWeek + 2, 1 + newLeadWeeks);
+      if ((local.partADone || local.step === 2) && local.promisedWeek < minDelivery) {
+        const oldWeek = local.promisedWeek;
+        local.shiftedFromWeek = oldWeek;
+        local.promisedWeek = minDelivery;
+        local.partBDone = false;
+        local.feedback = {
+          type: 'warn',
+          text: '<strong>Leverafspraak verschoven (' + sourceLabel + '):</strong> Door levertijd ' + newLeadWeeks + ' wk is week ' + oldWeek + ' (' + c.weekDates[oldWeek] + ') niet meer haalbaar. De toegezegde leverdatum schuift door naar <strong>week ' + minDelivery + ' (' + c.weekDates[minDelivery] + ')</strong>. Los nu het leverconflict in het montageplan op.'
+        };
+      } else if (local.step === 1 && !local.partADone) {
+        local.shiftedFromWeek = null;
+        local.feedback = {
+          type: 'info',
+          text: 'Keuze gewijzigd (' + sourceLabel + '): offerte, klantadvies en levertijd (' + newLeadWeeks + ' wk) zijn direct bijgewerkt.'
+        };
+      } else {
+        local.shiftedFromWeek = null;
+        local.feedback = {
+          type: 'info',
+          text: 'Materiaalkeuze/levertijd aangepast (' + newLeadWeeks + ' wk, casuswaarde): offerte, advies en montageplan zijn bijgewerkt.'
+        };
+      }
+    }
+
+    function renderQuoteAndAdvice(c, m, floorSpec, activeVar) {
+      const pct = Math.min(100, Math.round((m.totalIncl / m.budgetIncl) * 100));
+      const depIncl = C.formatEuro(m.totalIncl * 0.30);
+      const minDelWk = Math.max(c.minPaintWeek + 2, 1 + m.maxLeadWeeks);
+      const budgetStatus = m.withinBudget
+        ? 'Binnen budget (€ ' + (m.budgetIncl - m.totalIncl).toFixed(2).replace('.', ',') + ' ruimte over).'
+        : 'Budget overschreden met ' + C.formatEuro(-m.budgetDiff) + ' — kies een betaalbaardere vloer of compactere bankvariant.';
+      return `
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="card card-compact" id="ex4-quote-card" style="background:#F8FAFC;margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <strong class="small">Zichtbare offerte (live uit maat & materiaal)</strong>
+              <span class="tag ${m.withinBudget ? 'tag-ok' : 'tag-err'}">${m.withinBudget ? 'Binnen budget' : 'Over budget'}</span>
+            </div>
+            <svg viewBox="0 0 360 48" role="img" aria-label="Gekozen materiaalstalen: ${floorSpec.name} en ${activeVar.label}" style="width:100%;height:auto;display:block;margin-bottom:6px;">
+              <rect x="0" y="2" width="112" height="44" rx="6" fill="${floorSpec.swatch}" stroke="#475569" stroke-width="1.4"/>
+              <line x1="0" y1="17" x2="112" y2="17" stroke="rgba(54,64,77,0.16)" stroke-width="1"/>
+              <line x1="0" y1="32" x2="112" y2="32" stroke="rgba(54,64,77,0.16)" stroke-width="1"/>
+              <rect x="6" y="24" width="100" height="17" rx="3" fill="rgba(255,255,255,0.86)"/>
+              <text x="56" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E293B">${floorSpec.name.split(' ')[0]} · ${floorSpec.leadWk} wk</text>
+
+              <rect x="122" y="2" width="112" height="44" rx="6" fill="${activeVar.swatch}" stroke="#475569" stroke-width="1.4"/>
+              <rect x="128" y="24" width="100" height="17" rx="3" fill="rgba(255,255,255,0.86)"/>
+              <text x="178" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E293B">${activeVar.label.split(' ')[0]} · ${activeVar.leadWeeks} wk</text>
+
+              <rect x="244" y="2" width="116" height="44" rx="6" fill="${m.withinBudget ? '#EFF6FF' : '#FFF7ED'}" stroke="${m.withinBudget ? '#1D4ED8' : '#C2410C'}" stroke-width="1.4"/>
+              <text x="302" y="20" text-anchor="middle" font-size="9.5" fill="#475569">Langste levertijd</text>
+              <text x="302" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="${m.withinBudget ? '#1E3A8A' : '#9A3412'}">${m.maxLeadWeeks} weken</text>
+            </svg>
+            <table class="data-table" style="font-size:0.82rem;">
+              <tbody>
+                <tr><td>Vloer (${m.floorOrderM2} m² incl. 8% snijverlies)</td><td class="num">${C.formatEuro(m.floorExcl)}</td></tr>
+                <tr><td>Wand + meubels + montage (excl. btw)</td><td class="num">${C.formatEuro(m.subtotalExcl - m.floorExcl)}</td></tr>
+                <tr><td>21% btw</td><td class="num">${C.formatEuro(m.btw)}</td></tr>
+                <tr class="total-row"><td>Totaal incl. btw (budget € 8.500)</td><td class="num" id="ex4-quote-total" style="color:${m.withinBudget ? 'var(--ok-fg)' : 'var(--err-fg)'};">${C.formatEuro(m.totalIncl)}</td></tr>
+              </tbody>
+            </table>
+            <div class="budget-bar-track" aria-hidden="true">
+              <div class="budget-bar-fill ${m.withinBudget ? 'ok' : 'over'}" style="width:${pct}%;"></div>
+            </div>
+            <div class="small muted">30% aanbetaling incl. btw (casuswaarde): <strong>${depIncl}</strong></div>
+          </div>
+
+          <div class="card card-compact" id="ex4-advice-card" style="background:#F8FBFF;border-color:var(--tech-blue-bd);margin-bottom:0;">
+            <strong class="small" style="color:var(--tech-blue-dark);">Live klantadvies (werkt direct mee met keuzes)</strong>
+            <ul class="check-list" style="margin-top:8px;">
+              <li class="check-item ${floorSpec.id === 'gietvloer' ? 'warn' : 'pass'}">
+                <span><strong>${floorSpec.id === 'gietvloer' ? '⚠' : '✓'}</strong></span>
+                <span><strong>Vloeradvies (${floorSpec.name}):</strong> ${floorSpec.advice}</span>
+              </li>
+              <li class="check-item ${m.withinBudget ? 'pass' : 'fail'}">
+                <span><strong>${m.withinBudget ? '✓' : '⚠'}</strong></span>
+                <span><strong>Budgetadvies:</strong> ${budgetStatus}</span>
+              </li>
+              <li class="check-item">
+                <span><strong>ℹ</strong></span>
+                <span><strong>Lever- & montageadvies:</strong> Met levertijd <strong>${m.maxLeadWeeks} wk</strong> (casuswaarde) is bezorging haalbaar vanaf <strong>week ${minDelWk} (${c.weekDates[minDelWk]})</strong>; vloer ${m.floorDays}d + schilder ${m.paintDays}d vóór levering.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMontageSvg(c, weeks, m, tVal) {
+      const hasConflict = !tVal.allOk;
+      const delConflict = tVal.taskConflict.delivery;
+      const floorConflict = tVal.taskConflict.floor || tVal.taskConflict.paint;
+      const handConflict = tVal.taskConflict.handover;
+      return `
+        <div class="svg-stage" style="margin-bottom:10px;">
+          <svg id="ex4-montage-svg" viewBox="0 0 680 116" role="img" aria-label="Visueel montage- en leveringsplan met status per fase">
+            <rect x="0" y="0" width="680" height="116" fill="#FFFFFF"/>
+            <!-- Verbindingspijlen -->
+            <line x1="150" y1="54" x2="184" y2="54" stroke="${floorConflict ? '#C2410C' : '#1D4ED8'}" stroke-width="2.5" stroke-dasharray="${floorConflict ? '5 3' : 'none'}"/>
+            <line x1="324" y1="54" x2="358" y2="54" stroke="${delConflict ? '#C2410C' : '#1D4ED8'}" stroke-width="2.5" stroke-dasharray="${delConflict ? '5 3' : 'none'}"/>
+            <line x1="498" y1="54" x2="532" y2="54" stroke="${handConflict ? '#C2410C' : '#166534'}" stroke-width="2.5" stroke-dasharray="${handConflict ? '5 3' : 'none'}"/>
+
+            <!-- Fase 1: Bestelling & levertijd -->
+            <g transform="translate(12,14)">
+              <rect width="138" height="86" rx="8" fill="${tVal.taskConflict.order ? '#FFF7ED' : '#EFF6FF'}" stroke="${tVal.taskConflict.order ? '#C2410C' : '#1D4ED8'}" stroke-width="2"/>
+              <text x="69" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">1. Bestelling</text>
+              <text x="69" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="${tVal.taskConflict.order ? '#9A3412' : '#1D4ED8'}">Week ${weeks.order} (${c.weekDates[weeks.order]})</text>
+              <text x="69" y="64" text-anchor="middle" font-size="10.5" fill="#475569">Levertijd: ${m.maxLeadWeeks} wk</text>
+              <text x="69" y="79" text-anchor="middle" font-size="10" font-weight="700" fill="${tVal.taskConflict.order ? '#9A3412' : '#166534'}">${tVal.taskConflict.order ? '⚠ Zet op wk 1' : '✓ Op tijd besteld'}</text>
+            </g>
+
+            <!-- Fase 2: Voorbereiding (schilder & vloer) -->
+            <g transform="translate(186,14)">
+              <rect width="138" height="86" rx="8" fill="${floorConflict ? '#FFF7ED' : '#F8FAFC'}" stroke="${floorConflict ? '#C2410C' : '#166534'}" stroke-width="2"/>
+              <text x="69" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">2. Schilder & Vloer</text>
+              <text x="69" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="${floorConflict ? '#9A3412' : '#1E293B'}">Wk ${weeks.paint} → Wk ${weeks.floor}</text>
+              <text x="69" y="64" text-anchor="middle" font-size="10.5" fill="#475569">${m.paintDays}d schilder · ${m.floorDays}d vloer</text>
+              <text x="69" y="79" text-anchor="middle" font-size="10" font-weight="700" fill="${floorConflict ? '#9A3412' : '#166534'}">${floorConflict ? '⚠ Volgorde-conflict' : '✓ Klaar vóór levering'}</text>
+            </g>
+
+            <!-- Fase 3: Bezorging & montage (met bezorgbus-icoon) -->
+            <g transform="translate(360,14)">
+              <rect width="138" height="86" rx="8" fill="${delConflict ? '#FFF7ED' : '#ECFDF5'}" stroke="${delConflict ? '#C2410C' : '#166534'}" stroke-width="2"/>
+              <text x="69" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">3. Bezorging/Montage</text>
+              <text x="69" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="${delConflict ? '#9A3412' : '#166534'}">Week ${weeks.delivery} (${c.weekDates[weeks.delivery]})</text>
+              <text x="69" y="64" text-anchor="middle" font-size="10.5" fill="#475569">Afspraak: Wk ${local.promisedWeek}</text>
+              <text x="69" y="79" text-anchor="middle" font-size="10" font-weight="700" fill="${delConflict ? '#9A3412' : '#166534'}">${delConflict ? '⚠ Leverconflict!' : '✓ Sluit aan op afspraak'}</text>
+            </g>
+
+            <!-- Fase 4: Oplevering -->
+            <g transform="translate(534,14)">
+              <rect width="134" height="86" rx="8" fill="${handConflict ? '#FFF7ED' : '#ECFDF5'}" stroke="${handConflict ? '#C2410C' : '#166534'}" stroke-width="2"/>
+              <text x="67" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">4. Oplevering</text>
+              <text x="67" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="${handConflict ? '#9A3412' : '#166534'}">Week ${weeks.handover} (${c.weekDates[weeks.handover]})</text>
+              <text x="67" y="64" text-anchor="middle" font-size="10.5" fill="#475569">Elektra: Wk ${weeks.elektra}</text>
+              <text x="67" y="79" text-anchor="middle" font-size="10" font-weight="700" fill="${handConflict ? '#9A3412' : '#166534'}">${hasConflict ? '⚠ Plan bijwerken' : '✓ Conflictvrij'}</text>
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    function render(focusSel) {
+      const { c, widthCm, depthCm, m, floorSpec, activeVar } = getCaseMetrics();
+      const maxWeek = getEffectiveMaxWeek(c, m.maxLeadWeeks);
+      const minPossibleDelivery = Math.max(c.minPaintWeek + 2, 1 + m.maxLeadWeeks);
+      const tVal = validateTimeline(local.weeks, m, maxWeek, {
+        minPaintWeek: c.minPaintWeek,
+        promisedWeek: local.promisedWeek
+      });
+      const payQ = c.buildPaymentQuestion(m);
       ctx.setProgress((local.partADone ? 1 : 0) + (local.partBDone ? 1 : 0), 2);
 
       const tasks = [
         { key: 'order', name: '1. Bestellen meubels & vloer', dur: '1 dag · levertijd ' + m.maxLeadWeeks + ' wk (casuswaarde)' },
-        { key: 'paint', name: '2. Stuc- & schilderwerk', dur: m.paintDays + ' werkdagen (' + m.wallNetM2 + ' m² wand, casuswaarde)' },
-        { key: 'floor', name: '3. Vloer leggen & plinten', dur: m.floorDays + ' werkdag(en) (' + m.floorM2.toFixed(1).replace('.', ',') + ' m², casuswaarde)' },
+        { key: 'paint', name: '2. Stuc- & schilderwerk', dur: m.paintDays + ' werkdagen (' + m.wallNetM2 + ' m² wand, vanaf wk ' + c.minPaintWeek + ')' },
+        { key: 'floor', name: '3. Vloer leggen & plinten', dur: m.floorDays + ' werkdag(en) (' + floorSpec.name + ', casuswaarde)' },
         { key: 'elektra', name: '4. Elektra & hanglamp monteren', dur: '1 werkdag (na schilder, ≤ oplevering)' },
-        { key: 'delivery', name: '5. Meubellevering & montage', dur: '1 werkdag (vanaf wk ' + (local.weeks.order + m.maxLeadWeeks) + ')' },
-        { key: 'handover', name: '6. Afstyling & eindoplevering', dur: 'Halve dag (uiterlijk wk ' + cfg.maxOpleverWeek + ', casuswaarde)' }
+        { key: 'delivery', name: '5. Meubellevering & montage', dur: 'Toegezegde afspraak: wk ' + local.promisedWeek + ' (' + c.weekDates[local.promisedWeek] + ')' },
+        { key: 'handover', name: '6. Afstyling & eindoplevering', dur: 'Halve dag (uiterlijk wk ' + maxWeek + ', casuswaarde)' }
       ];
+
+      const isShifted = local.shiftedFromWeek !== null && local.shiftedFromWeek !== local.promisedWeek;
 
       root.innerHTML = `
         <div class="card">
           <div class="menu-meta">
             <span class="tag tag-casus">Oefening 4 · B1-K1-W4 (p. 9–10) / B1-K3-W1 (p. 14–15)</span>
-            <span class="tag">${cfg.klantNaam}</span>
+            <span class="tag">${c.klantNaam}</span>
           </div>
           <h2>Adviesverkoop & uitvoeringsplanning</h2>
           ${C.guideStrip(
-            'Drie klantvragen over ' + C.termChip('btw', 'aanbetaling') + '/kwaliteit en een concept-' + C.termChip('planning', 'werkplanning') + ' met conflicten.',
-            'Onderbouw de klantbezwaren en schuif oranje conflictblokken op de tijdlijn naar een logische week.',
-            'Akkoord op het adviesgesprek en alle 6 werkblokken staan zonder conflict (uiterlijk week 6).'
+            'Materiaalkeuze en levertijd werken direct door in de offerte, het klantadvies en het ' + C.termChip('planning', 'montageplan') + '.',
+            'Stem vloer/bank, 30% ' + C.termChip('btw', 'aanbetaling') + ' en leverdatum af en los het leverconflict op de tijdlijn op.',
+            'Offerte binnen € 8.500, verkoopafspraak klopt en alle 6 werkblokken sluiten zonder leverconflict aan.'
           )}
 
+          <div class="case-bar">
+            <div class="case-bar-group">
+              <span class="small"><strong>Casus:</strong></span>
+              <button type="button" class="btn btn-xs ${local.caseId === 'devries' ? 'btn-active' : ''}" data-ex4-case="devries">Casus 1 · Fam. De Vries</button>
+              <button type="button" class="btn btn-xs ${local.caseId === 'vermeer' ? 'btn-active' : ''}" data-ex4-case="vermeer">Nieuwe casus · Fam. Vermeer</button>
+            </div>
+            <button type="button" class="btn btn-xs" id="ex4-hint-btn" aria-expanded="${local.showHint ? 'true' : 'false'}">${local.showHint ? 'Verberg hint' : 'Toon hint'}</button>
+          </div>
+
+          ${local.showHint ? `<div class="hint-panel" id="ex4-hint-panel" role="note"><strong>Hint:</strong> ${local.step === 1 ? c.hintA : c.hintB}</div>` : ''}
+
           <div class="step-pills">
-            <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.partADone ? 'done' : ''}" data-step="1">${local.partADone ? '✓' : 'A.'} Klantbezwaren & akkoord</button>
-            <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.partBDone ? 'done' : ''}" data-step="2">${local.partBDone ? '✓' : 'B.'} Werkplanning (tijdlijn)</button>
+            <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.partADone ? 'done' : ''}" data-step="1">${local.partADone ? '✓' : 'A.'} Offerte, advies & leverdatum</button>
+            <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.partBDone ? 'done' : ''}" data-step="2">${local.partBDone ? '✓' : 'B.'} Montageplan & leverconflict</button>
           </div>
 
           ${local.feedback ? `
             <div class="feedback-box feedback-${local.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'err' ? '⚠' : 'ℹ')}</span>
+              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'err' || local.feedback.type === 'warn' ? '⚠' : 'ℹ')}</span>
               <div>${local.feedback.text}</div>
             </div>` : ''}
 
-          ${local.step === 1 ? `
-            ${objections.map((q, qi) => `
-              <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
-                <p style="margin:0 0 8px;font-weight:700;">Vraag ${qi + 1}: ${q.klant}</p>
-                <div class="choice-list">
-                  ${q.options.map(opt => `
-                    <button type="button" class="choice-card ${local.answers[q.id] === opt.id ? 'selected' : ''}" data-q="${q.id}" data-opt="${opt.id}">
-                      <span>${opt.label}</span>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            `).join('')}
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" id="ex4-check-a">Controleer verkoopgesprek</button>
-              ${local.partADone ? `<button type="button" class="btn" data-step="2">Volgende stap: Werkplanning →</button>` : ''}
+          <!-- Gedeelde materiaal- & levertijdbalk die offerte, advies én montageplan live stuurt -->
+          <div class="dim-controls">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span class="small"><strong>Vloer:</strong></span>
+              ${FLOOR_SPECS.map(fl => `
+                <button type="button" class="btn btn-xs ${floorSpec.id === fl.id ? 'btn-active' : ''}" data-ex4-floor="${fl.id}">${fl.name} (${fl.leadWk} wk)</button>
+              `).join('')}
             </div>
-          ` : `
-            <div class="dim-controls">
-              <span class="small"><strong>Doorwerking maat & variant:</strong> ${sh.widthCm}×${sh.depthCm} cm (${m.floorM2.toFixed(2).replace('.', ',')} m²) · schilder <strong>${m.paintDays}d</strong> · vloer <strong>${m.floorDays}d</strong> · levertijd <strong>${m.maxLeadWeeks} wk</strong> (casuswaarden)</span>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-xs ${sh.widthCm === 720 && sh.depthCm === 420 ? 'btn-active' : ''}" data-ex4-dim="720,420">Maat 720×420</button>
-                <button type="button" class="btn btn-xs ${sh.widthCm === 780 && sh.depthCm === 460 ? 'btn-active' : ''}" data-ex4-dim="780,460">Groter 780×460 (+dagen)</button>
-                <button type="button" class="btn btn-xs ${m.maxLeadWeeks <= 3 ? 'btn-active' : ''}" data-ex4-bank="0">Voorraadbank (3 wk)</button>
-                <button type="button" class="btn btn-xs ${m.maxLeadWeeks >= 5 ? 'btn-active' : ''}" data-ex4-bank="2">Maatwerk XL (5 wk)</button>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span class="small"><strong>Bank/levertijd:</strong></span>
+              ${c.variants.map((v, i) => {
+                const active = local.caseId === 'devries'
+                  ? (i === 0 ? activeVar.idx === 0 : activeVar.idx === 2)
+                  : local.variantIdx === i;
+                return `<button type="button" class="btn btn-xs ${active ? 'btn-active' : ''}" data-ex4-bank="${v.idx}">${v.label}</button>`;
+              }).join('')}
+              ${c.dims.map(dm => `
+                <button type="button" class="btn btn-xs ${widthCm === dm.w && depthCm === dm.d ? 'btn-active' : ''}" data-ex4-dim="${dm.w},${dm.d}">${dm.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${renderQuoteAndAdvice(c, m, floorSpec, activeVar)}
+
+          ${local.step === 1 ? `
+            <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
+              <p style="margin:0 0 8px;font-weight:700;">1. ${c.objection.klant}</p>
+              <div class="choice-list">
+                ${c.objection.options.map(opt => `
+                  <button type="button" class="choice-card ${local.answers.q1 === opt.id ? 'selected' : ''}" data-q="q1" data-opt="${opt.id}">
+                    <span>${opt.label}</span>
+                  </button>
+                `).join('')}
               </div>
             </div>
 
-            <p class="small muted" style="margin:0 0 8px;">Oranje blokken (<strong>⚠</strong>) hebben een volgorde- of levertijdconflict. Schuif met <strong>− / +</strong>; de lichtblauwe balk bij stap 1 toont de levertijd.</p>
+            <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
+              <p style="margin:0 0 8px;font-weight:700;">2. ${payQ.klant}</p>
+              <div class="choice-list">
+                ${payQ.options.map(opt => `
+                  <button type="button" class="choice-card ${local.answers.q2 === opt.id ? 'selected' : ''}" data-q="q2" data-opt="${opt.id}">
+                    <span>${opt.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card card-compact" style="background:#F8FBFF;border-color:var(--tech-blue-bd);margin-bottom:12px;">
+              <p style="margin:0 0 6px;font-weight:700;">3. Leg de toegezegde leverdatum voor de opdrachtbevestiging vast (werkt door in deel B)</p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+                <span class="small muted">Bestelweek 1 (${c.weekDates[1]}) + actuele levertijd <strong>${m.maxLeadWeeks} wk</strong> (casuswaarde).</span>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                  <span class="small"><strong>Toegezegde levering:</strong></span>
+                  <button type="button" class="btn btn-xs btn-icon" id="ex4-prom-dec" ${local.promisedWeek <= 2 ? 'disabled' : ''} aria-label="Toegezegde leverweek eerder">−</button>
+                  <span class="tag tag-casus" id="ex4-prom-label">Week ${local.promisedWeek} (${c.weekDates[local.promisedWeek]})</span>
+                  <button type="button" class="btn btn-xs btn-icon" id="ex4-prom-inc" ${local.promisedWeek >= 7 ? 'disabled' : ''} aria-label="Toegezegde leverweek later">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="ex4-check-a">Bevestig verkoop- & leverafspraak</button>
+              ${local.partADone ? `<button type="button" class="btn" data-step="2">Volgende stap: Montageplan & leverconflict →</button>` : ''}
+            </div>
+          ` : `
+            <div class="promise-banner ${isShifted ? 'shifted' : ''}" id="ex4-promise-banner" aria-live="polite">
+              <div>
+                <div class="small"><strong>Toegezegde leverafspraak uit gesprek:</strong>
+                  <span id="ex4-promise-value">${isShifted
+                    ? 'Week ' + local.shiftedFromWeek + ' (' + c.weekDates[local.shiftedFromWeek] + ') → verschoven naar <strong>Week ' + local.promisedWeek + ' (' + c.weekDates[local.promisedWeek] + ')</strong>'
+                    : '<strong>Week ' + local.promisedWeek + ' (' + c.weekDates[local.promisedWeek] + ')</strong>'}</span>
+                </div>
+                <div class="small muted">Langste levertijd (${floorSpec.name} / ${activeVar.label.split('(')[0].trim()}): ${m.maxLeadWeeks} wk · Vroegste levering: wk ${1 + m.maxLeadWeeks} · Oplevergrens: wk ${maxWeek}</div>
+              </div>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <span class="small">Afspraak wk:</span>
+                <button type="button" class="btn btn-xs btn-icon" id="ex4-prom-b-dec" ${local.promisedWeek <= minPossibleDelivery ? 'disabled' : ''} aria-label="Leverafspraak week eerder">−</button>
+                <span class="tag tag-casus">Wk ${local.promisedWeek}</span>
+                <button type="button" class="btn btn-xs btn-icon" id="ex4-prom-b-inc" ${local.promisedWeek >= 7 ? 'disabled' : ''} aria-label="Leverafspraak week later">+</button>
+              </div>
+            </div>
+
+            ${renderMontageSvg(c, local.weeks, m, tVal)}
+
+            <p class="small muted" style="margin:0 0 8px;">Oranje blokken (<strong>⚠</strong>) tonen een lever- of volgordeconflict. Schuif met <strong>− / +</strong>; de stippelrand op <strong>Wk ${local.promisedWeek}</strong> markeert de toegezegde leverafspraak.</p>
 
             ${tasks.map(t => {
               const wk = local.weeks[t.key];
@@ -2500,18 +3076,19 @@ document.addEventListener('DOMContentLoaded', function () {
                     <strong>${isConf ? '⚠ ' : '✓ '}${t.name}</strong>
                     <div class="small muted">${t.dur}</div>
                   </div>
-                  <div class="gantt-track" aria-label="${t.name} staat in week ${wk}${isConf ? ', conflict' : ', akkoord'}">
-                    ${[1, 2, 3, 4, 5, 6].map(w => {
+                  <div class="gantt-track gantt-track-7" aria-label="${t.name} staat in week ${wk}${isConf ? ', conflict' : ', akkoord'}">
+                    ${[1, 2, 3, 4, 5, 6, 7].map(w => {
                       const isAct = wk === w;
                       const isLead = t.key === 'order' && w > wk && w < wk + m.maxLeadWeeks;
-                      const cls = isAct ? (isConf ? 'conflict-bar' : 'active') : (isLead ? 'lead-span' : '');
-                      const txt = isAct ? (isConf ? '⚠ Wk ' + w : '✓ Wk ' + w) : (isLead ? 'Lev.' : 'Wk ' + w);
+                      const isProm = t.key === 'delivery' && w === local.promisedWeek && !isAct;
+                      const cls = isAct ? (isConf ? 'conflict-bar' : 'active') : (isProm ? 'promise-cell' : (isLead ? 'lead-span' : ''));
+                      const txt = isAct ? (isConf ? '⚠ Wk ' + w : '✓ Wk ' + w) : (isProm ? 'Afsp.' : (isLead ? 'Lev.' : 'Wk ' + w));
                       return `<div class="gantt-cell ${cls}">${txt}</div>`;
                     }).join('')}
                   </div>
                   <div style="display:flex;gap:5px;">
                     <button type="button" class="btn btn-xs btn-icon" data-shift="${t.key},-1" ${wk <= 1 ? 'disabled' : ''} aria-label="${t.name} week eerder">−</button>
-                    <button type="button" class="btn btn-xs btn-icon" data-shift="${t.key},1" ${wk >= 6 ? 'disabled' : ''} aria-label="${t.name} week later">+</button>
+                    <button type="button" class="btn btn-xs btn-icon" data-shift="${t.key},1" ${wk >= 7 ? 'disabled' : ''} aria-label="${t.name} week later">+</button>
                   </div>
                 </div>
               `;
@@ -2528,39 +3105,113 @@ document.addEventListener('DOMContentLoaded', function () {
             </ul>
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" id="ex4-check-b">Controleer & bevestig werkplanning</button>
+              <button type="button" class="btn btn-primary" id="ex4-check-b">Controleer & bevestig montageplan</button>
               ${ctx.canNavigate && ctx.shared.completed[4] ? `<button type="button" class="btn" id="ex4-next">Volgende: Oefening 5 Uitvoering & oplevering →</button>` : ''}
             </div>
           `}
         </div>
       `;
 
+      root.querySelectorAll('[data-ex4-case]').forEach(b => {
+        b.addEventListener('click', () => {
+          local = createLocal(b.dataset.ex4Case);
+          C.Sound.click(); render('[data-ex4-case="' + local.caseId + '"]');
+        });
+      });
+
+      const hintBtn = root.querySelector('#ex4-hint-btn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          local.showHint = !local.showHint;
+          C.Sound.click();
+          render('#ex4-hint-btn');
+        });
+      }
+
       root.querySelectorAll('[data-step]').forEach(b => {
         b.addEventListener('click', () => { local.step = parseInt(b.dataset.step, 10); local.feedback = null; render(); });
       });
+
       root.querySelectorAll('[data-q]').forEach(b => {
-        b.addEventListener('click', () => { local.answers[b.dataset.q] = b.dataset.opt; C.Sound.click(); render(); });
+        b.addEventListener('click', () => { local.answers[b.dataset.q] = b.dataset.opt; C.Sound.click(); render('[data-q="' + b.dataset.q + '"][data-opt="' + b.dataset.opt + '"]'); });
       });
+
+      root.querySelectorAll('[data-ex4-floor]').forEach(b => {
+        b.addEventListener('click', () => {
+          const fid = b.dataset.ex4Floor;
+          if (local.caseId === 'devries') { ctx.shared.floorId = fid; ctx.save(); }
+          else local.floorId = fid;
+          const updated = getCaseMetrics();
+          applyLeadTimeShift(updated.m.maxLeadWeeks, updated.floorSpec.name);
+          C.Sound.click();
+          render('[data-ex4-floor="' + fid + '"]');
+        });
+      });
+
+      root.querySelectorAll('[data-ex4-bank]').forEach(b => {
+        b.addEventListener('click', () => {
+          const vIdx = parseInt(b.dataset.ex4Bank, 10);
+          if (local.caseId === 'devries') {
+            let bank = ctx.shared.items.find(i => i.id === 'bank');
+            if (!bank) { bank = { id: 'bank', variantIdx: vIdx, x: 40, y: 210, rot: 0 }; ctx.shared.items.push(bank); }
+            else bank.variantIdx = vIdx;
+            ctx.save();
+          } else {
+            local.variantIdx = vIdx;
+          }
+          const updated = getCaseMetrics();
+          applyLeadTimeShift(updated.m.maxLeadWeeks, b.textContent.trim());
+          C.Sound.click();
+          render('[data-ex4-bank="' + vIdx + '"]');
+        });
+      });
+
+      const pDec = root.querySelector('#ex4-prom-dec');
+      const pInc = root.querySelector('#ex4-prom-inc');
+      if (pDec) pDec.addEventListener('click', () => { local.promisedWeek = Math.max(2, local.promisedWeek - 1); local.shiftedFromWeek = null; C.Sound.click(); render('#ex4-prom-dec'); });
+      if (pInc) pInc.addEventListener('click', () => { local.promisedWeek = Math.min(7, local.promisedWeek + 1); local.shiftedFromWeek = null; C.Sound.click(); render('#ex4-prom-inc'); });
+
+      const pbDec = root.querySelector('#ex4-prom-b-dec');
+      const pbInc = root.querySelector('#ex4-prom-b-inc');
+      if (pbDec) pbDec.addEventListener('click', () => { local.promisedWeek = Math.max(minPossibleDelivery, local.promisedWeek - 1); local.shiftedFromWeek = null; local.partBDone = false; C.Sound.click(); render('#ex4-prom-b-dec'); });
+      if (pbInc) pbInc.addEventListener('click', () => { local.promisedWeek = Math.min(7, local.promisedWeek + 1); local.shiftedFromWeek = null; local.partBDone = false; C.Sound.click(); render('#ex4-prom-b-inc'); });
 
       const checkA = root.querySelector('#ex4-check-a');
       if (checkA) {
         checkA.addEventListener('click', () => {
-          for (let i = 0; i < objections.length; i++) {
-            const q = objections[i];
-            const opt = q.options.find(o => o.id === local.answers[q.id]);
-            if (!opt) {
-              ctx.addMistake(); C.Sound.err();
-              local.feedback = { type: 'err', text: 'Beantwoord eerst alle 3 klantvragen (vraag ' + (i + 1) + ' is nog open).' };
-              render(); return;
-            }
-            if (!opt.ok) {
-              ctx.addMistake(); C.Sound.err();
-              local.feedback = { type: 'err', text: '<strong>Vraag ' + (i + 1) + ' aanpassen:</strong> ' + opt.reason };
-              render(); return;
-            }
+          const cur = getCaseMetrics();
+          if (!cur.m.withinBudget) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Offerte boven budget (' + C.formatEuro(cur.m.totalIncl) + ' &gt; € 8.500):</strong> Kies een passende vloer- of bankvariant zodat het voorstel binnen het klantbudget blijft.' };
+            render(); return;
+          }
+          const curPayQ = cur.c.buildPaymentQuestion(cur.m);
+          const opt1 = cur.c.objection.options.find(o => o.id === local.answers.q1);
+          if (!opt1 || !opt1.ok) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Besluit 1 aanpassen:</strong> ' + (opt1 ? opt1.reason : 'Kies eerst een commerciële reactie op het klantbezwaar.') };
+            render(); return;
+          }
+          const opt2 = curPayQ.options.find(o => o.id === local.answers.q2);
+          if (!opt2 || !opt2.ok) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Besluit 2 aanpassen:</strong> ' + (opt2 ? opt2.reason : 'Kies eerst de kloppende aanbetalings- en orderafspraak.') };
+            render(); return;
+          }
+          const minDel = Math.max(cur.c.minPaintWeek + 2, 1 + cur.m.maxLeadWeeks);
+          const effMax = getEffectiveMaxWeek(cur.c, cur.m.maxLeadWeeks);
+          if (local.promisedWeek < minDel) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Te vroege levertoezegging:</strong> Met bestellen in week 1, voorbereidend werk en een levertijd van ' + cur.m.maxLeadWeeks + ' weken is week ' + local.promisedWeek + ' niet haalbaar. Tel de levertijd op bij de bestelweek en schuif de toegezegde levering op.' };
+            render(); return;
+          }
+          if (local.promisedWeek > effMax) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Te late levertoezegging:</strong> Week ' + local.promisedWeek + ' overschrijdt de afgesproken oplevergrens (week ' + effMax + '). Kies een eerdere haalbare week.' };
+            render(); return;
           }
           local.partADone = true; C.Sound.ok();
-          local.feedback = { type: 'ok', text: '<strong>Klant akkoord!</strong> Alle bezwaren zijn klantgericht en commercieel verantwoord beantwoord. Ga verder naar deel B.' };
+          local.feedback = { type: 'ok', text: '<strong>Verkoop- & leverafspraak vastgelegd!</strong> Offerte (' + C.formatEuro(cur.m.totalIncl) + ') en levering in <strong>week ' + local.promisedWeek + ' (' + cur.c.weekDates[local.promisedWeek] + ')</strong> werken nu direct door in deel B.' };
           render();
         });
       }
@@ -2568,47 +3219,49 @@ document.addEventListener('DOMContentLoaded', function () {
       root.querySelectorAll('[data-shift]').forEach(b => {
         b.addEventListener('click', () => {
           const [key, delta] = b.dataset.shift.split(',');
-          local.weeks[key] = Math.max(1, Math.min(6, local.weeks[key] + parseInt(delta, 10)));
-          C.Sound.click(); render();
+          local.weeks[key] = Math.max(1, Math.min(7, local.weeks[key] + parseInt(delta, 10)));
+          local.partBDone = false;
+          C.Sound.click(); render('[data-shift="' + b.dataset.shift + '"]');
         });
       });
 
       root.querySelectorAll('[data-ex4-dim]').forEach(b => {
         b.addEventListener('click', () => {
           const [w, d] = b.dataset.ex4Dim.split(',').map(Number);
-          ctx.shared.widthCm = w; ctx.shared.depthCm = d; ctx.save();
+          if (local.caseId === 'devries') {
+            ctx.shared.widthCm = w; ctx.shared.depthCm = d; ctx.save();
+          } else {
+            local.widthCm = w; local.depthCm = d;
+          }
           C.Sound.click();
-          local.feedback = { type: 'info', text: 'Maatwijziging (' + w + '×' + d + ' cm) doorgevoerd in schilder- en vloerlegdagen (casuswaarden).' };
-          render();
-        });
-      });
-
-      root.querySelectorAll('[data-ex4-bank]').forEach(b => {
-        b.addEventListener('click', () => {
-          const vIdx = parseInt(b.dataset.ex4Bank, 10);
-          let bank = ctx.shared.items.find(i => i.id === 'bank');
-          if (!bank) { bank = { id: 'bank', variantIdx: vIdx, x: 40, y: 210, rot: 0 }; ctx.shared.items.push(bank); }
-          else bank.variantIdx = vIdx;
-          ctx.save(); C.Sound.click();
-          local.feedback = { type: 'info', text: 'Bankvariant gewijzigd: levertijdbalk en vroegste leverweek zijn direct bijgewerkt (casuswaarden).' };
-          render();
+          local.feedback = { type: 'info', text: 'Maatwijziging (' + w + '×' + d + ' cm) doorgevoerd in offerte, vloermeters en werkdagen (casuswaarden).' };
+          render('[data-ex4-dim="' + b.dataset.ex4Dim + '"]');
         });
       });
 
       const checkB = root.querySelector('#ex4-check-b');
       if (checkB) {
         checkB.addEventListener('click', () => {
-          const curM = C.computeMetrics('devries', ctx.shared.widthCm, ctx.shared.depthCm, ctx.shared.items, ctx.shared);
-          const res = validateTimeline(local.weeks, curM, cfg.maxOpleverWeek);
+          const cur = getCaseMetrics();
+          if (!cur.m.withinBudget) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Budgetconflict in offerte (' + C.formatEuro(cur.m.totalIncl) + ' &gt; € 8.500):</strong> Kies een passende vloer- of bankvariant zodat offerte én montageplan kloppen.' };
+            render(); return;
+          }
+          const effMax = getEffectiveMaxWeek(cur.c, cur.m.maxLeadWeeks);
+          const res = validateTimeline(local.weeks, cur.m, effMax, {
+            minPaintWeek: cur.c.minPaintWeek,
+            promisedWeek: local.promisedWeek
+          });
           if (!res.allOk) {
             ctx.addMistake(); C.Sound.err();
             const first = res.rules.find(r => !r.ok);
-            local.feedback = { type: 'err', text: '<strong>Planningsconflict:</strong> ' + first.text + ' Verschuif het oranje werkblok om schade of vertraging te voorkomen.' };
+            local.feedback = { type: 'err', text: '<strong>Leverconflict in montageplan:</strong> ' + first.text + ' Verschuif het oranje werkblok om schade of vertraging te voorkomen.' };
           } else {
             local.partBDone = true;
             if (local.partADone) { ctx.shared.completed[4] = true; ctx.save(); }
             C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Werkplanning vastgelegd!</strong> Levertijden, droogtijden en uitvoeringsvolgorde sluiten zonder conflict aan (oplevering week ' + local.weeks.handover + ').' };
+            local.feedback = { type: 'ok', text: '<strong>Montageplan & offerte bevestigd!</strong> Geen leverconflict meer: levertijd (' + cur.m.maxLeadWeeks + ' wk), levering in week ' + local.promisedWeek + ' (' + cur.c.weekDates[local.promisedWeek] + ') en oplevering in week ' + local.weeks.handover + ' sluiten aan.' };
           }
           render();
         });
@@ -2616,12 +3269,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const nextBtn = root.querySelector('#ex4-next');
       if (nextBtn) nextBtn.addEventListener('click', () => ctx.goTo(5));
+
+      if (focusSel) {
+        const ref = root.querySelector(focusSel);
+        if (ref) {
+          if (ref.disabled && ref.parentElement) {
+            const sib = ref.parentElement.querySelector('button:not(:disabled), input:not(:disabled)');
+            if (sib && sib.focus) sib.focus({ preventScroll: true });
+          } else if (ref.focus) {
+            ref.focus({ preventScroll: true });
+          }
+        }
+      }
     }
 
     render();
     return {
       reset() {
-        local = { step: 1, answers: { q1: null, q2: null, q3: null }, partADone: false, weeks: { order: 2, paint: 4, floor: 3, elektra: 2, delivery: 3, handover: 5 }, partBDone: false, feedback: null };
+        replayCount += 1;
+        const nextCase = replayCount % 2 === 1 ? 'vermeer' : 'devries';
+        local = createLocal(nextCase);
         ctx.shared.completed[4] = false; ctx.save(); render();
       }
     };
@@ -2631,134 +3298,447 @@ document.addEventListener('DOMContentLoaded', function () {
   // OEFENING 5 — Uitvoering bewaken, opleveren & onderhoud (B1-K3-W2 / W3)
   // =========================================================================
   function mountEx5(root, ctx) {
-    const cfg = C.CASES.devries;
-    const hotspots = [
-      {
-        id: 'h1', label: 'Plint bij deurdorpel (kras & losse naad)', x: 105, y: 48,
-        prompt: 'Links bij de deurdorpel zie je op de tekening een gekraste, kierende plint.',
-        options: [
-          { id: 'fix', ok: true, label: 'Registreer als oplevergebrek op het opleverprotocol en plan direct herstelafspraak met de vloerlegger.' },
-          { id: 'ignore', ok: false, label: 'Niets melden; de klant ziet het waarschijnlijk niet.', reason: 'Onopgemerkte gebreken schaden het vertrouwen en leiden achteraf tot formele klachten.' }
+    const EX5_CASES = {
+      devries: {
+        id: 'devries',
+        label: 'Casus 1 · Fam. De Vries',
+        klantNaam: 'Sanne & Bram de Vries (fictieve klant)',
+        weekLabel: 'Week 4',
+        days: [
+          { d: 1, short: 'Ma', full: 'Ma 23 mrt' },
+          { d: 2, short: 'Di', full: 'Di 24 mrt' },
+          { d: 3, short: 'Wo', full: 'Wo 25 mrt' },
+          { d: 4, short: 'Do', full: 'Do 26 mrt' },
+          { d: 5, short: 'Vr', full: 'Vr 27 mrt' },
+          { d: 6, short: 'Za', full: 'Za 28 mrt' }
+        ],
+        delayLabel0: 'Oorspronkelijk (0d)',
+        delayLabel2: 'Vertraging plinten (+2d)',
+        baseFixedDay: 2, // Di 24 mrt
+        delayDays: 2,    // -> Do 26 mrt
+        fixedTaskKey: 'floor',
+        fixedTaskName: '1. Vloer & afwerkplinten',
+        alertText0: 'Oorspronkelijke planning week 4: plinten klaar op Di 24 mrt, bezorging Wo 25 mrt, montage Do 26 mrt, oplevering Vr 27 mrt.',
+        alertText2: 'Melding vloerlegger (week 4): de afwerkplinten lopen +2 werkdagen vertraging op en komen pas op Do 26 mrt gereed. Herplan bezorging en montage en bevestig de nieuwe afspraak.',
+        confirmDayQuestion: 'Welke nieuwe bezorgdag bevestig je aan klant en transporteur?',
+        confirmTargetKey: 'delivery',
+        commQuestion: 'Hoe leg je deze planningswijziging met betrokkenen vast?',
+        commOptions: [
+          { id: 'c', ok: false, label: 'Bel alleen de meubelbezorger over de nieuwe dag en bespreek de wijziging met de klant bij oplevering.', reason: 'De klant en vloerlegger moeten vooraf schriftelijk akkoord zijn om wachttijd en misverstanden te voorkomen.' },
+          { id: 'a', ok: true, label: 'Bevestig de nieuwe bezorg- en montagedag schriftelijk aan klant, vloerlegger en meubelbezorger.' },
+          { id: 'b', ok: false, label: 'Laat de meubels toch woensdag in de woonkamer zetten zodat de vloerlegger er donderdag omheen werkt.', reason: 'Meubels op een onafgewerkte vloer blokkeren de plintmontage en geven grote kans op beschadiging.' }
+        ],
+        initialSchedule: { delivery: 3, montage: 4, handover: 5 },
+        hints: {
+          1: 'Met +2 werkdagen vertraging zijn de plinten pas donderdag klaar. Schuif bezorging ná donderdag, plan montage op of ná bezorging en kies exact diezelfde bezorgdag in de bevestiging.',
+          2: 'Vergelijk elk blauw inspectiepunt met het definitieve ontwerp en herstel echte gebreken vóór overdracht; keur correct uitgevoerd werk zonder onnodige faalkosten goed.',
+          3: 'Kies voor geolied hout/PVC én wolmix altijd zachte, pH-neutrale onderhoudsmiddelen zonder schuur- of bleekmiddel.'
+        },
+        hotspots: [
+          {
+            id: 'h1', label: 'Plint bij deurdorpel (kras & losse naad)', x: 105, y: 48,
+            prompt: 'Links bij de deurdorpel zie je op de tekening een gekraste, kierende plint.',
+            options: [
+              { id: 'ignore', ok: false, label: 'Keur de kamer volledig goed en geef de klant een stiftje mee om de kras later zelf bij te werken.', reason: 'Een kierende, gekraste plint is een oplevergebrek dat vakkundig door de uitvoerder moet worden hersteld.' },
+              { id: 'fix', ok: true, label: 'Noteer dit als oplevergebrek op het protocol en plan direct een herstelafspraak met de vloerlegger.' },
+              { id: 'cancel', ok: false, label: 'Houd de volledige eindfactuur onbepaald tegen en laat alle vloerplanken in de kamer opnieuw leggen.', reason: 'Disproportionele maatregel; alleen de beschadigde plint bij de dorpel hoeft te worden hersteld.' }
+            ]
+          },
+          {
+            id: 'h2', label: 'Hanglamp eettafel (25 cm uit het midden)', x: 500, y: 155,
+            prompt: 'De hanglamp hangt zichtbaar 25 cm links van het midden van het eettafelblad.',
+            options: [
+              { id: 'move', ok: false, label: 'Schuif de eettafel 25 cm richting de radiatorwand zodat het blad precies onder de huidige lamp valt.', reason: 'Dan blokkeer je de radiatorzone en wijk je af van de vrije looproutes uit het 1:50 ontwerp.' },
+              { id: 'leave', ok: false, label: 'Laat de lamp zo hangen omdat het snoer al is ingekort en geef € 50 korting op de montagepost.', reason: 'Een zichtbare montagefout los je technisch op; een kleine korting herstelt de lichtfunctie niet.' },
+              { id: 'center', ok: true, label: 'Laat de monteur het snoer direct met een plafondbeugel centreren boven de eettafel vóór eindakkoord.' }
+            ]
+          },
+          {
+            id: 'h3', label: 'Radiatorzone & schilderwerk (conform ontwerp)', x: 580, y: 58,
+            prompt: 'De radiator met ribben staat volledig vrij en de saliegroene accentwand is strak afgewerkt.',
+            options: [
+              { id: 'approve', ok: true, label: 'Keur dit punt goed op het opleverprotocol: uitgevoerd conform definitief ontwerp en kleurafspraak.' },
+              { id: 'redo', ok: false, label: 'Laat de schilder voor de zekerheid een extra laklaag aanbrengen voordat je de ruimte vrijgeeft.', reason: 'Onnodige faalkosten en vertraging terwijl het schilderwerk aantoonbaar voldoet aan de afspraak.' },
+              { id: 'cover', ok: false, label: 'Schuif het lage dressoir tegen de radiator aan zodat de metalen ribben niet meer in het zicht staan.', reason: 'Een meubel voor de radiator blokkeert de warmteafgifte en is in strijd met het ontwerp.' }
+            ]
+          },
+          {
+            id: 'h4', label: 'Geoliede eiken vloer (montagestof)', x: 325, y: 278,
+            prompt: 'Naast de bank liggen zichtbare zaag- en montagestofsporen op de eiken vloerplanken.',
+            options: [
+              { id: 'bleach', ok: false, label: 'Dweil de vloer direct grondig nat met allesreiniger en een scheut chloor voor een fris resultaat.', reason: 'Nat dweilen met agressieve reiniger tast de olielaag aan en veroorzaakt blijvende vlekken.' },
+              { id: 'clean', ok: true, label: 'Stofzuig met een zachte parketborstel en reinig licht vochtig met pH-neutrale houtzeep vóór overdracht.' },
+              { id: 'later', ok: false, label: 'Laat het montagestof liggen omdat de klant na verhuizing toch zelf de eerste schoonmaakbeurt doet.', reason: 'Bezemschoon en stofvrij opleveren hoort bij een professionele overdracht (B1-K3-W3).' }
+            ]
+          }
+        ],
+        careItems: [
+          {
+            id: 'c1', material: 'Geolied eiken vloer / klik-PVC',
+            options: [
+              { id: 'b', ok: false, label: 'Wekelijks schuren met een fijne schuurspons en heet sodawater om de planken vetvrij te houden.', reason: 'Schuren met soda beschadigt de toplaag en laat de vloergarantie vervallen.' },
+              { id: 'a', ok: true, label: 'Viltglijders onder alle stoel- en tafelpoten en licht vochtig reinigen met pH-neutraal vloermiddel.' },
+              { id: 'c', ok: false, label: 'Maandelijks behandelen met universele siliconenspray en daarna droogboenen met een harde borstel.', reason: 'Siliconen maken de vloer gevaarlijk glad en verhinderen later herstel met onderhoudsolie.' }
+            ]
+          },
+          {
+            id: 'c2', material: 'Wolmix meubelstof (40.000 Martindale, casuswaarde)',
+            options: [
+              { id: 'a', ok: false, label: 'Vlekken krachtig wegwrijven met verdund bleekmiddel en daarna nadrogen met een warme föhn.', reason: 'Bleek en hitte ontkleuren wol blijvend en laten de vezels vervilten.' },
+              { id: 'c', ok: false, label: 'De bank niet stofzuigen maar jaarlijks met een hogedruk-stoomreiniger op maximale stand reinigen.', reason: 'Hoge stoomtemperatuur en vocht beschadigen de wollen vezels en de vulling van de kussens.' },
+              { id: 'b', ok: true, label: 'Regelmatig zacht uitzuigen met meubelmondstuk en vlekken deppen met lauw water of wolreiniger.' }
+            ]
+          }
         ]
       },
-      {
-        id: 'h2', label: 'Hanglamp eettafel (25 cm uit het midden)', x: 500, y: 155,
-        prompt: 'De hanglamp hangt zichtbaar 25 cm links van het midden van het eettafelblad.',
-        options: [
-          { id: 'center', ok: true, label: 'Laat de monteur het snoer direct met een plafondbeugel centreren boven de eettafel vóór eindakkoord.' },
-          { id: 'move', ok: false, label: 'Schuif de hele eettafel maar tegen de radiator zodat de lamp klopt.', reason: 'Dan blokkeer je de radiator en verstoor je de looproute uit het definitieve ontwerp.' }
-        ]
-      },
-      {
-        id: 'h3', label: 'Radiatorzone & schilderwerk (conform ontwerp)', x: 580, y: 58,
-        prompt: 'De radiator met ribben staat volledig vrij en de saliegroene accentwand is strak afgewerkt.',
-        options: [
-          { id: 'approve', ok: true, label: 'Keur dit punt goed: uitgevoerd conform definitief ontwerp en kwaliteitsafspraken.' },
-          { id: 'redo', ok: false, label: 'Laat de schilder de hele muur opnieuw schilderen zonder aanleiding.', reason: 'Onnodige faalkosten en vertraging terwijl het werk voldoet aan de specificaties.' }
-        ]
-      },
-      {
-        id: 'h4', label: 'Geoliede eiken vloer (montagestof)', x: 325, y: 278,
-        prompt: 'Naast de bank liggen zichtbare zaag- en montagestofsporen op de eiken vloerplanken.',
-        options: [
-          { id: 'clean', ok: true, label: 'Stofzuig met zachte parketborstel en reinig licht vochtig met pH-neutrale houtzeep vóór overdracht.' },
-          { id: 'bleach', ok: false, label: 'Dweil grondig nat met allesreiniger en chloor.', reason: 'Nat dweilen met agressieve reiniger tast de olielaag aan en veroorzaakt blijvende vlekken/kromtrekken.' }
+      vermeer: {
+        id: 'vermeer',
+        label: 'Nieuwe casus · Fam. Vermeer',
+        klantNaam: 'Dhr. & mw. Vermeer (fictieve klant)',
+        weekLabel: 'Week 5',
+        days: [
+          { d: 1, short: 'Ma', full: 'Ma 15 jun' },
+          { d: 2, short: 'Di', full: 'Di 16 jun' },
+          { d: 3, short: 'Wo', full: 'Wo 17 jun' },
+          { d: 4, short: 'Do', full: 'Do 18 jun' },
+          { d: 5, short: 'Vr', full: 'Vr 19 jun' },
+          { d: 6, short: 'Za', full: 'Za 20 jun' }
+        ],
+        delayLabel0: 'Oorspronkelijk (0d)',
+        delayLabel2: 'Vertraging hoekbank (+2d)',
+        baseFixedDay: 2, // Di 16 jun
+        delayDays: 2,    // -> Do 18 jun
+        fixedTaskKey: 'delivery',
+        fixedTaskName: '1. Bezorging hoekbank (transport)',
+        alertText0: 'Oorspronkelijke planning week 5 (vloer gereed Ma): bezorging Di 16 jun, montage Wo 17 jun, elektra Do 18 jun, oplevering Vr 19 jun.',
+        alertText2: 'Melding transporteur (week 5): de hoekbank heeft +2 werkdagen vertraging en komt pas op Do 18 jun (de vloer lag al op Ma). Pas werkvolgorde en montagedag aan en bevestig de nieuwe afspraak.',
+        confirmDayQuestion: 'Welke nieuwe montagedag bevestig je aan klant en monteur?',
+        confirmTargetKey: 'montage',
+        commQuestion: 'Hoe stem je de omgedraaide werkvolgorde af met het uitvoeringsteam en de klant?',
+        commOptions: [
+          { id: 'a', ok: false, label: 'Laat de monteur woensdag alvast komen wachten tot het transport op donderdag alsnog arriveert.', reason: 'Onnodige wachttijd veroorzaakt faalkosten terwijl de elektricien woensdag juist vrij kan werken.' },
+          { id: 'b', ok: false, label: 'Schuif alleen de oplevering een week op en laat de elektricien tegelijk met het uitpakken werken.', reason: 'Plafondmontage uitvoeren terwijl grote meubels worden uitgepakt geeft risico op schade en onveiligheid.' },
+          { id: 'c', ok: true, label: 'Bevestig schriftelijk aan elektricien, monteur en klant dat elektra naar voren schuift en montage na bezorging volgt.' }
+        ],
+        initialSchedule: { elektra: 4, montage: 3, handover: 4 },
+        hints: {
+          1: 'De vloer is al klaar, maar de bank komt pas donderdag. Zet elektra vóór donderdag (Di of Wo, terwijl de ruimte leeg is), plan montage op of ná donderdag en bevestig precies die montagedag.',
+          2: 'Let goed op wat in deze nieuwe casus wél klopt (de plint is nu netjes!) en wat juist mis is (radiator geblokkeerd door tafel, dimmer bromt en stoelpoot krast).',
+          3: 'Let op het juiste advies voor zowel klik-PVC als gerecyclede chenille: nooit schuren, geen ammoniak/bleek, wél viltglijders en deppen.'
+        },
+        hotspots: [
+          {
+            id: 'h1', label: 'Plint bij deurdorpel (strak gemonteerd)', x: 105, y: 48,
+            prompt: 'De plint langs de deurdorpel sluit strak aan zonder kieren of beschadigingen.',
+            options: [
+              { id: 'redo', ok: false, label: 'Laat de plint loshalen en opnieuw kitten zodat de naad met het oog extra dik zichtbaar blijft.', reason: 'Onnodig herstelwerk bij een onderdeel dat aantoonbaar strak is opgeleverd.' },
+              { id: 'discount', ok: false, label: 'Registreer een gebrek op het protocol en geef de klant uit voorzorg korting op het vloerwerk.', reason: 'Er is geen gebrek geconstateerd; onterechte korting schaadt de projectmarge.' },
+              { id: 'approve', ok: true, label: 'Keur dit punt goed op het opleverprotocol: plintafwerking voldoet volledig aan het ontwerp.' }
+            ]
+          },
+          {
+            id: 'h2', label: 'Hanglamp & dimmer (lamp recht, dimmer bromt)', x: 500, y: 155,
+            prompt: 'De hanglamp hangt precies midden boven de tafel, maar de LED-dimmer bromt en flikkert merkbaar.',
+            options: [
+              { id: 'fixdim', ok: true, label: 'Registreer het gebrek en laat de elektricien direct een geschikte LED-dimmer monteren vóór overdracht.' },
+              { id: 'accept', ok: false, label: 'Leg uit dat elke LED-lamp op gedimde stand altijd bromt en rond de oplevering direct af.', reason: 'Een brommende/flikkerende dimmer duidt op een ongeschikte dimmer-lampcombinatie en is een gebrek.' },
+              { id: 'remove', ok: false, label: 'Verwijder de dimmer helemaal zodat de lamp alleen nog voluit aan of uit kan zonder overleg.', reason: 'Sfeervol dimbaar licht was onderdeel van het lichtplan; eerst technisch herstellen.' }
+            ]
+          },
+          {
+            id: 'h3', label: 'Eettafel tegen radiator geschoven', x: 580, y: 58,
+            prompt: 'De monteurs hebben de eettafel strak tegen de radiator gezet waardoor de warmtezone geblokkeerd is.',
+            options: [
+              { id: 'okrad', ok: false, label: 'Keur de opstelling goed omdat de loopruimte aan de raamkant nu twintig centimeter breder oogt.', reason: 'Een geblokkeerde radiator belemmert warmteafgifte en vervormt op termijn het houten tafelblad.' },
+              { id: 'reposition', ok: true, label: 'Zet de eettafel direct terug op de vrije positie uit het 1:50 ontwerp zodat de radiator vrij blijft.' },
+              { id: 'turnoff', ok: false, label: 'Adviseer de klant de radiator blijvend dicht te draaien zodat het tafelblad niet kan kromtrekken.', reason: 'Het verwarmingssysteem uitschakelen is geen vaktechnische oplossing voor een foutieve plaatsing.' }
+            ]
+          },
+          {
+            id: 'h4', label: 'Stoelpoot mist viltglijder (krasspoor)', x: 325, y: 278,
+            prompt: 'Onder een stoelpoot ontbreekt een viltglijder, waardoor een vers krasspoor op het klik-PVC zichtbaar is.',
+            options: [
+              { id: 'ignore', ok: false, label: 'Schuif een vloerkleed over het krasspoor en neem het punt niet op in het opleverprotocol.', reason: 'Gebreken verbergen is onprofessioneel en leidt tot klachten en garantiediscussies.' },
+              { id: 'sand', ok: false, label: 'Schuur de kunststof PVC-toplaag ter plekke op met grof schuurpapier om de kras weg te werken.', reason: 'Schuren vernielt de transparante slijtlaag van klik-PVC onherstelbaar.' },
+              { id: 'felt', ok: true, label: 'Monteer direct viltglijders onder alle poten en noteer het herstel van het krasspoor op het protocol.' }
+            ]
+          }
+        ],
+        careItems: [
+          {
+            id: 'c1', material: 'Klik-PVC warm eiken (slijtlaag 0,55 mm, casuswaarde)',
+            options: [
+              { id: 'b', ok: false, label: 'Reinigen met stoomreiniger op hoge stand en daarna inwrijven met boenwas voor extra glans.', reason: 'Hoge hitte en boenwas tasten de klikverbinding en matte PU-beschermlaag van PVC aan.' },
+              { id: 'c', ok: false, label: 'Zonder viltglijders gebruiken en hardnekkige strepen weghalen met aceton of schuurmiddel.', reason: 'Aceton en schuurmiddel maken de slijtlaag onherstelbaar dof en laten garantie vervallen.' },
+              { id: 'a', ok: true, label: 'Voorzien van viltglijders en licht vochtig dweilen met een pH-neutrale PVC-reiniger zonder was.' }
+            ]
+          },
+          {
+            id: 'c2', material: 'Gerecyclede chenille (35.000 Martindale, casuswaarde)',
+            options: [
+              { id: 'a', ok: true, label: 'Zacht stofzuigen met meubelmondstuk in de vleugrichting en vlekken voorzichtig deppen met lauw water.' },
+              { id: 'b', ok: false, label: 'Krachtig borstelen met een harde nagelborstel en onverdunde ammoniak tegen vleugvorming.', reason: 'Ammoniak en een harde borstel beschadigen de chenille-pool en veroorzaken kleurverschil.' },
+              { id: 'c', ok: false, label: 'De vaste kussens kletsnat afnemen met chlooroplossing en direct in de felle zon laten opdrogen.', reason: 'Chloor en felle zon ontkleuren de stof blijvend en beschadigen de bekleding.' }
+            ]
+          }
         ]
       }
-    ];
-
-    const careItems = [
-      {
-        id: 'c1', material: 'Geolied eiken vloer / klik-PVC',
-        options: [
-          { id: 'a', ok: true, label: 'Viltglijders onder alle stoel- en tafelpoten + reinigen met pH-neutraal onderhoudsmiddel (licht vochtig).' },
-          { id: 'b', ok: false, label: 'Wekelijks schuren met schuurspons en heet sodawater.', reason: 'Beschadigt direct de toplaag en laat garantie vervallen.' }
-        ]
-      },
-      {
-        id: 'c2', material: 'Wolmix meubelstof (40.000 Martindale, casuswaarde)',
-        options: [
-          { id: 'a', ok: false, label: 'Vlekken hard wegboenen met bleekmiddel.', reason: 'Bleek ontkleurt wol blijvend en tast de vezelstructuur aan.' },
-          { id: 'b', ok: true, label: 'Regelmatig zacht uitzuigen met meubelmondstuk; vlekken deppen met lauw water/wolreiniger (niet wrijven).' }
-        ]
-      }
-    ];
-
-    let local = {
-      step: 1, bottleneckAns: null, step1Done: false,
-      activeHotspot: 'h1', hsSolved: {}, step2Done: false,
-      careAns: { c1: null, c2: null }, invoiceChecked: false, step3Done: false,
-      feedback: null
     };
 
+    function createLocal(caseId) {
+      const c = EX5_CASES[caseId];
+      return {
+        caseId,
+        step: 1,
+        delayActive: true, // standaard start de gemelde vertraging (+2d) actief
+        sched: Object.assign({}, c.initialSchedule),
+        confirmDay: null,
+        commAns: null,
+        step1Done: false,
+        activeHotspot: 'h1',
+        hsSolved: {},
+        step2Done: false,
+        careAns: { c1: null, c2: null },
+        invoiceChecked: false,
+        step3Done: false,
+        showHint: false,
+        feedback: null
+      };
+    }
+
+    let local = createLocal('devries');
+
+    function validateStep1(c) {
+      const fixedDay = c.baseFixedDay + (local.delayActive ? c.delayDays : 0);
+      const s = local.sched;
+      if (c.id === 'devries') {
+        const delAfterFloor = s.delivery > fixedDay;
+        const montAfterDel = s.montage >= s.delivery;
+        const handAfterMont = s.handover >= s.montage;
+        const confirmMatches = local.confirmDay === s.delivery;
+        const commOpt = c.commOptions.find(o => o.id === local.commAns);
+        const commOk = !!(commOpt && commOpt.ok);
+        const rules = [
+          {
+            id: 'del', ok: delAfterFloor,
+            text: delAfterFloor
+              ? 'Meubelbezorging (' + c.days[s.delivery - 1].full + ') staat ná afronding vloer & plinten (' + c.days[fixedDay - 1].full + ').'
+              : 'Meubelbezorging (' + c.days[s.delivery - 1].full + ') botst met vloer & plinten (' + c.days[fixedDay - 1].full + ') — verplaats bezorging naar een latere dag.'
+          },
+          {
+            id: 'mont', ok: montAfterDel,
+            text: montAfterDel
+              ? 'Montage & hanglamp (' + c.days[s.montage - 1].full + ') sluit aan op of ná bezorging.'
+              : 'Montage (' + c.days[s.montage - 1].full + ') staat vóór meubelbezorging (' + c.days[s.delivery - 1].full + ') — verplaats montage mee.'
+          },
+          {
+            id: 'hand', ok: handAfterMont,
+            text: handAfterMont
+              ? 'Eindoplevering (' + c.days[s.handover - 1].full + ') volgt logisch op of ná montage.'
+              : 'Eindoplevering (' + c.days[s.handover - 1].full + ') staat vóór montage (' + c.days[s.montage - 1].full + ').'
+          }
+        ];
+        const conflicts = {
+          floor: false,
+          delivery: !delAfterFloor,
+          montage: !montAfterDel,
+          handover: !handAfterMont
+        };
+        return { fixedDay, rules, conflicts, scheduleOk: delAfterFloor && montAfterDel && handAfterMont, confirmMatches, commOk, commOpt };
+      } else {
+        // Casus 2: Fam. Vermeer — werkvolgorde omdraaien (elektra vóór vertraagde bezorging, montage op/ná bezorging!)
+        const elektraBeforeDel = local.delayActive ? (s.elektra < fixedDay && s.elektra >= 2) : (s.elektra >= 2);
+        const montAfterDel = s.montage >= fixedDay;
+        const handAfterAll = s.handover >= s.montage && s.handover >= s.elektra;
+        const confirmMatches = local.confirmDay === s.montage;
+        const commOpt = c.commOptions.find(o => o.id === local.commAns);
+        const commOk = !!(commOpt && commOpt.ok);
+        const rules = [
+          {
+            id: 'elektra', ok: elektraBeforeDel,
+            text: elektraBeforeDel
+              ? 'Werkvolgorde aangepast: elektra & plafondpunt (' + c.days[s.elektra - 1].full + ') gebeurt vóór bezorging in de vrije kamer.'
+              : 'Elektra (' + c.days[s.elektra - 1].full + ') botst met bezorging (' + c.days[fixedDay - 1].full + ') — haal elektra naar voren (Di of Wo) nu de bank later komt.'
+          },
+          {
+            id: 'mont', ok: montAfterDel,
+            text: montAfterDel
+              ? 'Montage & opstellen hoekbank (' + c.days[s.montage - 1].full + ') staat op of ná bezorging (' + c.days[fixedDay - 1].full + ').'
+              : 'Montage (' + c.days[s.montage - 1].full + ') staat vóór de vertraagde bezorging (' + c.days[fixedDay - 1].full + ') — verschuif montage naar Do, Vr of Za.'
+          },
+          {
+            id: 'hand', ok: handAfterAll,
+            text: handAfterAll
+              ? 'Eindoplevering (' + c.days[s.handover - 1].full + ') sluit aan ná elektra en montage.'
+              : 'Eindoplevering (' + c.days[s.handover - 1].full + ') staat vóór afronding van montage of elektra.'
+          }
+        ];
+        const conflicts = {
+          delivery: false,
+          elektra: !elektraBeforeDel,
+          montage: !montAfterDel,
+          handover: !handAfterAll
+        };
+        return { fixedDay, rules, conflicts, scheduleOk: elektraBeforeDel && montAfterDel && handAfterAll, confirmMatches, commOk, commOpt };
+      }
+    }
+
     function render() {
+      const c = EX5_CASES[local.caseId];
+      const hotspots = c.hotspots;
+      const careItems = c.careItems;
+      const s1 = validateStep1(c);
       ctx.setProgress((local.step1Done ? 1 : 0) + (local.step2Done ? 1 : 0) + (local.step3Done ? 1 : 0), 3);
       const curHs = hotspots.find(h => h.id === local.activeHotspot) || hotspots[0];
       const solvedCount = Object.keys(local.hsSolved).length;
       const feat = C.getRoomFeatures('devries', 720, 420);
-      const floorTint5 = ctx.shared.floorId === 'pvc-warm' ? '#DFC195' : (ctx.shared.floorId === 'gietvloer' ? '#CBD5E1' : '#E5CEA8');
-      const sofaCol5 = C.getSofaFabricColor(ctx.shared.fabricId);
+      const floorTint5 = local.caseId === 'vermeer'
+        ? '#DFC195'
+        : (ctx.shared.floorId === 'pvc-warm' ? '#DFC195' : (ctx.shared.floorId === 'gietvloer' ? '#CBD5E1' : '#E5CEA8'));
+      const sofaCol5 = local.caseId === 'vermeer' ? '#A39887' : C.getSofaFabricColor(ctx.shared.fabricId);
 
-      // Architectonische meubels voor de opgeleverde kamer
+      // In Casus 2 staat de eettafel in eerste instantie tegen de radiator (totdat h3 is opgelost!)
+      const tableY = (local.caseId === 'vermeer' && !local.hsSolved.h3) ? 40 : 110;
       const demoBoxes = [
         C.getItemBox('devries', { id: 'bank', variantIdx: 0, x: 40, y: 210, rot: 0 }),
-        C.getItemBox('devries', { id: 'tafel', variantIdx: 0, x: 455, y: 110, rot: 0 }),
+        C.getItemBox('devries', { id: 'tafel', variantIdx: 0, x: 455, y: tableY, rot: 0 }),
         C.getItemBox('devries', { id: 'bureau', variantIdx: 0, x: 550, y: 340, rot: 0 }),
         C.getItemBox('devries', { id: 'kast', variantIdx: 0, x: 225, y: 10, rot: 0 })
       ].filter(Boolean);
+
+      const schedRows = c.id === 'devries'
+        ? [
+            { key: 'floor', name: c.fixedTaskName, locked: true, day: s1.fixedDay, sub: local.delayActive ? 'Vertraagd +2d (was Di 24 mrt)' : 'Gepland volgens schema' },
+            { key: 'delivery', name: '2. Meubelbezorging', locked: false, day: local.sched.delivery, sub: 'Moet ná vloer & plinten' },
+            { key: 'montage', name: '3. Montage & hanglamp', locked: false, day: local.sched.montage, sub: 'Op of ná bezorging' },
+            { key: 'handover', name: '4. Eindoplevering klant', locked: false, day: local.sched.handover, sub: 'Op of ná montage' }
+          ]
+        : [
+            { key: 'delivery', name: c.fixedTaskName, locked: true, day: s1.fixedDay, sub: local.delayActive ? 'Transport +2d vertraagd (was Di 16 jun)' : 'Gepland volgens schema' },
+            { key: 'elektra', name: '2. Elektra & plafondpunt', locked: false, day: local.sched.elektra, sub: 'Werkvolgorde: in lege kamer vóór bezorging' },
+            { key: 'montage', name: '3. Montage & opstellen bank', locked: false, day: local.sched.montage, sub: 'Op of ná bezorging hoekbank' },
+            { key: 'handover', name: '4. Eindoplevering klant', locked: false, day: local.sched.handover, sub: 'Ná elektra en montage' }
+          ];
 
       root.innerHTML = `
         <div class="card">
           <div class="menu-meta">
             <span class="tag tag-casus">Oefening 5 · B1-K3-W2 / B1-K3-W3 (PDF p. 15–16)</span>
-            <span class="tag">${cfg.klantNaam}</span>
+            <span class="tag">${c.klantNaam}</span>
           </div>
           <h2>Uitvoering bewaken, opleveren & onderhoudsadvies</h2>
           ${C.guideStrip(
-            'Een planningsmelding in week 4 en de opgeleverde kamer met 4 zichtbare inspectiepunten.',
-            'Los het knelpunt op, beoordeel alle 4 blauwe punten op het ' + C.termChip('opleverprotocol', 'opleverprotocol') + ' en kies het onderhoudsadvies.',
-            'Knelpunt op tijd afgestemd, alle 4 opleverpunten afgehandeld en juist onderhoud/garantie vastgelegd.'
+            'Een vertragingsmelding in ' + c.weekLabel.toLowerCase() + ' en de opgeleverde kamer met 4 zichtbare inspectiepunten.',
+            'Herplan bezorging/montage op de werkdagen, bevestig de nieuwe afspraak, beoordeel de 4 punten op het ' + C.termChip('opleverprotocol', 'opleverprotocol') + ' en kies het onderhoudsadvies.',
+            'Uitvoeringsschema conflictvrij herpland en bevestigd, alle 4 opleverpunten afgehandeld en onderhoud/garantie vastgelegd.'
           )}
 
+          <div class="case-bar">
+            <div class="case-bar-group">
+              <span class="small"><strong>Casus:</strong></span>
+              <button type="button" class="btn btn-xs ${local.caseId === 'devries' ? 'btn-active' : ''}" data-ex5-case="devries">Casus 1 · Fam. De Vries</button>
+              <button type="button" class="btn btn-xs ${local.caseId === 'vermeer' ? 'btn-active' : ''}" data-ex5-case="vermeer">Nieuwe casus · Fam. Vermeer</button>
+            </div>
+            <button type="button" class="btn btn-xs" id="ex5-hint-btn" aria-expanded="${local.showHint ? 'true' : 'false'}">${local.showHint ? 'Verberg hint' : 'Toon hint'}</button>
+          </div>
+
+          ${local.showHint ? `<div class="hint-panel" id="ex5-hint-panel" role="note"><strong>Hint:</strong> ${c.hints[local.step]}</div>` : ''}
+
           <div class="step-pills">
-            <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.step1Done ? 'done' : ''}" data-step="1">${local.step1Done ? '✓' : '1.'} Uitvoering bewaken</button>
+            <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.step1Done ? 'done' : ''}" data-step="1">${local.step1Done ? '✓' : '1.'} Herplannen & bevestigen</button>
             <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.step2Done ? 'done' : ''}" data-step="2">${local.step2Done ? '✓' : '2.'} Opleverinspectie (SVG)</button>
             <button type="button" class="step-pill ${local.step === 3 ? 'current' : ''} ${local.step3Done ? 'done' : ''}" data-step="3">${local.step3Done ? '✓' : '3.'} Onderhoud & oplevering</button>
           </div>
 
           ${local.feedback ? `
             <div class="feedback-box feedback-${local.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : '⚠'}</span>
+              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'info' ? 'ℹ' : '⚠')}</span>
               <div>${local.feedback.text}</div>
             </div>` : ''}
 
           ${local.step === 1 ? `
-            <div class="card card-compact" style="background:var(--warn-bg);border-color:var(--warn-bd);margin-bottom:12px;">
-              <strong>⚠ Melding van uitvoerende collega (week 4):</strong><br>
-              "De afwerkplinten worden 2 dagen later geleverd, terwijl de meubelbezorger donderdag al ingepland staat. Hoe moeten we handelen?"
+            <div class="dim-controls">
+              <span class="small"><strong>Uitvoeringsmelding (${c.weekLabel}):</strong> schakel tussen oorspronkelijk schema en vertraging om het effect op bezorgdatum en werkvolgorde te testen.</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-xs ${!local.delayActive ? 'btn-active' : ''}" data-ex5-delay="0">${c.delayLabel0}</button>
+                <button type="button" class="btn btn-xs ${local.delayActive ? 'btn-active' : ''}" data-ex5-delay="1">${c.delayLabel2}</button>
+              </div>
             </div>
-            <div class="choice-list">
-              <button type="button" class="choice-card ${local.bottleneckAns === 'a' ? 'selected' : ''}" data-bn="a">
-                <span><strong>Optie A:</strong> Stem direct af met vloerlegger, meubelbezorger én klant: leg de vloer af, plaats meubels vrij van de plintwanden óf schuif de bezorging 2 dagen op, en leg de aangepaste afspraak schriftelijk vast.</span>
-              </button>
-              <button type="button" class="choice-card ${local.bottleneckAns === 'b' ? 'selected' : ''}" data-bn="b">
-                <span><strong>Optie B:</strong> Zeg niets tegen de klant en laat de bezorger de kasten alvast strak tegen de kale wanden schroeven.</span>
-              </button>
-              <button type="button" class="choice-card ${local.bottleneckAns === 'c' ? 'selected' : ''}" data-bn="c">
-                <span><strong>Optie C:</strong> Annuleer de volledige opdracht en stuur alle uitvoerende collega’s naar huis.</span>
-              </button>
+
+            <div class="card card-compact" style="background:${local.delayActive ? 'var(--warn-bg)' : '#F8FAFC'};border-color:${local.delayActive ? 'var(--warn-bd)' : 'var(--border)'};margin-bottom:10px;">
+              <strong>${local.delayActive ? '⚠ ' : 'ℹ '}${local.delayActive ? c.alertText2 : c.alertText0}</strong>
             </div>
-            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" id="ex5-check-s1">Bevestig regiebesluit</button>
+
+            ${schedRows.map(r => {
+              const isConf = !!s1.conflicts[r.key];
+              return `
+                <div class="gantt-row ${isConf ? 'conflict' : 'row-ok'}">
+                  <div>
+                    <strong>${isConf ? '⚠ ' : (r.locked ? '■ ' : '✓ ')}${r.name}</strong>
+                    <div class="small muted">${r.sub}</div>
+                  </div>
+                  <div class="gantt-track" aria-label="${r.name} staat op ${c.days[r.day - 1].full}${isConf ? ', conflict' : ''}">
+                    ${c.days.map(dy => {
+                      const isAct = r.day === dy.d;
+                      const isDelayTrail = r.locked && local.delayActive && dy.d >= c.baseFixedDay && dy.d < s1.fixedDay;
+                      const cls = isAct
+                        ? (r.locked ? 'locked-bar' : (isConf ? 'conflict-bar' : 'active'))
+                        : (isDelayTrail ? 'delay-span' : '');
+                      const txt = isAct
+                        ? (r.locked ? dy.short + ' (vast)' : (isConf ? '⚠ ' + dy.short : '✓ ' + dy.short))
+                        : (isDelayTrail ? '+2d' : dy.short);
+                      return `<div class="gantt-cell ${cls}" title="${dy.full}">${txt}</div>`;
+                    }).join('')}
+                  </div>
+                  <div style="display:flex;gap:5px;">
+                    ${r.locked
+                      ? `<span class="tag">${c.days[r.day - 1].short}</span>`
+                      : `
+                        <button type="button" class="btn btn-xs btn-icon" data-ex5-day="${r.key},-1" ${r.day <= 1 ? 'disabled' : ''} aria-label="${r.name} dag eerder">−</button>
+                        <button type="button" class="btn btn-xs btn-icon" data-ex5-day="${r.key},1" ${r.day >= 6 ? 'disabled' : ''} aria-label="${r.name} dag later">+</button>
+                      `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            <ul class="check-list" style="margin:8px 0 12px;">
+              ${s1.rules.map(r => `
+                <li class="check-item ${r.ok ? 'pass' : 'fail'}">
+                  <span><strong>${r.ok ? '✓' : '⚠'}</strong></span>
+                  <span>${r.text}</span>
+                </li>
+              `).join('')}
+            </ul>
+
+            <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
+              <p style="margin:0 0 8px;font-weight:700;">Aangepaste afspraak bevestigen — ${c.confirmDayQuestion}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                ${c.days.slice(1).map(dy => `
+                  <button type="button" class="btn btn-xs ${local.confirmDay === dy.d ? 'btn-active' : ''}" data-ex5-cday="${dy.d}">${dy.full}</button>
+                `).join('')}
+              </div>
+              <p style="margin:0 0 8px;font-weight:700;">${c.commQuestion}</p>
+              <div class="choice-list">
+                ${c.commOptions.map(opt => `
+                  <button type="button" class="choice-card ${local.commAns === opt.id ? 'selected' : ''}" data-ex5-comm="${opt.id}">
+                    <span>${opt.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="ex5-check-s1">Bevestig herplanning & afspraak</button>
               ${local.step1Done ? `<button type="button" class="btn" data-step="2">Volgende stap: Opleverinspectie →</button>` : ''}
             </div>
           ` : ''}
 
           ${local.step === 2 ? `
-            <p class="small muted" style="margin-top:0;">Inspecteer de zichtbare details in de opgeleverde kamer en handel alle <strong>4 blauwe inspectiepunten</strong> af (${solvedCount}/4 gereed).</p>
+            <p class="small muted" style="margin-top:0;">Inspecteer de zichtbare details in de opgeleverde kamer (${c.klantNaam}) en handel alle <strong>4 blauwe inspectiepunten</strong> af (${solvedCount}/4 gereed).</p>
             <div class="grid-2">
               <div class="svg-stage">
-                <svg viewBox="0 0 720 420" role="img" aria-label="Opleverinspectie woon- en eetkamer familie De Vries met getekende opleverpunten">
+                <svg viewBox="0 0 720 420" role="img" aria-label="Opleverinspectie kamer ${c.klantNaam} met getekende opleverpunten">
                   ${C.renderSvgDefs('ex5', floorTint5)}
                   <rect x="0" y="0" width="720" height="420" fill="url(#ex5-planks)"/>
                   <line x1="420" y1="4" x2="716" y2="4" stroke="#6E8A6E" stroke-width="10"/>
@@ -2771,34 +3751,42 @@ document.addEventListener('DOMContentLoaded', function () {
 
                   ${demoBoxes.map(b => `<g transform="translate(${b.x},${b.y})" filter="url(#ex5-shadow)">${C.renderFurnitureGraphic(b, sofaCol5)}</g>`).join('')}
 
-                  <!-- GETEKEND GEBREK 1: Gekraste/losse plint bij deurdorpel -->
-                  <g opacity="${local.hsSolved.h1 ? 0.35 : 1}">
-                    <rect x="128" y="6" width="52" height="7" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.5" transform="rotate(8 135 9)"/>
-                    <path d="M132,18 L148,25 M138,26 L154,20" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
-                  </g>
-
-                  <!-- GETEKEND GEBREK 2: Hanglamp zichtbaar 25 cm uit het midden van de eettafel -->
-                  <g>
-                    <!-- Middenkruis van eettafel (545, 155) -->
-                    <line x1="538" y1="155" x2="552" y2="155" stroke="#1D4ED8" stroke-width="2"/>
-                    <line x1="545" y1="148" x2="545" y2="162" stroke="#1D4ED8" stroke-width="2"/>
-                    <!-- Scheef hangende lamp op x=495 (of gecentreerd na oplossing!) -->
-                    ${!local.hsSolved.h2 ? `
-                      <line x1="495" y1="155" x2="545" y2="155" stroke="#C2410C" stroke-width="2.2" stroke-dasharray="4 3"/>
-                      <rect x="498" y="118" width="46" height="16" rx="3" fill="#FFF7ED" stroke="#C2410C"/>
-                      <text x="521" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9A3412">25 cm</text>
-                      <circle cx="495" cy="155" r="20" fill="rgba(245,158,11,0.32)" stroke="#B45309" stroke-width="2.5"/>
-                    ` : `
-                      <circle cx="545" cy="155" r="20" fill="rgba(245,158,11,0.38)" stroke="#166534" stroke-width="2.5"/>
-                    `}
-                  </g>
-
-                  <!-- GETEKEND GEBREK 4: Montagestof / zaagselsporen op vloer -->
-                  <g opacity="${local.hsSolved.h4 ? 0.12 : 0.95}">
-                    <circle cx="308" cy="272" r="4" fill="#A16207"/><circle cx="319" cy="285" r="3" fill="#78350F"/>
-                    <circle cx="336" cy="268" r="5" fill="#B45309" opacity="0.7"/><circle cx="348" cy="286" r="3.5" fill="#78350F"/>
-                    <ellipse cx="326" cy="280" rx="28" ry="14" fill="rgba(161,98,7,0.18)" stroke="#B45309" stroke-width="1.2" stroke-dasharray="4 3"/>
-                  </g>
+                  ${local.caseId === 'devries' ? `
+                    <!-- Casus 1 gebrek 1: Gekraste/losse plint bij deurdorpel -->
+                    <g opacity="${local.hsSolved.h1 ? 0.35 : 1}">
+                      <rect x="128" y="6" width="52" height="7" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.5" transform="rotate(8 135 9)"/>
+                      <path d="M132,18 L148,25 M138,26 L154,20" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+                    </g>
+                    <!-- Casus 1 gebrek 2: Hanglamp zichtbaar 25 cm uit het midden -->
+                    <g>
+                      <line x1="538" y1="155" x2="552" y2="155" stroke="#1D4ED8" stroke-width="2"/>
+                      <line x1="545" y1="148" x2="545" y2="162" stroke="#1D4ED8" stroke-width="2"/>
+                      ${!local.hsSolved.h2 ? `
+                        <line x1="495" y1="155" x2="545" y2="155" stroke="#C2410C" stroke-width="2.2" stroke-dasharray="4 3"/>
+                        <rect x="498" y="118" width="46" height="16" rx="3" fill="#FFF7ED" stroke="#C2410C"/>
+                        <text x="521" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9A3412">25 cm</text>
+                        <circle cx="495" cy="155" r="20" fill="rgba(245,158,11,0.32)" stroke="#B45309" stroke-width="2.5"/>
+                      ` : `
+                        <circle cx="545" cy="155" r="20" fill="rgba(245,158,11,0.38)" stroke="#166534" stroke-width="2.5"/>
+                      `}
+                    </g>
+                    <!-- Casus 1 gebrek 4: Montagestof -->
+                    <g opacity="${local.hsSolved.h4 ? 0.12 : 0.95}">
+                      <circle cx="308" cy="272" r="4" fill="#A16207"/><circle cx="319" cy="285" r="3" fill="#78350F"/>
+                      <circle cx="336" cy="268" r="5" fill="#B45309" opacity="0.7"/><circle cx="348" cy="286" r="3.5" fill="#78350F"/>
+                      <ellipse cx="326" cy="280" rx="28" ry="14" fill="rgba(161,98,7,0.18)" stroke="#B45309" stroke-width="1.2" stroke-dasharray="4 3"/>
+                    </g>
+                  ` : `
+                    <!-- Casus 2 gebrek 2: Flikkerende/brommende dimmer bij hanglamp -->
+                    <g>
+                      <circle cx="545" cy="${tableY + 45}" r="20" fill="rgba(245,158,11,0.34)" stroke="${local.hsSolved.h2 ? '#166534' : '#C2410C'}" stroke-width="2.5" stroke-dasharray="${local.hsSolved.h2 ? 'none' : '5 3'}"/>
+                      ${!local.hsSolved.h2 ? `<rect x="478" y="114" width="60" height="16" rx="3" fill="#FFF7ED" stroke="#C2410C"/><text x="508" y="126" text-anchor="middle" font-size="10" font-weight="700" fill="#9A3412">Dimmer!</text>` : ''}
+                    </g>
+                    <!-- Casus 2 gebrek 4: Krasspoor stoelpoot -->
+                    <g opacity="${local.hsSolved.h4 ? 0.15 : 1}">
+                      <path d="M306,272 L344,284 M312,286 L346,274" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+                  `}
 
                   <!-- Vaktechnische inspectiepunten in blauw (#1D4ED8) / groen (#166534) -->
                   ${hotspots.map((h, i) => {
@@ -2841,12 +3829,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
           ${local.step === 3 ? `
             <h3>Stap 3 — Onderhouds-, garantie- & opleverafspraken</h3>
-            ${careItems.map(c => `
+            ${careItems.map(ci => `
               <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
-                <strong>Materiaal: ${c.material}</strong>
+                <strong>Materiaal: ${ci.material}</strong>
                 <div class="choice-list" style="margin-top:8px;">
-                  ${c.options.map(o => `
-                    <button type="button" class="choice-card ${local.careAns[c.id] === o.id ? 'selected' : ''}" data-care="${c.id},${o.id}">
+                  ${ci.options.map(o => `
+                    <button type="button" class="choice-card ${local.careAns[ci.id] === o.id ? 'selected' : ''}" data-care="${ci.id},${o.id}">
                       <span>${o.label}</span>
                     </button>
                   `).join('')}
@@ -2865,23 +3853,96 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
       `;
 
+      root.querySelectorAll('[data-ex5-case]').forEach(b => {
+        b.addEventListener('click', () => {
+          local = createLocal(b.dataset.ex5Case);
+          C.Sound.click(); render();
+        });
+      });
+
+      const hintBtn = root.querySelector('#ex5-hint-btn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          local.showHint = !local.showHint;
+          C.Sound.click();
+          render();
+          const nb = root.querySelector('#ex5-hint-btn');
+          if (nb) nb.focus();
+        });
+      }
+
       root.querySelectorAll('[data-step]').forEach(b => {
         b.addEventListener('click', () => { local.step = parseInt(b.dataset.step, 10); local.feedback = null; render(); });
       });
-      root.querySelectorAll('[data-bn]').forEach(b => {
-        b.addEventListener('click', () => { local.bottleneckAns = b.dataset.bn; C.Sound.click(); render(); });
+
+      root.querySelectorAll('[data-ex5-delay]').forEach(b => {
+        b.addEventListener('click', () => {
+          const isDel = b.dataset.ex5Delay === '1';
+          local.delayActive = isDel;
+          local.step1Done = false;
+          local.feedback = isDel
+            ? { type: 'warn', text: '<strong>Vertraging (+2 werkdagen) actief:</strong> Bekijk de oranje conflictblokken en pas de bezorgdatum en/of werkvolgorde aan.' }
+            : { type: 'info', text: 'Oorspronkelijk schema zonder vertraging geladen. Schakel terug naar +2d vertraging om het herplannen te oefenen.' };
+          C.Sound.click(); render();
+        });
+      });
+
+      root.querySelectorAll('[data-ex5-day]').forEach(b => {
+        b.addEventListener('click', () => {
+          const [key, delta] = b.dataset.ex5Day.split(',');
+          local.sched[key] = Math.max(1, Math.min(6, local.sched[key] + parseInt(delta, 10)));
+          local.step1Done = false;
+          C.Sound.click(); render();
+        });
+      });
+
+      root.querySelectorAll('[data-ex5-cday]').forEach(b => {
+        b.addEventListener('click', () => {
+          local.confirmDay = parseInt(b.dataset.ex5Cday, 10);
+          C.Sound.click(); render();
+        });
+      });
+
+      root.querySelectorAll('[data-ex5-comm]').forEach(b => {
+        b.addEventListener('click', () => {
+          local.commAns = b.dataset.ex5Comm;
+          C.Sound.click(); render();
+        });
       });
 
       const s1Btn = root.querySelector('#ex5-check-s1');
       if (s1Btn) {
         s1Btn.addEventListener('click', () => {
-          if (local.bottleneckAns === 'a') {
-            local.step1Done = true; C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Goed geregisseerd!</strong> Door tijdig af te stemmen met uitvoerders én klant voorkom je beschadiging en ontevredenheid.' };
-          } else {
+          const cur = validateStep1(c);
+          if (!local.delayActive) {
             ctx.addMistake(); C.Sound.err();
-            local.feedback = { type: 'err', text: '<strong>Gevolg voor uitvoering:</strong> Zonder afstemming kunnen plinten niet geplaatst worden of valt het project stil. Kies de oplossing met tijdige regie en klantcommunicatie.' };
+            local.feedback = { type: 'err', text: '<strong>Vertraging nog niet verwerkt:</strong> Zet eerst de gemelde vertraging (+2 werkdagen) actief en herplan de uitvoeringsdagen daarop.' };
+            render(); return;
           }
+          if (!cur.scheduleOk) {
+            ctx.addMistake(); C.Sound.err();
+            const first = cur.rules.find(r => !r.ok);
+            local.feedback = { type: 'err', text: '<strong>Uitvoeringsconflict:</strong> ' + first.text };
+            render(); return;
+          }
+          if (!cur.confirmMatches) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = {
+              type: 'err',
+              text: local.confirmDay === null
+                ? '<strong>Nog geen datum bevestigd:</strong> Kies eerst de nieuwe datum die overeenkomt met jouw herplande schema.'
+                : '<strong>Bevestigingsdatum wijkt af van jouw schema:</strong> De gekozen bevestigingsdatum sluit niet aan op de dag die je hierboven hebt ingepland. Controleer beide en pas aan.'
+            };
+            render(); return;
+          }
+          if (!cur.commOk) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Afstemming aanpassen:</strong> ' + (cur.commOpt ? cur.commOpt.reason : 'Kies hoe je de aangepaste afspraak met betrokkenen vastlegt.') };
+            render(); return;
+          }
+          local.step1Done = true; C.Sound.ok();
+          const confirmedFull = c.days[local.confirmDay - 1].full;
+          local.feedback = { type: 'ok', text: '<strong>Herplanning & afspraak bevestigd!</strong> De aangepaste datum (' + confirmedFull + ') en werkvolgorde zijn conflictvrij ingepland en schriftelijk vastgelegd.' };
           render();
         });
       }
@@ -2941,7 +4002,7 @@ document.addEventListener('DOMContentLoaded', function () {
           local.step3Done = true;
           if (local.step1Done && local.step2Done) { ctx.shared.completed[5] = true; ctx.save(); }
           C.Sound.ok();
-          local.feedback = { type: 'ok', text: '<strong>Oplevering geslaagd!</strong> Het interieur van fam. De Vries is vakkundig opgeleverd met juist onderhouds- en garantieadvies.' };
+          local.feedback = { type: 'ok', text: '<strong>Oplevering geslaagd!</strong> Het interieur (' + c.klantNaam + ') is vakkundig opgeleverd met juist onderhouds- en garantieadvies.' };
           render();
         });
       }
@@ -2953,27 +4014,103 @@ document.addEventListener('DOMContentLoaded', function () {
     render();
     return {
       reset() {
-        local = { step: 1, bottleneckAns: null, step1Done: false, activeHotspot: 'h1', hsSolved: {}, step2Done: false, careAns: { c1: null, c2: null }, invoiceChecked: false, step3Done: false, feedback: null };
+        local = createLocal(local.caseId);
         ctx.shared.completed[5] = false; ctx.save(); render();
       }
     };
   }
 
   // =========================================================================
-  // OEFENING 6 — Afsluitende oefencasus: Dhr. K. Bakker (certificaat ≥ 80%)
+  // OEFENING 6 — Afsluitende oefencasus: zelfstandige proef (certificaat ≥ 80%)
   // =========================================================================
   function mountEx6(root, ctx) {
     const cfg = C.CASES.bakker;
     const M = C.MATERIALS;
 
-    function createBakkerState() {
+    const EX6_VARIANTS = {
+      A: {
+        id: 'A',
+        label: 'Variant A · Dhr. K. Bakker',
+        klantNaam: 'Dhr. K. Bakker (fictieve klant)',
+        shortName: 'dhr. K. Bakker',
+        startW: 600, startD: 380,
+        targetW: 640, targetD: 380,
+        maatMsg: '"De oude inbouwkast van 40 cm diep in de lengterichting is verwijderd. Pas de kamermaat aan van 600 × 380 cm naar de nieuwe lengte."',
+        inspP1: {
+          title: 'Punt 1 (Eettafel):',
+          text: 'Een poot van een eetkamerstoel mist een viltglijder en krast op de nieuwe vloer.',
+          options: [
+            { id: 'skip', ok: false, label: 'Rond de oplevering direct af en laat de klant zelf viltjes aanschaffen na de verhuizing.' },
+            { id: 'fix', ok: true, label: 'Monteer direct viltglijders onder alle stoelpoten en vink herstel op het opleverprotocol af.' },
+            { id: 'replace', ok: false, label: 'Bestel vier nieuwe stoelen en stel de volledige oplevering twee weken uit zonder overleg.' }
+          ]
+        },
+        inspP2: {
+          title: 'Punt 2 (Radiator):',
+          text: 'Radiator aan de noordwand staat volledig vrij en de omringende wand is strak geschilderd.',
+          options: [
+            { id: 'redo', ok: false, label: 'Keur de noordwand af en laat de schilder een extra laag aanbrengen voor de zekerheid.' },
+            { id: 'hide', ok: false, label: 'Schuif de opbergkast voor de radiator zodat de metalen ribben niet langer in het zicht staan.' },
+            { id: 'ok', ok: true, label: 'Keur dit onderdeel goed: de radiatorzone en afwerking voldoen volledig aan het 1:50 ontwerp.' }
+          ]
+        },
+        care: {
+          title: 'Onderhoudsadvies (vloer + slaapbankstof):',
+          options: [
+            { id: 'bleek', ok: false, label: 'Wekelijks nat dweilen met allesreiniger/bleek en de meubelstof stevig opborstelen.' },
+            { id: 'ph', ok: true, label: 'Licht vochtig reinigen met pH-neutraal vloermiddel; stof zacht uitzuigen en vlekken deppen.' },
+            { id: 'steam', ok: false, label: 'Maandelijks reinigen met een hete stoomreiniger op maximale stand voor vloer én bekleding.' }
+          ]
+        }
+      },
+      B: {
+        id: 'B',
+        label: 'Variant B · Mw. N. El-Mansouri',
+        klantNaam: 'Mw. N. El-Mansouri (fictieve klant)',
+        shortName: 'mw. N. El-Mansouri',
+        startW: 600, startD: 380,
+        targetW: 620, targetD: 400,
+        maatMsg: '"De voorzetwand is verwijderd (+20 cm lengte) én de nis bij het raam is opengebroken (+20 cm breedte). Pas beide maten vanaf 600 × 380 cm aan."',
+        inspP1: {
+          title: 'Punt 1 (Eettafel):',
+          text: 'Onder een stoelpoot ontbreekt een viltglijder waardoor een krasspoor zichtbaar is op de vloer.',
+          options: [
+            { id: 'rug', ok: false, label: 'Leg een proefstaal vloerkleed over het krasspoor en neem het punt niet op in het protocol.' },
+            { id: 'sand', ok: false, label: 'Schuur de plek ter plekke op met grof schuurpapier en lever de ruimte daarna direct op.' },
+            { id: 'fix', ok: true, label: 'Plaats direct viltglijders onder alle poten en registreer herstel van het spoor op het protocol.' }
+          ]
+        },
+        inspP2: {
+          title: 'Punt 2 (Radiator):',
+          text: 'De radiator aan de noordwand blijft vrij van meubels en het schilderwerk sluit netjes aan.',
+          options: [
+            { id: 'ok', ok: true, label: 'Keur dit punt goed op het opleverprotocol: uitgevoerd conform definitief 1:50 ontwerp.' },
+            { id: 'redo', ok: false, label: 'Laat de radiator loskoppelen en de hele noordwand opnieuw sauzen zonder geconstateerd gebrek.' },
+            { id: 'block', ok: false, label: 'Zet de eettafel direct tegen de radiator zodat de loopruimte in het midden ruimer oogt.' }
+          ]
+        },
+        care: {
+          title: 'Onderhoudsadvies (vloer + slaapbankstof):',
+          options: [
+            { id: 'soda', ok: false, label: 'Reinig vloer met heet sodawater en behandel de meubelstof met onverdunde ammoniak.' },
+            { id: 'wax', ok: false, label: 'Breng maandelijks siliconenwas aan op de vloer en wrijf vlekken in de stof hard weg.' },
+            { id: 'ph', ok: true, label: 'Gebruik pH-neutrale vloerreiniger (licht vochtig) en zuig de meubelstof zacht uit; vlekken deppen.' }
+          ]
+        }
+      }
+    };
+
+    let replayCount = 0;
+
+    function createState(varKey) {
+      const v = EX6_VARIANTS[varKey];
       return {
+        variantKey: varKey,
         step: 1,
         wishes: new Set(),
-        maatUpdated: false,
         room: {
-          widthCm: 600,
-          depthCm: 380,
+          widthCm: v.startW,
+          depthCm: v.startD,
           items: [{ id: 'slaapbank', variantIdx: 0, x: 40, y: 40, rot: 0 }],
           floorId: 'gietvloer',
           wallId: 'antraciet',
@@ -2984,13 +4121,15 @@ document.addEventListener('DOMContentLoaded', function () {
         weeks: { order: 2, paint: 4, floor: 3, delivery: 3, handover: 6 },
         insp: { p1: null, p2: null, care: null },
         activeInsp: 'p1',
+        touched: { s1: false, s2: false, s3: false, s4: false, s5: false },
+        checked: { s1: false, s2: false, s3: false, s4: false, s5: false },
         submitted: false,
         studentName: '',
         feedback: null
       };
     }
 
-    let st = createBakkerState();
+    let st = createState('A');
 
     const bakkerWishes = [
       { id: 'bw1', text: 'Volwaardige slaapbank voor wonen én logees', keep: true },
@@ -3001,17 +4140,21 @@ document.addEventListener('DOMContentLoaded', function () {
     ];
 
     function computeScores() {
+      const v = EX6_VARIANTS[st.variantKey];
       const rm = st.room;
       const fpVal = C.validateFloorPlan('bakker', rm.widthCm, rm.depthCm, rm.items, rm);
       const met = fpVal.metrics;
 
+      // Deel 1 (20 pt): 10 pt wensen + 10 pt gewijzigde maat exact aangepast (0 gratis startpunten!)
       const wOk = bakkerWishes.filter(w => w.keep).every(w => st.wishes.has(w.id)) && !st.wishes.has('bw5');
-      const mOk = st.maatUpdated && rm.widthCm >= 640;
+      const mOk = rm.widthCm === v.targetW && rm.depthCm === v.targetD;
       const s1 = (wOk ? 10 : 0) + (mOk ? 10 : 0);
 
+      // Deel 2 (30 pt): pas punten zodra student daadwerkelijk aan de plattegrond gewerkt heeft!
       const fpPass = fpVal.issues.filter(i => i.ok).length;
-      const s2 = Math.round((fpPass / fpVal.issues.length) * 30);
+      const s2 = st.touched.s2 ? Math.round((fpPass / fpVal.issues.length) * 30) : 0;
 
+      // Deel 3 (20 pt): 5 criteria × 4 pt, budget telt pas mee na actieve materiaalkeuze (0 gratis startpunten!)
       const tr = M.trends.find(t => t.id === st.trendId);
       const fl = M.floors.find(f => f.id === rm.floorId);
       const wl = M.walls.find(w => w.id === rm.wallId);
@@ -3022,26 +4165,50 @@ document.addEventListener('DOMContentLoaded', function () {
         !!(fl && fl.fit && wl && wl.fit),
         !!(fb && fb.fit),
         lightOk,
-        met.withinBudget
+        st.touched.s3 && met.withinBudget
       ];
       const s3 = d3Checks.filter(Boolean).length * 4;
 
+      // Deel 4 (15 pt): pas punten zodra student de planning actief heeft aangepast!
       const tVal = validateTimeline(st.weeks, met, cfg.maxOpleverWeek);
-      const s4 = tVal.rules.filter(r => r.ok).length * 3;
-      const s5 = (st.insp.p1 === 'fix' ? 5 : 0) + (st.insp.p2 === 'ok' ? 5 : 0) + (st.insp.care === 'ph' ? 5 : 0);
+      const s4 = st.touched.s4 ? (tVal.rules.filter(r => r.ok).length * 3) : 0;
+
+      // Deel 5 (15 pt): 3 gebalanceerde oplever- & onderhoudsbeslissingen
+      const p1Opt = v.inspP1.options.find(o => o.id === st.insp.p1);
+      const p2Opt = v.inspP2.options.find(o => o.id === st.insp.p2);
+      const careOpt = v.care.options.find(o => o.id === st.insp.care);
+      const s5 = (p1Opt && p1Opt.ok ? 5 : 0) + (p2Opt && p2Opt.ok ? 5 : 0) + (careOpt && careOpt.ok ? 5 : 0);
+
       const total = s1 + s2 + s3 + s4 + s5;
-      return { total, s1, s2, s3, s4, s5, fpVal, met, tVal, tr, wOk, mOk, d3Checks };
+      const partsWorked = ['s1', 's2', 's3', 's4', 's5'].filter(k => st.touched[k]).length;
+      const passedCert = total >= 80 && st.touched.s2 && s2 >= 15;
+      return { v, total, partsWorked, passedCert, s1, s2, s3, s4, s5, fpVal, met, tVal, tr, wOk, mOk, d3Checks };
     }
 
-    function render() {
+    function syncTopMetrics(cur) {
+      ctx.setProgress(cur.partsWorked, 5, 'delen');
+      if (ctx.setScore) ctx.setScore(cur.total, 100);
+      const pv = root.querySelector('#ex6-prog-val');
+      if (pv) pv.textContent = cur.partsWorked + ' / 5 delen bewerkt';
+      const sv = root.querySelector('#ex6-score-val');
+      if (sv) { sv.textContent = cur.total + ' / 100 (' + cur.total + '% · grens 80%)'; sv.style.color = cur.passedCert ? 'var(--ok-fg)' : 'var(--text-main)'; }
+      const dv = root.querySelector('#ex6-dim-val');
+      if (dv) dv.textContent = st.room.widthCm + ' × ' + st.room.depthCm + ' cm (' + cur.met.floorM2.toFixed(2).replace('.', ',') + ' m²)';
+      const pr = root.querySelector('#ex6-price-val');
+      if (pr) { pr.textContent = C.formatEuro(cur.met.totalIncl) + ' / € 6.800'; pr.classList.toggle('over-budget', !cur.met.withinBudget); }
+      const s2p = root.querySelector('#ex6-s2-pill');
+      if (s2p) { s2p.textContent = '2. Plattegrond (' + cur.s2 + '/30 pt)'; s2p.classList.toggle('done', cur.s2 === 30); }
+    }
+
+    function render(focusSel) {
       const sc = computeScores();
-      ctx.setProgress(sc.total, 100);
-      const passedCert = sc.total >= 80;
+      const v = sc.v;
+      ctx.setProgress(sc.partsWorked, 5, 'delen');
+      if (ctx.setScore) ctx.setScore(sc.total, 100);
       const todayStr = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
       const logoSrc = window.COLLEGE_LOGO_SRC || '';
       const feat = C.getRoomFeatures('bakker', st.room.widthCm, st.room.depthCm);
 
-      // Stap 5 toont het EIGEN ingetekende ontwerp van de student (met fallback als tafel nog ontbreekt)
       const placedBoxes = st.room.items.map(it => C.getItemBox('bakker', it)).filter(Boolean);
       const inspBoxes = placedBoxes.length >= 2 ? placedBoxes : [
         C.getItemBox('bakker', { id: 'slaapbank', variantIdx: 0, x: 40, y: 200, rot: 0 }),
@@ -3054,59 +4221,70 @@ document.addEventListener('DOMContentLoaded', function () {
       const p1y = Math.round(diningForInsp.y + diningForInsp.h / 2);
       const p2x = Math.round(feat.radiator.x + feat.radiator.w / 2);
       const p2y = 58;
+      const p1Solved = v.inspP1.options.some(o => o.ok && o.id === st.insp.p1);
+      const p2Solved = v.inspP2.options.some(o => o.ok && o.id === st.insp.p2);
 
       root.innerHTML = `
         <div class="card non-cert-section">
           <div class="menu-meta">
             <span class="tag tag-casus">Oefening 6 · Afsluitende oefencasus (certificaat vanaf 80%)</span>
-            <span class="tag">${cfg.klantNaam}</span>
+            <span class="tag">${v.klantNaam}</span>
             <span class="tag">Budget: € 6.800 incl. btw (casuswaarde)</span>
           </div>
-          <h2>Afsluitende oefencasus — Stadsappartement dhr. K. Bakker</h2>
+          <h2>Afsluitende oefencasus — Stadsappartement ${v.shortName}</h2>
           ${C.guideStrip(
-            'Zelfstandige totaalcasus (B1-K1/K2/K3 + B1-K4-W1) met eigen maatwijziging en budget € 6.800.',
-            'Doorloop stap 1 t/m 5: wensen, ' + C.termChip('schaal', '1:50 plattegrond') + ', advies, ' + C.termChip('planning', 'planning') + ' en ' + C.termChip('opleverprotocol', 'oplevering') + '.',
-            'Vanaf 80% totaalscore wordt het printbare A4-oefencertificaat direct vrijgegeven.'
+            'Zelfstandige totaalproef zonder hints (B1-K1/K2/K3 + B1-K4-W1) met eigen maatwijziging en budget € 6.800.',
+            'Werk deel 1 t/m 5 uit met toetsenbord of muis (' + C.termChip('schaal', '1:50 plattegrond') + ', advies, ' + C.termChip('planning', 'planning') + ', ' + C.termChip('opleverprotocol', 'oplevering') + ') en lever in bij deel 6.',
+            'Voortgang en verdiende punten staan los van elkaar; vanaf 80 echte punten (na inleveren) ontgrendelt het A4-certificaat.'
           )}
 
-          <!-- Eén uniforme statusbalk (geen dubbele KPI-strip meer in stap 2!) -->
+          <div class="case-bar">
+            <div class="case-bar-group">
+              <span class="small"><strong>Proefvariant:</strong></span>
+              <button type="button" class="btn btn-xs ${st.variantKey === 'A' ? 'btn-active' : ''}" data-e6-var="A">Variant A · Dhr. K. Bakker</button>
+              <button type="button" class="btn btn-xs ${st.variantKey === 'B' ? 'btn-active' : ''}" data-e6-var="B">Variant B · Mw. N. El-Mansouri</button>
+            </div>
+            <span class="small muted">Zelfstandige toets · geen hints · wisselt bij <strong>Opnieuw</strong></span>
+          </div>
+
+          <!-- Gescheiden Voortgang vs. Werkelijk verdiende punten -->
           <div class="impact-strip" aria-live="polite">
             <div class="impact-metric">
-              <span class="impact-label">Huidige totaalscore oefencasus</span>
-              <span class="impact-value" id="ex6-score-val" style="color:${passedCert ? 'var(--ok-fg)' : 'var(--text-main)'};">${sc.total}% (grens: 80%)</span>
+              <span class="impact-label">Voortgang (bewerkt)</span>
+              <span class="impact-value" id="ex6-prog-val">${sc.partsWorked} / 5 delen bewerkt</span>
             </div>
             <div class="impact-metric">
-              <span class="impact-label">Kamermaat dhr. Bakker</span>
+              <span class="impact-label">Werkelijk verdiende punten</span>
+              <span class="impact-value" id="ex6-score-val" style="color:${sc.passedCert ? 'var(--ok-fg)' : 'var(--text-main)'};">${sc.total} / 100 (${sc.total}% · grens 80%)</span>
+            </div>
+            <div class="impact-metric">
+              <span class="impact-label">Actuele kamermaat</span>
               <span class="impact-value" id="ex6-dim-val">${st.room.widthCm} × ${st.room.depthCm} cm (${sc.met.floorM2.toFixed(2).replace('.', ',')} m²)</span>
             </div>
             <div class="impact-metric">
-              <span class="impact-label">Richtprijs incl. 21% btw (casuswaarde)</span>
+              <span class="impact-label">Richtprijs incl. btw (casuswaarde)</span>
               <span class="impact-value ${sc.met.withinBudget ? '' : 'over-budget'}" id="ex6-price-val">${C.formatEuro(sc.met.totalIncl)} / € 6.800</span>
-            </div>
-            <div class="impact-metric">
-              <span class="impact-label">Uitvoering & levertijd (casuswaarde)</span>
-              <span class="impact-value" id="ex6-plan-val">${sc.met.paintDays}d schilder · ${sc.met.floorDays}d vloer · lev. ${sc.met.maxLeadWeeks} wk</span>
             </div>
           </div>
 
           <div class="step-pills" role="tablist" aria-label="Onderdelen afsluitende oefencasus">
-            <button type="button" class="step-pill ${st.step === 1 ? 'current' : ''} ${sc.s1 === 20 ? 'done' : ''}" data-estep="1">1. Intake & maat (${sc.s1}/20)</button>
-            <button type="button" class="step-pill ${st.step === 2 ? 'current' : ''} ${sc.s2 === 30 ? 'done' : ''}" id="ex6-s2-pill" data-estep="2">2. Plattegrond (${sc.s2}/30)</button>
-            <button type="button" class="step-pill ${st.step === 3 ? 'current' : ''} ${sc.s3 === 20 ? 'done' : ''}" data-estep="3">3. Advies & trend (${sc.s3}/20)</button>
-            <button type="button" class="step-pill ${st.step === 4 ? 'current' : ''} ${sc.s4 === 15 ? 'done' : ''}" data-estep="4">4. Planning (${sc.s4}/15)</button>
-            <button type="button" class="step-pill ${st.step === 5 ? 'current' : ''} ${sc.s5 === 15 ? 'done' : ''}" data-estep="5">5. Oplevering (${sc.s5}/15)</button>
-            <button type="button" class="step-pill ${st.step === 6 ? 'current' : ''} ${passedCert && st.submitted ? 'done' : ''}" data-estep="6">6. Score & certificaat</button>
+            <button type="button" class="step-pill ${st.step === 1 ? 'current' : ''} ${sc.s1 === 20 ? 'done' : ''}" data-estep="1">1. Intake & maat (${sc.s1}/20 pt)</button>
+            <button type="button" class="step-pill ${st.step === 2 ? 'current' : ''} ${sc.s2 === 30 ? 'done' : ''}" id="ex6-s2-pill" data-estep="2">2. Plattegrond (${sc.s2}/30 pt)</button>
+            <button type="button" class="step-pill ${st.step === 3 ? 'current' : ''} ${sc.s3 === 20 ? 'done' : ''}" data-estep="3">3. Advies & trend (${sc.s3}/20 pt)</button>
+            <button type="button" class="step-pill ${st.step === 4 ? 'current' : ''} ${sc.s4 === 15 ? 'done' : ''}" data-estep="4">4. Planning (${sc.s4}/15 pt)</button>
+            <button type="button" class="step-pill ${st.step === 5 ? 'current' : ''} ${sc.s5 === 15 ? 'done' : ''}" data-estep="5">5. Oplevering (${sc.s5}/15 pt)</button>
+            <button type="button" class="step-pill ${st.step === 6 ? 'current' : ''} ${sc.passedCert && st.submitted ? 'done' : ''}" data-estep="6">6. Inleveren & certificaat</button>
           </div>
 
           ${st.feedback ? `
             <div class="feedback-box feedback-${st.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${st.feedback.type === 'ok' ? '✓' : (st.feedback.type === 'err' ? '⚠' : 'ℹ')}</span>
+              <span class="fb-icon">${st.feedback.type === 'ok' ? '✓' : (st.feedback.type === 'err' || st.feedback.type === 'warn' ? '⚠' : 'ℹ')}</span>
               <div>${st.feedback.text}</div>
             </div>` : ''}
 
           ${st.step === 1 ? `
-            <h3>Deel 1 (20%) — Klantwensen & maatwijziging dhr. K. Bakker</h3>
-            <p class="small muted" style="margin-top:0;">Selecteer de 4 kloppende woonwensen en verwerk het bericht over de verwijderde inbouwkast.</p>
+            <h3>Deel 1 (20 punten) — Klantwensen & zelf maatwijziging doorvoeren</h3>
+            <p class="small muted" style="margin-top:0;">Selecteer de 4 kloppende woonwensen en stel de nieuwe kamermaat zelf in met toetsenbord of knoppen.</p>
             <div class="choice-list" style="margin-bottom:12px;">
               ${bakkerWishes.map(w => `
                 <button type="button" class="choice-card ${st.wishes.has(w.id) ? 'selected' : ''}" data-bw="${w.id}">
@@ -3115,20 +4293,31 @@ document.addEventListener('DOMContentLoaded', function () {
               `).join('')}
             </div>
             <div class="card card-compact" style="background:var(--warn-bg);border-color:var(--warn-bd);">
-              <strong>Maatwijziging klant:</strong> "De oude inbouwkast van 40 cm diep is verwijderd! De kamerlengte wordt dus <strong>640 cm</strong> in plaats van 600 cm."
-              <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                <button type="button" class="btn btn-primary" id="ex6-apply-maat">Verwerk maatwijziging naar 640 × 380 cm</button>
-                <span class="small">${st.maatUpdated ? '✓ Verwerkt (' + st.room.widthCm + '×' + st.room.depthCm + ' cm) — prijs en planning zijn bijgewerkt.' : 'Nog op oude maat 600 × 380 cm.'}</span>
+              <strong>Maatwijziging opdrachtgever (${v.shortName}):</strong> ${v.maatMsg}
+              <div class="dim-controls" style="margin-top:10px;margin-bottom:0;background:#FFFFFF;">
+                <div class="dim-group">
+                  <label for="ex6-in-w">Lengte (cm):</label>
+                  <button type="button" class="btn btn-xs btn-icon" data-e6dim="w,-20" ${st.room.widthCm <= cfg.minWidthCm ? 'disabled' : ''} aria-label="Lengte 20 cm kleiner">−</button>
+                  <input type="number" id="ex6-in-w" data-e6dim-in="w" value="${st.room.widthCm}" min="${cfg.minWidthCm}" max="${cfg.maxWidthCm}" step="20" style="width:76px;min-height:36px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-weight:700;">
+                  <button type="button" class="btn btn-xs btn-icon" data-e6dim="w,20" ${st.room.widthCm >= cfg.maxWidthCm ? 'disabled' : ''} aria-label="Lengte 20 cm groter">+</button>
+                </div>
+                <div class="dim-group">
+                  <label for="ex6-in-d">Breedte (cm):</label>
+                  <button type="button" class="btn btn-xs btn-icon" data-e6dim="d,-20" ${st.room.depthCm <= cfg.minDepthCm ? 'disabled' : ''} aria-label="Breedte 20 cm kleiner">−</button>
+                  <input type="number" id="ex6-in-d" data-e6dim-in="d" value="${st.room.depthCm}" min="${cfg.minDepthCm}" max="${cfg.maxDepthCm}" step="20" style="width:76px;min-height:36px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-weight:700;">
+                  <button type="button" class="btn btn-xs btn-icon" data-e6dim="d,20" ${st.room.depthCm >= cfg.maxDepthCm ? 'disabled' : ''} aria-label="Breedte 20 cm groter">+</button>
+                </div>
               </div>
             </div>
-            <div style="margin-top:12px;">
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="ex6-check-s1">Controleer deel 1</button>
               <button type="button" class="btn" data-estep="2">Volgende stap: Bewerkbare plattegrond →</button>
             </div>
           ` : ''}
 
           ${st.step === 2 ? `
-            <h3>Deel 2 (30%) — Bewerkbare 1:50 plattegrond (dhr. Bakker)</h3>
-            <p class="small muted" style="margin-top:0;">Plaats alle verplichte functies zonder botsingen en binnen € 6.800 (casuswaarde). Jouw indeling wordt ook meegenomen naar stap 5 (opleverinspectie).</p>
+            <h3>Deel 2 (30 punten) — Bewerkbare 1:50 plattegrond (${v.shortName})</h3>
+            <p class="small muted" style="margin-top:0;">Elke kamermaat en meubelplaatsing is volledig met toetsenbord én muis bedienbaar (focus blijft behouden). Punten worden pas toegekend zodra je zelf inricht.</p>
             <div id="ex6-fp-slot"></div>
             <div style="margin-top:12px;">
               <button type="button" class="btn" data-estep="3">Volgende stap: Advies, trend & budget →</button>
@@ -3136,7 +4325,7 @@ document.addEventListener('DOMContentLoaded', function () {
           ` : ''}
 
           ${st.step === 3 ? `
-            <h3>Deel 3 (20%) — Trend, materialen, verlichting & budget (≤ € 6.800 incl. btw, casuswaarde)</h3>
+            <h3>Deel 3 (20 punten) — Trend, materialen, verlichting & budget (≤ € 6.800 incl. btw, casuswaarde)</h3>
             <div class="grid-2">
               <div>
                 <h4>Trendkeuze (B1-K4-W1)</h4>
@@ -3204,7 +4393,7 @@ document.addEventListener('DOMContentLoaded', function () {
           ` : ''}
 
           ${st.step === 4 ? `
-            <h3>Deel 4 (15%) — Werkplanning (uiterlijk oplevering week 6, casuswaarde)</h3>
+            <h3>Deel 4 (15 punten) — Werkplanning (uiterlijk oplevering week 6, casuswaarde)</h3>
             <p class="small muted" style="margin-top:0;">Oranje blokken (<strong>⚠</strong>) botsen met volgorde of levertijd (${sc.met.maxLeadWeeks} wk). Duur op basis van ${st.room.widthCm}×${st.room.depthCm} cm: schilder ${sc.met.paintDays}d, vloer ${sc.met.floorDays}d (casuswaarden).</p>
             ${[
               { key: 'order', name: '1. Bestellen meubels & vloer (lev. ' + sc.met.maxLeadWeeks + ' wk)' },
@@ -3228,8 +4417,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     }).join('')}
                   </div>
                   <div style="display:flex;gap:5px;">
-                    <button type="button" class="btn btn-xs btn-icon" data-e6wk="${t.key},-1" ${wk <= 1 ? 'disabled' : ''}>−</button>
-                    <button type="button" class="btn btn-xs btn-icon" data-e6wk="${t.key},1" ${wk >= 6 ? 'disabled' : ''}>+</button>
+                    <button type="button" class="btn btn-xs btn-icon" data-e6wk="${t.key},-1" ${wk <= 1 ? 'disabled' : ''} aria-label="${t.name} week eerder">−</button>
+                    <button type="button" class="btn btn-xs btn-icon" data-e6wk="${t.key},1" ${wk >= 6 ? 'disabled' : ''} aria-label="${t.name} week later">+</button>
                   </div>
                 </div>
               `;
@@ -3241,11 +4430,11 @@ document.addEventListener('DOMContentLoaded', function () {
           ` : ''}
 
           ${st.step === 5 ? `
-            <h3>Deel 5 (15%) — Opleverinspectie op jouw eigen ontwerp & onderhoudsadvies</h3>
-            <p class="small muted" style="margin-top:0;">De tekening toont jouw ingetekende kamer van dhr. Bakker (${st.room.widthCm}×${st.room.depthCm} cm) met 2 gemarkeerde controlepunten.</p>
+            <h3>Deel 5 (15 punten) — Opleverinspectie op jouw eigen ontwerp & onderhoudsadvies</h3>
+            <p class="small muted" style="margin-top:0;">De tekening toont jouw ingetekende kamer van ${v.shortName} (${st.room.widthCm}×${st.room.depthCm} cm) met 2 klikbare controlepunten.</p>
             <div class="grid-2">
               <div class="svg-stage">
-                <svg viewBox="0 0 ${st.room.widthCm} ${st.room.depthCm}" role="img" aria-label="Oplevering eigen ontwerp appartement dhr. Bakker">
+                <svg viewBox="0 0 ${st.room.widthCm} ${st.room.depthCm}" role="img" aria-label="Oplevering eigen ontwerp appartement ${v.shortName}">
                   ${C.renderSvgDefs('ex6insp', C.getFloorBlueprintTint(st.room.floorId))}
                   <rect x="0" y="0" width="${st.room.widthCm}" height="${st.room.depthCm}" fill="url(#ex6insp-planks)"/>
                   <rect x="0" y="0" width="${st.room.widthCm}" height="${st.room.depthCm}" fill="none" stroke="#36404D" stroke-width="8"/>
@@ -3255,77 +4444,85 @@ document.addEventListener('DOMContentLoaded', function () {
 
                   ${inspBoxes.map(b => `<g transform="translate(${b.x},${b.y})" filter="url(#ex6insp-shadow)">${C.renderFurnitureGraphic(b, C.getSofaFabricColor(st.room.fabricId))}</g>`).join('')}
 
-                  <!-- Getekend gebrek 1: krasspoor bij stoelpoot (ontbrekende viltglijder) -->
-                  <g opacity="${st.insp.p1 === 'fix' ? 0.2 : 1}">
+                  <g opacity="${p1Solved ? 0.2 : 1}">
                     <path d="M${p1x - 28},${p1y + 26} L${p1x - 10},${p1y + 38} M${p1x - 24},${p1y + 36} L${p1x - 8},${p1y + 30}" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round"/>
                   </g>
 
-                  <!-- Klikbare en toetsenbord-bereikbare inspectiepunten in technisch blauw / groen -->
                   <g class="e6-hs" data-e6hs="p1" transform="translate(${p1x}, ${p1y})" tabindex="0" role="button"
                      aria-label="Controlepunt 1: Eettafel en stoelpoot" style="cursor:pointer;">
-                    <circle r="${st.activeInsp === 'p1' ? 23 : 20}" fill="${st.insp.p1 === 'fix' ? '#166534' : '#1D4ED8'}" stroke="${st.activeInsp === 'p1' ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
-                    <text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${st.insp.p1 === 'fix' ? '✓' : '1'}</text>
+                    <circle r="${st.activeInsp === 'p1' ? 23 : 20}" fill="${p1Solved ? '#166534' : '#1D4ED8'}" stroke="${st.activeInsp === 'p1' ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
+                    <text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${p1Solved ? '✓' : '1'}</text>
                   </g>
                   <g class="e6-hs" data-e6hs="p2" transform="translate(${p2x}, ${p2y})" tabindex="0" role="button"
                      aria-label="Controlepunt 2: Radiator aan noordwand" style="cursor:pointer;">
-                    <circle r="${st.activeInsp === 'p2' ? 23 : 20}" fill="${st.insp.p2 === 'ok' ? '#166534' : '#1D4ED8'}" stroke="${st.activeInsp === 'p2' ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
-                    <text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${st.insp.p2 === 'ok' ? '✓' : '2'}</text>
+                    <circle r="${st.activeInsp === 'p2' ? 23 : 20}" fill="${p2Solved ? '#166534' : '#1D4ED8'}" stroke="${st.activeInsp === 'p2' ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
+                    <text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${p2Solved ? '✓' : '2'}</text>
                   </g>
                 </svg>
               </div>
               <div>
                 <div id="e6-card-p1" class="card card-compact ${st.activeInsp === 'p1' ? 'insp-card-focus' : ''}" style="background:#F8FAFC;margin-bottom:10px;">
-                  <strong>Punt 1 (Eettafel):</strong> Een poot van een eetkamerstoel mist een viltglijder en krast op de nieuwe vloer.
+                  <strong>${v.inspP1.title}</strong> ${v.inspP1.text}
                   <div class="choice-list" style="margin-top:6px;">
-                    <button type="button" class="choice-card ${st.insp.p1 === 'fix' ? 'selected' : ''}" data-e6insp="p1,fix"><span>Direct viltglijders monteren en punt op opleverlijst afvinken.</span></button>
-                    <button type="button" class="choice-card ${st.insp.p1 === 'skip' ? 'selected' : ''}" data-e6insp="p1,skip"><span>Laten zitten; de klant koopt later zelf viltjes.</span></button>
+                    ${v.inspP1.options.map(o => `
+                      <button type="button" class="choice-card ${st.insp.p1 === o.id ? 'selected' : ''}" data-e6insp="p1,${o.id}"><span>${o.label}</span></button>
+                    `).join('')}
                   </div>
                 </div>
                 <div id="e6-card-p2" class="card card-compact ${st.activeInsp === 'p2' ? 'insp-card-focus' : ''}" style="background:#F8FAFC;margin-bottom:10px;">
-                  <strong>Punt 2 (Radiator):</strong> Radiator aan noordwand is volledig vrij en netjes afgewerkt.
+                  <strong>${v.inspP2.title}</strong> ${v.inspP2.text}
                   <div class="choice-list" style="margin-top:6px;">
-                    <button type="button" class="choice-card ${st.insp.p2 === 'ok' ? 'selected' : ''}" data-e6insp="p2,ok"><span>Goedkeuren: uitgevoerd conform definitief ontwerp.</span></button>
-                    <button type="button" class="choice-card ${st.insp.p2 === 'redo' ? 'selected' : ''}" data-e6insp="p2,redo"><span>Afkeuren en radiator laten weghalen.</span></button>
+                    ${v.inspP2.options.map(o => `
+                      <button type="button" class="choice-card ${st.insp.p2 === o.id ? 'selected' : ''}" data-e6insp="p2,${o.id}"><span>${o.label}</span></button>
+                    `).join('')}
                   </div>
                 </div>
                 <div class="card card-compact" style="background:#F8FAFC;">
-                  <strong>Onderhoudsadvies (vloer + slaapbankstof):</strong>
+                  <strong>${v.care.title}</strong>
                   <div class="choice-list" style="margin-top:6px;">
-                    <button type="button" class="choice-card ${st.insp.care === 'ph' ? 'selected' : ''}" data-e6insp="care,ph"><span>pH-neutrale vloerreiniger (licht vochtig) + stof zacht uitzuigen en vlekken deppen.</span></button>
-                    <button type="button" class="choice-card ${st.insp.care === 'bleek' ? 'selected' : ''}" data-e6insp="care,bleek"><span>Kletsnat dweilen met bleek en meubelstof schrobben.</span></button>
+                    ${v.care.options.map(o => `
+                      <button type="button" class="choice-card ${st.insp.care === o.id ? 'selected' : ''}" data-e6insp="care,${o.id}"><span>${o.label}</span></button>
+                    `).join('')}
                   </div>
                 </div>
               </div>
             </div>
             <div style="margin-top:12px;">
-              <button type="button" class="btn btn-primary" id="ex6-finish">Bereken eindscore oefencasus</button>
+              <button type="button" class="btn btn-primary" id="ex6-finish">Lever oefencasus in & bereken eindscore</button>
             </div>
           ` : ''}
 
           ${st.step === 6 ? `
-            <h3>Deel 6 — Eindbeoordeling oefencasus</h3>
+            <h3>Deel 6 — Eindbeoordeling oefencasus (zonder hints)</h3>
+            <p class="small muted" style="margin-top:0;">Voortgang: <strong>${sc.partsWorked} / 5 delen bewerkt</strong> · Werkelijk verdiende punten: <strong>${sc.total} / 100</strong>.</p>
             <table class="data-table" style="margin-bottom:12px;">
-              <thead><tr><th>Onderdeel & werkproces</th><th class="num">Score</th><th>Status</th></tr></thead>
+              <thead><tr><th>Onderdeel & werkproces</th><th class="num">Verdiende punten</th><th>Status</th></tr></thead>
               <tbody>
-                <tr><td>1. Intake & maatwijziging (B1-K1-W2)</td><td class="num">${sc.s1} / 20%</td><td>${sc.s1 === 20 ? '✓ Volledig' : '⚠ Controleer wensen en maatwijziging 640 cm'}</td></tr>
-                <tr><td>2. Bewerkbare plattegrond 1:50 (B1-K2-W2)</td><td class="num">${sc.s2} / 30%</td><td>${sc.s2 === 30 ? '✓ Alle eisen akkoord' : '⚠ Los resterende plattegrondmeldingen op'}</td></tr>
-                <tr><td>3. Advies, trend, licht & budget (B1-K1-W3 / B1-K4-W1)</td><td class="num">${sc.s3} / 20%</td><td>${sc.s3 === 20 ? '✓ Samenhangend & binnen budget' : '⚠ Check trend, materialen, Kelvin en € 6.800 budget'}</td></tr>
-                <tr><td>4. Werkplanning (B1-K3-W1)</td><td class="num">${sc.s4} / 15%</td><td>${sc.s4 === 15 ? '✓ Conflictvrij ≤ week 6' : '⚠ Herstel oranje conflictblokken in planning'}</td></tr>
-                <tr><td>5. Oplevering & onderhoud (B1-K3-W2/W3)</td><td class="num">${sc.s5} / 15%</td><td>${sc.s5 === 15 ? '✓ Correct opgeleverd' : '⚠ Controleer opleverpunten en onderhoudsadvies'}</td></tr>
-                <tr class="total-row"><td>Totaalscore afsluitende oefencasus</td><td class="num">${sc.total}%</td><td>${passedCert ? '✓ Geslaagd (≥ 80%)' : '⚠ Nog onder 80% — verbeter onderdelen'}</td></tr>
+                <tr><td>1. Intake & maatwijziging (B1-K1-W2)</td><td class="num">${sc.s1} / 20 pt</td><td>${sc.s1 === 20 ? '✓ Volledig' : '⚠ Onvolledig — controleer wensen en nieuwe kamermaat'}</td></tr>
+                <tr><td>2. Bewerkbare plattegrond 1:50 (B1-K2-W2)</td><td class="num">${sc.s2} / 30 pt</td><td>${sc.s2 === 30 ? '✓ Alle eisen akkoord' : '⚠ Werk de 1:50 plattegrond verder uit zonder overlap'}</td></tr>
+                <tr><td>3. Advies, trend, licht & budget (B1-K1-W3 / B1-K4-W1)</td><td class="num">${sc.s3} / 20 pt</td><td>${sc.s3 === 20 ? '✓ Samenhangend & binnen budget' : '⚠ Controleer trend, materialen, Kelvin en € 6.800 budget'}</td></tr>
+                <tr><td>4. Werkplanning (B1-K3-W1)</td><td class="num">${sc.s4} / 15 pt</td><td>${sc.s4 === 15 ? '✓ Conflictvrij ≤ week 6' : '⚠ Herstel oranje conflictblokken op de tijdlijn'}</td></tr>
+                <tr><td>5. Oplevering & onderhoud (B1-K3-W2/W3)</td><td class="num">${sc.s5} / 15 pt</td><td>${sc.s5 === 15 ? '✓ Correct opgeleverd' : '⚠ Controleer opleverpunten en onderhoudsadvies'}</td></tr>
+                <tr class="total-row"><td>Totaal verdiende punten</td><td class="num">${sc.total} / 100 (${sc.total}%)</td><td>${sc.passedCert && st.submitted ? '✓ Geslaagd (≥ 80%)' : '⚠ Certificaat vergrendeld (< 80% of niet ingeleverd)'}</td></tr>
               </tbody>
             </table>
 
-            ${!passedCert ? `
+            ${!st.submitted ? `
+              <div style="margin-bottom:10px;">
+                <button type="button" class="btn btn-primary" id="ex6-finish">Beoordeel & lever oefencasus in</button>
+              </div>
+            ` : ''}
+
+            ${!(st.submitted && sc.passedCert) ? `
               <div class="feedback-box feedback-warn" role="status">
                 <span class="fb-icon">⚠</span>
-                <div><strong>Certificaat nog vergrendeld (${sc.total}% &lt; 80%):</strong> Werk de gemarkeerde verbeterpunten bij via de stappenknoppen hierboven of start opnieuw. Vanaf 80% komt het printbare oefencertificaat direct beschikbaar.</div>
+                <div><strong>Certificaat vergrendeld (${sc.total}% · grens 80%):</strong> ${!st.submitted ? 'Lever eerst de oefencasus in via de knop hierboven.' : 'Werk de gemarkeerde onderdelen bij via de stappenknoppen en lever opnieuw in. Pas vanaf 80 werkelijk verdiende punten komt het printbare oefencertificaat vrij.'}</div>
               </div>
             ` : ''}
           ` : ''}
         </div>
 
-        ${st.step === 6 && passedCert ? `
+        ${st.step === 6 && st.submitted && sc.passedCert ? `
           <section class="certificate-box" id="oefencertificaat" aria-label="Printbaar oefencertificaat">
             <div class="cert-header">
               <div class="logo-box" style="padding:4px 0;">
@@ -3346,7 +4543,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
             <p class="cert-print-name" id="cert-print-name-display">Student: ${st.studentName || '(Naam nog in te vullen)'}</p>
 
-            <p style="margin:8px 0;"><strong>Opdracht:</strong> Afsluitende oefencasus — Integraal interieurontwerp, kostenraming, werkplanning en oplevering voor fictieve opdrachtgever dhr. K. Bakker.</p>
+            <p style="margin:8px 0;"><strong>Opdracht:</strong> Afsluitende oefencasus — Integraal interieurontwerp, kostenraming, werkplanning en oplevering voor fictieve opdrachtgever ${v.shortName}.</p>
 
             <div class="cert-summary-grid">
               <div><span class="impact-label">Gekozen maat</span><strong>${st.room.widthCm}×${st.room.depthCm} cm (${sc.met.floorM2.toFixed(2).replace('.', ',')} m²)</strong></div>
@@ -3358,11 +4555,11 @@ document.addEventListener('DOMContentLoaded', function () {
             <table class="data-table" style="margin:10px 0;">
               <thead><tr><th>Werkprocesonderdeel</th><th class="num">Behaald</th></tr></thead>
               <tbody>
-                <tr><td>B1-K1-W2 · Intake, woonwensen & maatwijziging</td><td class="num">${sc.s1}% / 20%</td></tr>
-                <tr><td>B1-K2-W2 · Bewerkbare plattegrond op schaal 1:50</td><td class="num">${sc.s2}% / 30%</td></tr>
-                <tr><td>B1-K1-W3 & B1-K4-W1 · Materiaal-, trend-, licht- & budgetadvies</td><td class="num">${sc.s3}% / 20%</td></tr>
-                <tr><td>B1-K3-W1 · Conflictvrije werkplanning</td><td class="num">${sc.s4}% / 15%</td></tr>
-                <tr><td>B1-K3-W2 & W3 · Opleverinspectie & onderhoudsadvies</td><td class="num">${sc.s5}% / 15%</td></tr>
+                <tr><td>B1-K1-W2 · Intake, woonwensen & maatwijziging</td><td class="num">${sc.s1} / 20 pt</td></tr>
+                <tr><td>B1-K2-W2 · Bewerkbare plattegrond op schaal 1:50</td><td class="num">${sc.s2} / 30 pt</td></tr>
+                <tr><td>B1-K1-W3 & B1-K4-W1 · Materiaal-, trend-, licht- & budgetadvies</td><td class="num">${sc.s3} / 20 pt</td></tr>
+                <tr><td>B1-K3-W1 · Conflictvrije werkplanning</td><td class="num">${sc.s4} / 15 pt</td></tr>
+                <tr><td>B1-K3-W2 & W3 · Opleverinspectie & onderhoudsadvies</td><td class="num">${sc.s5} / 15 pt</td></tr>
                 <tr class="total-row"><td>Eindscore afsluitende oefencasus</td><td class="num">${sc.total}%</td></tr>
               </tbody>
             </table>
@@ -3380,6 +4577,14 @@ document.addEventListener('DOMContentLoaded', function () {
         ` : ''}
       `;
 
+      root.querySelectorAll('[data-e6-var]').forEach(b => {
+        b.addEventListener('click', () => {
+          st = createState(b.dataset.e6Var);
+          C.Sound.click();
+          render('[data-e6-var="' + st.variantKey + '"]');
+        });
+      });
+
       root.querySelectorAll('[data-estep]').forEach(b => {
         b.addEventListener('click', () => { st.step = parseInt(b.dataset.estep, 10); st.feedback = null; render(); });
       });
@@ -3388,18 +4593,58 @@ document.addEventListener('DOMContentLoaded', function () {
         b.addEventListener('click', () => {
           const id = b.dataset.bw;
           if (st.wishes.has(id)) st.wishes.delete(id); else st.wishes.add(id);
-          C.Sound.click(); render();
+          st.touched.s1 = true;
+          st.submitted = false;
+          C.Sound.click(); render('[data-bw="' + id + '"]');
         });
       });
 
-      const maatBtn = root.querySelector('#ex6-apply-maat');
-      if (maatBtn) {
-        maatBtn.addEventListener('click', () => {
-          st.room.widthCm = 640;
-          st.maatUpdated = true;
-          C.Sound.ok();
-          st.feedback = { type: 'ok', text: 'Maatwijziging verwerkt: kamerlengte is nu 640 cm (24,32 m²). Plattegrond, vloer-/wandprijs en werkplanning zijn automatisch bijgewerkt.' };
-          render();
+      root.querySelectorAll('[data-e6dim]').forEach(b => {
+        b.addEventListener('click', () => {
+          const [ax, dStr] = b.dataset.e6dim.split(',');
+          const dl = parseInt(dStr, 10);
+          if (ax === 'w') st.room.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, st.room.widthCm + dl));
+          else st.room.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, st.room.depthCm + dl));
+          st.touched.s1 = true;
+          st.submitted = false;
+          C.Sound.click();
+          render('[data-e6dim="' + b.dataset.e6dim + '"]');
+        });
+      });
+
+      root.querySelectorAll('[data-e6dim-in]').forEach(inp => {
+        const ax = inp.dataset.e6dimIn;
+        const applyVal = () => {
+          const n = parseInt(inp.value, 10);
+          if (isNaN(n)) return;
+          const snapped = Math.round(n / 20) * 20;
+          if (ax === 'w') st.room.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, snapped));
+          else st.room.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, snapped));
+          st.touched.s1 = true;
+          st.submitted = false;
+          C.Sound.click();
+          render('[data-e6dim-in="' + ax + '"]');
+        };
+        inp.addEventListener('change', applyVal);
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyVal(); } });
+      });
+
+      const chkS1 = root.querySelector('#ex6-check-s1');
+      if (chkS1) {
+        chkS1.addEventListener('click', () => {
+          st.touched.s1 = true;
+          const cur = computeScores();
+          if (!cur.wOk) {
+            ctx.addMistake(); C.Sound.err();
+            st.feedback = { type: 'err', text: '<strong>Woonwensen nog niet kloppend:</strong> Controleer of alle 4 functionele wensen zijn geselecteerd en niet-passende opties uit staan.' };
+          } else if (!cur.mOk) {
+            ctx.addMistake(); C.Sound.err();
+            st.feedback = { type: 'err', text: '<strong>Kamermaat klopt nog niet met de wijziging:</strong> De ingestelde maat (' + st.room.widthCm + ' × ' + st.room.depthCm + ' cm) wijkt af van de opgegeven ruimtewinst. Reken lengte en breedte na en pas de maat aan.' };
+          } else {
+            C.Sound.ok();
+            st.feedback = { type: 'ok', text: '<strong>Deel 1 akkoord (20/20 pt)!</strong> Woonwensen en nieuwe kamermaat (' + st.room.widthCm + ' × ' + st.room.depthCm + ' cm) werken nu door in plattegrond, prijs en planning.' };
+          }
+          render('#ex6-check-s1');
         });
       }
 
@@ -3411,60 +4656,67 @@ document.addEventListener('DOMContentLoaded', function () {
             caseKey: 'bakker',
             state: st.room,
             allowDimEdit: true,
-            showMetricsStrip: false, // voorkomt dubbele KPI-balk!
+            showMetricsStrip: false,
             onChange() {
-              const cur = computeScores();
-              ctx.setProgress(cur.total, 100);
-              const sv = root.querySelector('#ex6-score-val');
-              if (sv) { sv.textContent = cur.total + '% (grens: 80%)'; sv.style.color = cur.total >= 80 ? 'var(--ok-fg)' : 'var(--text-main)'; }
-              const dv = root.querySelector('#ex6-dim-val');
-              if (dv) dv.textContent = st.room.widthCm + ' × ' + st.room.depthCm + ' cm (' + cur.met.floorM2.toFixed(2).replace('.', ',') + ' m²)';
-              const pv = root.querySelector('#ex6-price-val');
-              if (pv) { pv.textContent = C.formatEuro(cur.met.totalIncl) + ' / € 6.800'; pv.classList.toggle('over-budget', !cur.met.withinBudget); }
-              const plv = root.querySelector('#ex6-plan-val');
-              if (plv) plv.textContent = cur.met.paintDays + 'd schilder · ' + cur.met.floorDays + 'd vloer · lev. ' + cur.met.maxLeadWeeks + ' wk';
-              const s2p = root.querySelector('#ex6-s2-pill');
-              if (s2p) { s2p.textContent = '2. Plattegrond (' + cur.s2 + '/30)'; s2p.classList.toggle('done', cur.s2 === 30); }
+              st.touched.s2 = true;
+              st.submitted = false;
+              syncTopMetrics(computeScores());
             }
           });
         }
       }
 
       root.querySelectorAll('[data-e6pick]').forEach(b => {
-        b.addEventListener('click', () => { st[b.dataset.e6pick] = b.dataset.val; C.Sound.click(); render(); });
+        b.addEventListener('click', () => {
+          st[b.dataset.e6pick] = b.dataset.val;
+          st.touched.s3 = true;
+          st.submitted = false;
+          C.Sound.click(); render('[data-e6pick="' + b.dataset.e6pick + '"][data-val="' + b.dataset.val + '"]');
+        });
       });
       root.querySelectorAll('[data-e6room]').forEach(b => {
-        b.addEventListener('click', () => { st.room[b.dataset.e6room] = b.dataset.val; C.Sound.click(); render(); });
+        b.addEventListener('click', () => {
+          st.room[b.dataset.e6room] = b.dataset.val;
+          st.touched.s3 = true;
+          st.submitted = false;
+          C.Sound.click(); render('[data-e6room="' + b.dataset.e6room + '"][data-val="' + b.dataset.val + '"]');
+        });
       });
       root.querySelectorAll('[data-e6light]').forEach(b => {
         b.addEventListener('click', () => {
           const [z, k] = b.dataset.e6light.split(',');
-          st.light[z] = parseInt(k, 10); C.Sound.click(); render();
+          st.light[z] = parseInt(k, 10);
+          st.touched.s3 = true;
+          st.submitted = false;
+          C.Sound.click(); render('[data-e6light="' + b.dataset.e6light + '"]');
         });
       });
       root.querySelectorAll('[data-e6wk]').forEach(b => {
         b.addEventListener('click', () => {
           const [k, d] = b.dataset.e6wk.split(',');
-          st.weeks[k] = Math.max(1, Math.min(6, st.weeks[k] + parseInt(d, 10))); C.Sound.click(); render();
+          st.weeks[k] = Math.max(1, Math.min(6, st.weeks[k] + parseInt(d, 10)));
+          st.touched.s4 = true;
+          st.submitted = false;
+          C.Sound.click(); render('[data-e6wk="' + b.dataset.e6wk + '"]');
         });
       });
       root.querySelectorAll('[data-e6hs]').forEach(el => {
         const activate = () => {
           st.activeInsp = el.dataset.e6hs;
           C.Sound.click();
-          render();
-          const card = root.querySelector('#e6-card-' + st.activeInsp + ' button');
-          if (card) card.focus();
+          render('#e6-card-' + st.activeInsp + ' button');
         };
         el.addEventListener('click', activate);
         el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
       });
       root.querySelectorAll('[data-e6insp]').forEach(b => {
         b.addEventListener('click', () => {
-          const [k, v] = b.dataset.e6insp.split(',');
-          st.insp[k] = v;
+          const [k, val] = b.dataset.e6insp.split(',');
+          st.insp[k] = val;
+          st.touched.s5 = true;
+          st.submitted = false;
           if (k === 'p1' || k === 'p2') st.activeInsp = k;
-          C.Sound.click(); render();
+          C.Sound.click(); render('[data-e6insp="' + b.dataset.e6insp + '"]');
         });
       });
 
@@ -3475,12 +4727,12 @@ document.addEventListener('DOMContentLoaded', function () {
           st.step = 6;
           const cur = computeScores();
           ctx.shared.examScore = cur.total;
-          if (cur.total >= 80) {
+          if (cur.passedCert) {
             ctx.shared.completed[6] = true; C.Sound.ok();
             st.feedback = { type: 'ok', text: '<strong>Oefencasus behaald met ' + cur.total + '%!</strong> Vul je naam in op het oefencertificaat en kies Printen / Opslaan als PDF.' };
           } else {
             ctx.addMistake(); C.Sound.err();
-            st.feedback = { type: 'err', text: '<strong>Score ' + cur.total + '% (nog onder 80%):</strong> Bekijk de verbeterpunten hieronder en pas de betreffende onderdelen aan.' };
+            st.feedback = { type: 'err', text: '<strong>Score ' + cur.total + '% (onder de grens van 80%):</strong> Bekijk het puntenoverzicht hieronder, herstel de openstaande onderdelen en lever opnieuw in.' };
           }
           ctx.save(); render();
         });
@@ -3500,9 +4752,7 @@ document.addEventListener('DOMContentLoaded', function () {
         printBtn.addEventListener('click', () => {
           if (!st.studentName.trim()) {
             st.feedback = { type: 'err', text: 'Vul eerst je naam in op het oefencertificaat voordat je afdrukt of opslaat als PDF.' };
-            render();
-            const inp = root.querySelector('#cert-student-name');
-            if (inp) inp.focus();
+            render('#cert-student-name');
             return;
           }
           document.body.classList.add('printing-cert');
@@ -3510,12 +4760,22 @@ document.addEventListener('DOMContentLoaded', function () {
           setTimeout(() => document.body.classList.remove('printing-cert'), 500);
         });
       }
+
+      if (focusSel) {
+        let ref = root.querySelector(focusSel);
+        if (ref && ref.disabled && ref.parentElement) {
+          ref = ref.parentElement.querySelector('button:not(:disabled), input:not(:disabled)') || ref;
+        }
+        if (ref && !ref.disabled && ref.focus) ref.focus({ preventScroll: true });
+      }
     }
 
     render();
     return {
       reset() {
-        st = createBakkerState();
+        replayCount += 1;
+        const nextVar = replayCount % 2 === 1 ? 'B' : 'A';
+        st = createState(nextVar);
         ctx.shared.completed[6] = false;
         ctx.shared.examScore = null;
         ctx.save(); render();
@@ -3589,6 +4849,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const stage = document.getElementById('app-stage');
     const progPill = document.getElementById('stat-progress');
+    const scorePill = document.getElementById('stat-score');
     const errPill = document.getElementById('stat-errors');
     const soundBtn = document.getElementById('btn-sound');
     const resetBtn = document.getElementById('btn-reset');
@@ -3604,10 +4865,22 @@ document.addEventListener('DOMContentLoaded', function () {
       errPill.classList.toggle('errors-nonzero', mistakes > 0);
     }
 
-    function setProgress(cur, max) {
+    function setProgress(cur, max, unitLabel) {
       if (!progPill) return;
-      if (max === 100) progPill.textContent = 'Score: ' + cur + '%';
+      if (unitLabel) progPill.textContent = 'Voortgang: ' + cur + ' / ' + max + ' ' + unitLabel;
+      else if (max === 100) progPill.textContent = 'Score: ' + cur + '%';
       else progPill.textContent = 'Voortgang: ' + cur + ' / ' + max;
+    }
+
+    function setScore(earned, max) {
+      if (!scorePill) return;
+      if (earned === null || earned === undefined) {
+        scorePill.style.display = 'none';
+        return;
+      }
+      scorePill.style.display = 'inline-flex';
+      scorePill.textContent = 'Punten: ' + earned + ' / ' + (max || 100);
+      scorePill.classList.toggle('score-pass', earned >= 80);
     }
 
     if (soundBtn) {
@@ -3648,6 +4921,7 @@ document.addEventListener('DOMContentLoaded', function () {
       currentExId = id;
       mistakes = 0;
       updateMistakeUI();
+      setScore(null);
       if (backBtn) backBtn.style.display = mode === 'suite' ? 'inline-flex' : 'none';
 
       const mounter = getMounter(id);
@@ -3658,6 +4932,7 @@ document.addEventListener('DOMContentLoaded', function () {
         canNavigate: mode === 'suite',
         save() { C.saveSharedState(shared); },
         setProgress,
+        setScore,
         addMistake() { mistakes += 1; updateMistakeUI(); },
         goTo(nextId) { if (mode === 'suite') openExercise(nextId); }
       });
@@ -3669,6 +4944,7 @@ document.addEventListener('DOMContentLoaded', function () {
       currentController = null;
       mistakes = 0;
       updateMistakeUI();
+      setScore(null);
       if (backBtn) backBtn.style.display = 'none';
 
       const doneTotal = Object.values(shared.completed).filter(Boolean).length;

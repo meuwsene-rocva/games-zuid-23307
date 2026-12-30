@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Oefening 1 · Intake, inmeten & budgetkader · MBO College Zuid</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ED1A3B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='700' fill='%23FFF' font-family='Arial'%3EZ%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
 :root {
   --brand-primary: #E4002B;
@@ -44,7 +41,7 @@ html, body {
   padding: 0;
   background: var(--bg-page);
   color: var(--text-main);
-  font-family: 'Figtree', Helvetica, Arial, sans-serif;
+  font-family: 'Figtree', 'Helvetica Neue', Helvetica, Arial, system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -838,6 +835,132 @@ kbd {
   font-weight: 700;
 }
 
+.gantt-track-7 {
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.gantt-cell.promise-cell {
+  background: #EFF6FF;
+  border: 1.5px dashed var(--tech-blue);
+  color: var(--tech-blue-dark);
+  font-weight: 600;
+}
+
+.gantt-cell.delay-span {
+  background: var(--warn-bg);
+  border: 1px dashed var(--warn-bd);
+  color: var(--warn-fg);
+  font-weight: 600;
+}
+
+.gantt-cell.locked-bar {
+  background: #475569;
+  border: 1px solid #334155;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.case-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+}
+
+.case-bar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.hint-panel {
+  padding: 9px 12px;
+  margin: 0 0 10px;
+  border-radius: 8px;
+  background: var(--tech-blue-bg);
+  border: 1px solid var(--tech-blue-bd);
+  color: var(--tech-blue-dark);
+  font-size: 0.85rem;
+}
+
+.promise-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tech-blue-bd);
+  background: #F8FBFF;
+}
+
+.promise-banner.shifted {
+  border-color: var(--warn-bd);
+  background: var(--warn-bg);
+}
+
+.stat-pill.score-pass {
+  background: var(--ok-bg);
+  border-color: var(--ok-bd);
+  color: var(--ok-fg);
+}
+
+.tool-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+}
+
+.fault-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  margin-bottom: 6px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.fault-row.is-picked { border-color: var(--tech-blue); background: var(--tech-blue-bg); }
+.fault-row.is-fixed { border-color: var(--ok-bd); background: var(--ok-bg); }
+.fault-row.is-warn { border-color: var(--err-bd); background: var(--err-bg); }
+
+.budget-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+  margin: 6px 0 4px;
+}
+
+.budget-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tech-blue);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.budget-bar-fill.over { background: #C2410C; }
+.budget-bar-fill.ok { background: var(--ok-fg); }
+
 /* Modal / Vaktermen */
 .modal-backdrop {
   position: fixed;
@@ -1073,6 +1196,7 @@ body.is-embed .dim-controls { padding: 5px 9px; margin-bottom: 8px; }
       <div class="header-controls">
         
         <span class="stat-pill" id="stat-progress" aria-live="polite">Voortgang: 0 / 0</span>
+        <span class="stat-pill" id="stat-score" style="display:none;" aria-live="polite">Punten: 0 / 100</span>
         <span class="stat-pill" id="stat-errors" aria-live="polite">Fouten: 0</span>
         <button type="button" class="btn btn-sm" id="btn-glossary"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Vaktermen</span></button>
         <button type="button" class="btn btn-sm" id="btn-sound" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span>Geluid: Aan</span></button>
@@ -1839,84 +1963,148 @@ document.addEventListener('DOMContentLoaded', function () {
     let dragState = null;
 
     function snap10(v) { return Math.round(v / 10) * 10; }
+    function snap20(v) { return Math.round(v / 20) * 20; }
 
-    function moveSelected(dx, dy) {
+    function boxesCollide(a, b, pad) {
+      const p = pad || 0;
+      return a.x < b.x + b.w + p && a.x + a.w + p > b.x && a.y < b.y + b.h + p && a.y + a.h + p > b.y;
+    }
+
+    function findFreeSpot(cat, v) {
+      const feat = getRoomFeatures(caseKey, state.widthCm, state.depthCm);
+      const existing = state.items.map(it => getItemBox(caseKey, it)).filter(b => b && !b.isCeiling);
+      const doorZone = { x: feat.door.x - 10, y: 0, w: feat.door.swingR + 20, h: feat.door.swingR + 10 };
+      const radZone = { x: feat.radiator.x - 10, y: 0, w: feat.radiator.w + 20, h: feat.radiator.zoneD + 10 };
+      const maxX = Math.max(0, state.widthCm - v.w);
+      const maxY = Math.max(0, state.depthCm - v.h);
+
+      let best = null;
+      let bestScore = Infinity;
+      for (let y = 10; y <= maxY - 10; y += 20) {
+        for (let x = 10; x <= maxX - 10; x += 20) {
+          const cand = { x, y, w: v.w, h: v.h };
+          if (boxesCollide(cand, doorZone, 0) || boxesCollide(cand, radZone, 0)) continue;
+          if (existing.some(ex => boxesCollide(cand, ex, 10))) continue;
+          // Prefer natural functional zone per role
+          let score = 0;
+          if (cat.role === 'werk') score = Math.abs((y + v.h) - (state.depthCm - 15)) * 2 + Math.abs(x - (state.widthCm - v.w - 30));
+          else if (cat.role === 'opberg') score = y * 3 + Math.abs(x - Math.round(state.widthCm * 0.34));
+          else if (cat.role === 'eet') score = Math.abs(x - Math.round(state.widthCm * 0.62)) + Math.abs(y - 110);
+          else score = Math.abs(x - 40) + Math.abs(y - Math.round(state.depthCm * 0.52));
+          if (score < bestScore) { bestScore = score; best = { x, y }; }
+        }
+      }
+      if (best) return best;
+      return {
+        x: snap10(Math.max(10, Math.min(maxX, Math.round(state.widthCm / 2 - v.w / 2)))),
+        y: snap10(Math.max(100, Math.min(maxY, Math.round(state.depthCm / 2 - v.h / 2))))
+      };
+    }
+
+    function clampAllItemsInsideRoom() {
+      state.items.forEach(item => {
+        const box = getItemBox(caseKey, item);
+        if (!box) return;
+        item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x)));
+        item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y)));
+      });
+    }
+
+    function moveSelected(dx, dy, focusSel) {
       const item = state.items.find(i => i.id === selectedId);
       if (!item) return;
       const box = getItemBox(caseKey, item);
-      item.x = Math.max(-20, Math.min(state.widthCm - box.w + 20, snap10(item.x + dx)));
-      item.y = Math.max(-20, Math.min(state.depthCm - box.h + 20, snap10(item.y + dy)));
+      item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x + dx)));
+      item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y + dy)));
       Sound.click();
-      render();
+      render(focusSel || `.fp-item[data-id="${item.id}"]`);
       onChange(getValidation());
     }
 
-    function rotateSelected() {
+    function rotateSelected(focusSel) {
       const item = state.items.find(i => i.id === selectedId);
       if (!item) return;
       item.rot = (item.rot + 90) % 360;
       const box = getItemBox(caseKey, item);
-      item.x = Math.max(0, Math.min(state.widthCm - box.w, snap10(item.x)));
-      item.y = Math.max(0, Math.min(state.depthCm - box.h, snap10(item.y)));
+      item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x)));
+      item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y)));
       Sound.click();
-      render();
+      render(focusSel || `.fp-item[data-id="${item.id}"]`);
       onChange(getValidation());
     }
 
-    function cycleVariant(itemId) {
+    function cycleVariant(itemId, focusSel) {
       const item = state.items.find(i => i.id === itemId);
       const cat = cfg.catalog.find(c => c.id === itemId);
       if (!item || !cat || cat.variants.length < 2) return;
       item.variantIdx = (item.variantIdx + 1) % cat.variants.length;
       const box = getItemBox(caseKey, item);
-      item.x = Math.max(0, Math.min(state.widthCm - box.w, snap10(item.x)));
-      item.y = Math.max(0, Math.min(state.depthCm - box.h, snap10(item.y)));
+      item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x)));
+      item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y)));
       Sound.click();
-      render();
+      render(focusSel || `.fp-item[data-id="${item.id}"]`);
       onChange(getValidation());
     }
 
-    function addCatalogItem(catId, variantIdx) {
+    function addCatalogItem(catId, variantIdx, focusSel) {
       const existing = state.items.find(i => i.id === catId);
+      const cat = cfg.catalog.find(c => c.id === catId);
+      const vIdx = typeof variantIdx === 'number' ? variantIdx : 0;
       if (existing) {
         if (typeof variantIdx === 'number') existing.variantIdx = variantIdx;
         selectedId = catId;
+        clampAllItemsInsideRoom();
       } else {
-        const cat = cfg.catalog.find(c => c.id === catId);
-        const vIdx = typeof variantIdx === 'number' ? variantIdx : 0;
         const v = cat.variants[vIdx];
-        let sx = snap10(Math.min(state.widthCm - v.w - 20, Math.max(20, state.widthCm / 2 - v.w / 2)));
-        let sy = snap10(Math.min(state.depthCm - v.h - 20, Math.max(110, state.depthCm / 2 - v.h / 2)));
+        let sx, sy;
         if (cat.isCeiling) {
           const dining = state.items.find(i => i.id === 'tafel' || i.id === 'eettafel4');
           if (dining) {
             const db = getItemBox(caseKey, dining);
-            sx = snap10(db.x + db.w / 2 - v.w / 2);
-            sy = snap10(db.y + db.h / 2 - v.h / 2);
+            sx = snap10(Math.max(0, Math.min(state.widthCm - v.w, db.x + db.w / 2 - v.w / 2)));
+            sy = snap10(Math.max(0, Math.min(state.depthCm - v.h, db.y + db.h / 2 - v.h / 2)));
+          } else {
+            const pt = findFreeSpot(cat, v);
+            sx = pt.x; sy = pt.y;
           }
+        } else {
+          const pt = findFreeSpot(cat, v);
+          sx = pt.x; sy = pt.y;
         }
         state.items.push({ id: catId, variantIdx: vIdx, x: sx, y: sy, rot: 0 });
         selectedId = catId;
       }
       Sound.click();
-      render();
+      render(focusSel || `[data-add="${catId}"][data-vidx="${vIdx}"]`);
       onChange(getValidation());
     }
 
-    function removeSelected() {
+    function removeSelected(focusSel) {
       if (!selectedId) return;
       state.items = state.items.filter(i => i.id !== selectedId);
       selectedId = state.items[0] ? state.items[0].id : null;
       Sound.click();
-      render();
+      render(focusSel || (selectedId ? `.fp-item[data-id="${selectedId}"]` : '[data-action="toggle-walkway"]'));
       onChange(getValidation());
     }
 
-    function changeDim(axis, delta) {
+    function setDimValue(axis, newVal, focusSel) {
+      const n = parseInt(newVal, 10);
+      if (isNaN(n)) return;
+      if (axis === 'w') state.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, snap20(n)));
+      else state.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, snap20(n)));
+      clampAllItemsInsideRoom();
+      Sound.click();
+      render(focusSel);
+      onChange(getValidation());
+    }
+
+    function changeDim(axis, delta, focusSel) {
       if (axis === 'w') state.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, state.widthCm + delta));
       else state.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, state.depthCm + delta));
+      clampAllItemsInsideRoom();
       Sound.click();
-      render();
+      render(focusSel || `[data-dim="${axis}"][data-delta="${delta}"]`);
       onChange(getValidation());
     }
 
@@ -1924,13 +2112,13 @@ document.addEventListener('DOMContentLoaded', function () {
       return validateFloorPlan(caseKey, state.widthCm, state.depthCm, state.items, state);
     }
 
-    function render() {
+    function render(focusSel) {
       const val = getValidation();
       const feat = val.feat;
       const m = val.metrics;
       const pad = 56;
       const vbW = state.widthCm + pad * 2;
-      const vbH = state.depthCm + pad * 2 + 12;
+      const vbH = state.depthCm + pad * 2 + 16;
       const selItem = state.items.find(i => i.id === selectedId);
       const selBox = selItem ? getItemBox(caseKey, selItem) : null;
       const selCat = selItem ? cfg.catalog.find(c => c.id === selItem.id) : null;
@@ -1962,19 +2150,22 @@ document.addEventListener('DOMContentLoaded', function () {
         .sort((a, b) => (a.isCeiling ? 1 : 0) - (b.isCeiling ? 1 : 0));
 
       const floorTint = getFloorBlueprintTint(state.floorId);
-      const sofaColor = caseKey === 'devries' ? getSofaFabricColor(state.fabricId) : null;
+      const sofaColor = getSofaFabricColor(state.fabricId);
 
       const itemsSvg = ordered.map(box => {
         const isSel = box.id === selectedId;
         const hasErr = !!(val.itemErrors[box.id] && val.itemErrors[box.id].length);
         const outline = hasErr ? '#C2410C' : (isSel ? '#1D4ED8' : 'none');
-        const labelShort = box.variant.name.split(' ')[0];
+        const labelShort = box.isCeiling ? 'Lamp' : box.variant.name.split(' ')[0];
         const rotNorm = ((box.rot || 0) % 360 + 360) % 360;
         const arm = Math.min(box.variant.w, box.variant.h) * 0.50;
         let labelY = box.h / 2 - 2;
         if (box.variant.shape === 'lsofa') {
           labelY = (rotNorm === 0 || rotNorm === 90) ? Math.round(arm * 0.54) : Math.round(box.h - arm * 0.46);
         }
+        const lw = Math.min(76, Math.max(42, box.w - 4));
+        const narrow = lw < 62;
+        const displayLabel = box.isCeiling ? 'Lamp' : (narrow ? labelShort.slice(0, 7) : labelShort);
         return `
           <g class="fp-item" data-id="${box.id}" transform="translate(${box.x}, ${box.y})"
              tabindex="0" role="button" filter="url(#${pfx}-shadow)"
@@ -1983,9 +2174,9 @@ document.addEventListener('DOMContentLoaded', function () {
             ${renderFurnitureGraphic(box, sofaColor)}
             ${hasErr ? `<rect x="0" y="0" width="${box.w}" height="${box.h}" rx="5" fill="url(#${pfx}-errhatch)" pointer-events="none"/>` : ''}
             ${outline !== 'none' ? `<rect class="${hasErr ? 'svg-conflict-ring' : ''}" x="-3" y="-3" width="${box.w + 6}" height="${box.h + 6}" rx="7" fill="none" stroke="${outline}" stroke-width="${isSel ? 4 : 3}" stroke-dasharray="${hasErr ? '8 4' : 'none'}"/>` : ''}
-            <rect x="${box.w / 2 - 38}" y="${labelY - 13}" width="76" height="32" rx="4" fill="rgba(255,255,255,0.84)" pointer-events="none"/>
-            <text x="${box.w / 2}" y="${labelY}" text-anchor="middle" font-size="14" font-weight="700" fill="${box.isCeiling ? '#78350F' : '#1E293B'}" pointer-events="none">${labelShort}</text>
-            <text x="${box.w / 2}" y="${labelY + 14}" text-anchor="middle" font-size="11.5" fill="#334155" pointer-events="none">${box.w}×${box.h}</text>
+            <rect x="${box.w / 2 - lw / 2}" y="${labelY - 12}" width="${lw}" height="28" rx="4" fill="rgba(255,255,255,0.9)" pointer-events="none"/>
+            <text x="${box.w / 2}" y="${labelY}" text-anchor="middle" font-size="${narrow ? 10 : 13}" font-weight="700" fill="${box.isCeiling ? '#78350F' : '#1E293B'}" pointer-events="none">${displayLabel}</text>
+            <text x="${box.w / 2}" y="${labelY + 12}" text-anchor="middle" font-size="${narrow ? 9 : 11}" fill="#334155" pointer-events="none">${box.w}×${box.h}</text>
             ${hasErr ? `<g transform="translate(${box.w - 10}, -6)" pointer-events="none"><circle r="12" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"/><text y="4" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">!</text></g>` : ''}
           </g>
         `;
@@ -2012,15 +2203,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         ${allowDimEdit ? `
         <div class="dim-controls">
-          <span class="small"><strong>Maatwijziging testen</strong> (werkt door in plattegrond, prijs & planning):</span>
+          <span class="small"><strong>Kamermaat (toetsenbord & klik):</strong></span>
           <div class="dim-group">
-            <span>Lengte: ${(state.widthCm / 100).toFixed(2).replace('.', ',')} m</span>
+            <label for="fp-dim-w-${caseKey}">Lengte (cm):</label>
             <button type="button" class="btn btn-xs btn-icon" data-dim="w" data-delta="-20" aria-label="Lengte 20 cm kleiner">−</button>
+            <input type="number" id="fp-dim-w-${caseKey}" data-dim-input="w" value="${state.widthCm}" min="${cfg.minWidthCm}" max="${cfg.maxWidthCm}" step="20" aria-label="Kamerlengte in centimeter" style="width:74px;min-height:34px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-weight:700;">
             <button type="button" class="btn btn-xs btn-icon" data-dim="w" data-delta="20" aria-label="Lengte 20 cm groter">+</button>
           </div>
           <div class="dim-group">
-            <span>Breedte: ${(state.depthCm / 100).toFixed(2).replace('.', ',')} m</span>
+            <label for="fp-dim-d-${caseKey}">Breedte (cm):</label>
             <button type="button" class="btn btn-xs btn-icon" data-dim="d" data-delta="-20" aria-label="Breedte 20 cm kleiner">−</button>
+            <input type="number" id="fp-dim-d-${caseKey}" data-dim-input="d" value="${state.depthCm}" min="${cfg.minDepthCm}" max="${cfg.maxDepthCm}" step="20" aria-label="Kamerbreedte in centimeter" style="width:74px;min-height:34px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-weight:700;">
             <button type="button" class="btn btn-xs btn-icon" data-dim="d" data-delta="20" aria-label="Breedte 20 cm groter">+</button>
           </div>
         </div>` : ''}
@@ -2044,25 +2237,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 <rect x="0" y="0" width="${state.widthCm}" height="${state.depthCm}" fill="none" stroke="#36404D" stroke-width="10"/>
                 <line x1="${feat.window.x1}" y1="${state.depthCm}" x2="${feat.window.x2}" y2="${state.depthCm}" stroke="#0284C7" stroke-width="10"/>
                 <line x1="${feat.window.x1 + 4}" y1="${state.depthCm}" x2="${feat.window.x2 - 4}" y2="${state.depthCm}" stroke="#E0F2FE" stroke-width="3"/>
-                <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${state.depthCm + 28}" text-anchor="middle" font-size="14" font-weight="700" fill="#0369A1">Raamwand · ${cfg.windowSide}</text>
+                <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${state.depthCm + 26}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0369A1">Raamwand · ${cfg.windowSide}</text>
 
-                <line x1="0" y1="-26" x2="${state.widthCm}" y2="-26" stroke="#1D4ED8" stroke-width="2"/>
-                <text x="${state.widthCm / 2}" y="-33" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1D4ED8">${state.widthCm} cm (schaal 1:50)</text>
-                <line x1="-26" y1="0" x2="-26" y2="${state.depthCm}" stroke="#1D4ED8" stroke-width="2"/>
-                <text x="-34" y="${state.depthCm / 2}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1D4ED8" transform="rotate(-90 -34 ${state.depthCm / 2})">${state.depthCm} cm</text>
-                <g transform="translate(${state.widthCm - 200}, ${state.depthCm + 38})">
-                  <rect x="0" y="0" width="100" height="7" fill="#36404D"/>
-                  <rect x="100" y="0" width="100" height="7" fill="#FFFFFF" stroke="#36404D" stroke-width="1.5"/>
-                  <text x="0" y="19" font-size="11" fill="#5A6675">0 m</text>
-                  <text x="100" y="19" text-anchor="middle" font-size="11" fill="#5A6675">1 m</text>
-                  <text x="200" y="19" text-anchor="end" font-size="11" fill="#5A6675">2 m</text>
+                <line x1="0" y1="-28" x2="${state.widthCm}" y2="-28" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="${state.widthCm / 2}" y="-35" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4ED8">${state.widthCm} cm (schaal 1:50)</text>
+                <line x1="-28" y1="0" x2="-28" y2="${state.depthCm}" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="-36" y="${state.depthCm / 2}" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4ED8" transform="rotate(-90 -36 ${state.depthCm / 2})">${state.depthCm} cm</text>
+                <g transform="translate(${state.widthCm - 180}, ${state.depthCm + 38})">
+                  <rect x="0" y="0" width="90" height="6" fill="#36404D"/>
+                  <rect x="90" y="0" width="90" height="6" fill="#FFFFFF" stroke="#36404D" stroke-width="1.5"/>
+                  <text x="0" y="18" font-size="10.5" fill="#5A6675">0 m</text>
+                  <text x="90" y="18" text-anchor="middle" font-size="10.5" fill="#5A6675">1 m</text>
+                  <text x="180" y="18" text-anchor="end" font-size="10.5" fill="#5A6675">2 m</text>
                 </g>
 
                 ${itemsSvg}
 
                 <g pointer-events="none">
-                  <rect x="${feat.door.x + 8}" y="-13" width="66" height="19" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
-                  <text x="${feat.door.x + 41}" y="0" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">Deur 90</text>
+                  <rect x="${feat.door.x + 8}" y="-14" width="64" height="18" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
+                  <text x="${feat.door.x + 40}" y="-1" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">Deur 90</text>
                   ${feat.elektra.map(ep => `
                     <g transform="translate(${ep.x}, ${ep.y})">
                       <circle r="11" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
@@ -2077,7 +2270,7 @@ document.addEventListener('DOMContentLoaded', function () {
               ${selBox
                 ? (selErrs.length
                   ? `<span><strong>⚠ ${selBox.variant.name}:</strong> ${selErrs[0]}</span>`
-                  : `<span><strong>✓ ${selBox.variant.name} (${selBox.w}×${selBox.h} cm · ${selBox.rot}°):</strong> Positie akkoord · ${formatEuroRound(selBox.variant.priceExcl)} excl. btw (casuswaarde).</span>`)
+                  : `<span><strong>✓ ${selBox.variant.name} (${selBox.w}×${selBox.h} cm · ${selBox.rot}° · pos ${selBox.x},${selBox.y}):</strong> Positie akkoord · ${formatEuroRound(selBox.variant.priceExcl)} excl. btw (casuswaarde).</span>`)
                 : `<span>Kies een meubel uit de catalogus om op de plattegrond te plaatsen of aan te passen.</span>`}
             </div>
 
@@ -2095,7 +2288,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
 
             <div class="kbd-hint">
-              <strong>Toetsenbord & aanraking:</strong> <kbd>Tab</kbd>/<kbd>Enter</kbd> selecteren · <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 10 cm (<kbd>Shift</kbd> 20 cm) · <kbd>R</kbd> draaien (4 standen) · <kbd>V</kbd> variant · <kbd>Del</kbd> wissen.
+              <strong>Toetsenbord & aanraking:</strong> <kbd>Tab</kbd>/<kbd>Enter</kbd> selecteren · <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 10 cm (<kbd>Shift</kbd> 20 cm) · <kbd>R</kbd> draaien · <kbd>V</kbd> variant · <kbd>[</kbd>/<kbd>]</kbd> volgend meubel · <kbd>Del</kbd> wissen.
             </div>
           </div>
 
@@ -2125,7 +2318,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </details>
 
             <h3>Meubelcatalogus (meerdere kloppende varianten)</h3>
-            <p class="small muted" style="margin:0 0 8px;">Prijzen excl. btw (casuswaarden). Klik om te plaatsen of direct van maat/variant te wisselen.</p>
+            <p class="small muted" style="margin:0 0 8px;">Prijzen excl. btw (casuswaarden). Nieuw meubel wordt automatisch op een vrije plek geplaatst.</p>
             ${cfg.catalog.map(cat => {
               const placed = state.items.find(i => i.id === cat.id);
               return `
@@ -2149,32 +2342,58 @@ document.addEventListener('DOMContentLoaded', function () {
       `;
 
       bindEvents();
+      if (focusSel) {
+        let ref = container.querySelector(focusSel);
+        if (ref && ref.disabled && ref.parentElement) {
+          ref = ref.parentElement.querySelector('button:not(:disabled), input:not(:disabled)') || ref;
+        }
+        if (ref && !ref.disabled && ref.focus) ref.focus({ preventScroll: true });
+      }
     }
 
     function bindEvents() {
       const svg = container.querySelector('svg');
 
       container.querySelectorAll('[data-dim]').forEach(btn => {
-        btn.addEventListener('click', () => changeDim(btn.dataset.dim, parseInt(btn.dataset.delta, 10)));
-      });
-      container.querySelectorAll('[data-move]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const [dx, dy] = btn.dataset.move.split(',').map(Number);
-          moveSelected(dx, dy);
+          const ax = btn.dataset.dim;
+          const dl = parseInt(btn.dataset.delta, 10);
+          changeDim(ax, dl, `[data-dim="${ax}"][data-delta="${dl}"]`);
         });
       });
+
+      container.querySelectorAll('[data-dim-input]').forEach(inp => {
+        const ax = inp.dataset.dimInput;
+        inp.addEventListener('change', () => setDimValue(ax, inp.value, `[data-dim-input="${ax}"]`));
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); setDimValue(ax, inp.value, `[data-dim-input="${ax}"]`); }
+        });
+      });
+
+      container.querySelectorAll('[data-move]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mv = btn.dataset.move;
+          const [dx, dy] = mv.split(',').map(Number);
+          moveSelected(dx, dy, `[data-move="${mv}"]`);
+        });
+      });
+
       container.querySelectorAll('[data-add]').forEach(btn => {
-        btn.addEventListener('click', () => addCatalogItem(btn.dataset.add, parseInt(btn.dataset.vidx, 10)));
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.add;
+          const vi = parseInt(btn.dataset.vidx, 10);
+          addCatalogItem(cid, vi, `[data-add="${cid}"][data-vidx="${vi}"]`);
+        });
       });
 
       const toggleBtn = container.querySelector('[data-action="toggle-walkway"]');
-      if (toggleBtn) toggleBtn.addEventListener('click', () => { showWalkway = !showWalkway; render(); });
+      if (toggleBtn) toggleBtn.addEventListener('click', () => { showWalkway = !showWalkway; render('[data-action="toggle-walkway"]'); });
       const rotBtn = container.querySelector('[data-action="rotate"]');
-      if (rotBtn) rotBtn.addEventListener('click', rotateSelected);
+      if (rotBtn) rotBtn.addEventListener('click', () => rotateSelected('[data-action="rotate"]'));
       const varBtn = container.querySelector('[data-action="variant"]');
-      if (varBtn) varBtn.addEventListener('click', () => cycleVariant(selectedId));
+      if (varBtn) varBtn.addEventListener('click', () => cycleVariant(selectedId, '[data-action="variant"]'));
       const remBtn = container.querySelector('[data-action="remove"]');
-      if (remBtn) remBtn.addEventListener('click', removeSelected);
+      if (remBtn) remBtn.addEventListener('click', () => removeSelected());
 
       if (svg) {
         function clientToSvg(e) {
@@ -2204,8 +2423,8 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!item) return;
             const p = clientToSvg(e);
             const box = getItemBox(caseKey, item);
-            const nx = Math.max(-20, Math.min(state.widthCm - box.w + 20, snap10(p.x - dragState.offsetX)));
-            const ny = Math.max(-20, Math.min(state.depthCm - box.h + 20, snap10(p.y - dragState.offsetY)));
+            const nx = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(p.x - dragState.offsetX)));
+            const ny = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(p.y - dragState.offsetY)));
             if (nx !== item.x || ny !== item.y) {
               item.x = nx;
               item.y = ny;
@@ -2219,9 +2438,8 @@ document.addEventListener('DOMContentLoaded', function () {
               const moved = dragState.moved;
               dragState = null;
               if (moved) Sound.click();
-              render();
+              render(`.fp-item[data-id="${id}"]`);
               onChange(getValidation());
-              restoreFocus(id);
             }
           });
 
@@ -2230,22 +2448,28 @@ document.addEventListener('DOMContentLoaded', function () {
           el.addEventListener('keydown', e => {
             selectedId = id;
             const stepMove = e.shiftKey ? 20 : 10;
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Sound.click(); render(); restoreFocus(id); }
-            else if (e.key === 'ArrowLeft') { e.preventDefault(); moveSelected(-stepMove, 0); restoreFocus(id); }
-            else if (e.key === 'ArrowRight') { e.preventDefault(); moveSelected(stepMove, 0); restoreFocus(id); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); moveSelected(0, -stepMove); restoreFocus(id); }
-            else if (e.key === 'ArrowDown') { e.preventDefault(); moveSelected(0, stepMove); restoreFocus(id); }
-            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rotateSelected(); restoreFocus(id); }
-            else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); cycleVariant(id); restoreFocus(id); }
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Sound.click(); render(`.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); moveSelected(-stepMove, 0, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); moveSelected(stepMove, 0, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); moveSelected(0, -stepMove, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); moveSelected(0, stepMove, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rotateSelected(`.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); cycleVariant(id, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === '[' || e.key === ']') {
+              e.preventDefault();
+              const ids = state.items.map(it => it.id);
+              const idx = ids.indexOf(id);
+              if (ids.length > 1 && idx >= 0) {
+                const nextId = ids[(idx + (e.key === ']' ? 1 : -1) + ids.length) % ids.length];
+                selectedId = nextId;
+                Sound.click();
+                render(`.fp-item[data-id="${nextId}"]`);
+              }
+            }
             else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); }
           });
         });
       }
-    }
-
-    function restoreFocus(id) {
-      const ref = container.querySelector(`.fp-item[data-id="${id}"]`);
-      if (ref) ref.focus();
     }
 
     render();
@@ -2355,6 +2579,40 @@ document.addEventListener('DOMContentLoaded', function () {
   // =========================================================================
   function mountEx1(root, ctx) {
     const cfg = C.CASES.devries;
+
+    const EX1_VARIANTS = {
+      A: {
+        id: 'A',
+        label: 'Variant A · Koof oostwand',
+        brokerW: 760,
+        brokerD: 420,
+        trueW: 720,
+        trueD: 420,
+        faultId: 'lengte',
+        faultLabel: 'Kamerlengte (noordwand)',
+        obstacleName: 'Schouw/koof oostwand (40 cm diep)',
+        brokerNote: 'Makelaarsschets vermeldt 760 × 420 cm, maar aan de oostwand zit een 40 cm diepe koof. Meet na, wijs de meetfout aan en herstel de maat.',
+        passingErr: 'Eettafel botst in de 40 cm oostwand-koof (makelaarsmaat 760 cm is 40 cm te lang).',
+        passingOk: 'Passing akkoord: eettafel en zithoek blijven vrij van de oostwand-koof en looproutes ≥ 80 cm.',
+        budgetOrder: ['optB', 'optA', 'optC']
+      },
+      B: {
+        id: 'B',
+        label: 'Variant B · Vensterbank-ombouw zuid',
+        brokerW: 720,
+        brokerD: 460,
+        trueW: 720,
+        trueD: 420,
+        faultId: 'breedte',
+        faultLabel: 'Kamerbreedte (westwand)',
+        obstacleName: 'Vensterbank-/radiatorombouw zuid (40 cm diep)',
+        brokerNote: 'Makelaarsschets vermeldt 720 × 460 cm, maar de 40 cm diepe raamombouw aan de zuidwand is meegerekend als vrije vloer. Meet na en herstel de fout.',
+        passingErr: 'Werkhoek botst in de 40 cm vensterbank-ombouw (makelaarsmaat 460 cm is 40 cm te diep).',
+        passingOk: 'Passing akkoord: werkhoek staat vrij van de raamombouw met voldoende daglicht en loopruimte.',
+        budgetOrder: ['optC', 'optB', 'optA']
+      }
+    };
+
     const wishes = [
       { id: 'w1', text: 'Warm-Scandinavische sfeer met licht eiken, wol en saliegroen accent', keep: true },
       { id: 'w2', text: 'Zithoek geschikt voor 4 personen (hoekbank of bank met fauteuil/hocker)', keep: true },
@@ -2365,47 +2623,92 @@ document.addEventListener('DOMContentLoaded', function () {
       { id: 'w7', text: 'Volledig donkere wanden zonder werkplek', keep: false, reason: 'In strijd met de nadrukkelijke klantwens voor een lichte sfeer én een thuiswerkplek.' }
     ];
 
-    const budgetOptions = [
-      {
+    const budgetMap = {
+      optA: {
         id: 'optA', ok: true,
-        title: 'Realistische verdeling binnen € 8.500 incl. btw (casuswaarde)',
-        desc: 'Meubels & verlichting ~€ 4.500 · Vloer & wand (incl. 8% snijverlies) ~€ 2.750 · Montage ~€ 450 · Buffer ~€ 800 (alles incl. 21% btw).'
+        title: 'Volledige verdeling binnen € 8.500 incl. 21% btw (casuswaarde)',
+        desc: 'Meubels & licht ~€ 4.500 · Vloer/wand (incl. 8% snijverlies) ~€ 2.750 · Montage ~€ 450 · Buffer ~€ 800.'
       },
-      {
+      optB: {
         id: 'optB', ok: false,
-        title: '€ 8.500 volledig aan meubels besteden (excl. btw)',
-        desc: 'Vloer, schilderwerk, levering en 21% btw later apart verrekenen.',
-        reason: 'Particuliere klanten rekenen met totaalbedragen inclusief 21% btw en bijkomende kosten; zonder reservering overschrijd je het budget met duizenden euro’s.'
+        title: 'Volledig € 8.500 reserveren voor meubels excl. 21% btw',
+        desc: 'Vloerafwerking, schilderwerk, levering en 21% btw worden later als aparte meerwerkposten berekend.',
+        reason: 'Particuliere klanten rekenen met totaalbedragen incl. 21% btw en bijkomende kosten; zonder reservering overschrijd je het budget fors.'
       },
-      {
+      optC: {
         id: 'optC', ok: false,
-        title: 'Geen budgetkader vastleggen vóór het ontwerpen',
-        desc: 'Eerst vrij ontwerpen en pas na definitief ontwerp de kosten berekenen.',
-        reason: 'Zonder vooraf vastgelegd budget ontstaat teleurstelling en herontwerp; B1-K1-W2 vereist het expliciet uitvragen en vastleggen van het budget.'
+        title: 'Budget pas vastleggen nadat het definitieve ontwerp klaar is',
+        desc: 'Eerst vrij ontwerpen zonder richtbedrag en pas bij de offerte controleren wat financieel haalbaar blijkt.',
+        reason: 'Zonder vooraf vastgelegd budgetkader (B1-K1-W2) ontstaat teleurstelling en kostbaar herontwerp.'
       }
-    ];
-
-    let local = {
-      step: 1,
-      selectedWishes: new Set(),
-      step1Done: false,
-      measured: new Set(),
-      lastMeasured: null,
-      inputL: '',
-      inputB: '',
-      step2Done: false,
-      budgetChoice: null,
-      step3Done: false,
-      feedback: null
     };
 
-    function getMeasurePoints(w, d, feat) {
+    let variantToggleCount = 0;
+
+    function createLocal(variantKey) {
+      const v = EX1_VARIANTS[variantKey];
+      return {
+        variantKey,
+        step: 1,
+        tool: 'laser', // 'laser' of 'tape'
+        selectedWishes: new Set(),
+        step1Done: false,
+        measured: new Set(),
+        lastMeasured: null,
+        pickedFault: null,
+        inputL: String(v.brokerW),
+        inputB: String(v.brokerD),
+        faultFixed: false,
+        step2Done: false,
+        budgetChoice: null,
+        step3Done: false,
+        feedback: null
+      };
+    }
+
+    let local = createLocal('A');
+
+    function getMeasurePoints(v, feat) {
+      const tw = v.trueW, td = v.trueD;
       return [
-        { id: 'lengte', label: 'Kamerlengte (wand noord)', value: w + ' cm (' + (w / 100).toFixed(2).replace('.', ',') + ' m)', x: Math.round(w * 0.45), y: 26, beam: { x1: 4, y1: 26, x2: w - 4, y2: 26 } },
-        { id: 'breedte', label: 'Kamerbreedte (wand west)', value: d + ' cm (' + (d / 100).toFixed(2).replace('.', ',') + ' m)', x: 30, y: Math.round(d * 0.56), beam: { x1: 30, y1: 4, x2: 30, y2: d - 4 } },
-        { id: 'deur', label: 'Binnendeur + draaicirkel', value: '90 cm (casuswaarde)', x: feat.door.x + 56, y: 62, beam: { x1: feat.door.x, y1: 0, x2: feat.door.x + 90, y2: 0 } },
-        { id: 'radiator', label: 'Radiator + vrije warmtezone', value: feat.radiator.w + ' × 34 cm vrij (casuswaarde)', x: feat.radiator.x + Math.round(feat.radiator.w / 2), y: 58, beam: { x1: feat.radiator.x, y1: 18, x2: feat.radiator.x + feat.radiator.w, y2: 18 } },
-        { id: 'elektra', label: '2 elektra-aansluitpunten', value: 'Plafond eethoek + wand werkhoek', x: feat.elektra[0].x - 42, y: feat.elektra[0].y, beam: { x1: feat.elektra[0].x, y1: feat.elektra[0].y, x2: feat.elektra[1].x, y2: feat.elektra[1].y } }
+        {
+          id: 'lengte', toolPref: 'laser', label: 'Kamerlengte (noordwand)',
+          brokerText: v.brokerW + ' cm',
+          trueText: tw + ' cm (' + (tw / 100).toFixed(2).replace('.', ',') + ' m)',
+          x: Math.round(tw * 0.45), y: 28,
+          beam: { x1: 6, y1: 28, x2: tw - 6, y2: 28 }
+        },
+        {
+          id: 'breedte', toolPref: 'laser', label: 'Kamerbreedte (westwand)',
+          brokerText: v.brokerD + ' cm',
+          trueText: td + ' cm (' + (td / 100).toFixed(2).replace('.', ',') + ' m)',
+          x: 32, y: Math.round(td * 0.56),
+          beam: { x1: 32, y1: 6, x2: 32, y2: td - 6 }
+        },
+        {
+          id: 'deur', toolPref: 'tape', label: 'Binnendeur + draaicirkel',
+          brokerText: '90 cm',
+          trueText: '90 cm vrij (casuswaarde)',
+          x: feat.door.x + 56, y: 62,
+          beam: { x1: feat.door.x, y1: 4, x2: feat.door.x + 90, y2: 4 }
+        },
+        {
+          id: 'radiator', toolPref: 'tape', label: 'Radiator + vrije warmtezone',
+          brokerText: feat.radiator.w + ' × 34 cm',
+          trueText: feat.radiator.w + ' × 34 cm vrij (casuswaarde)',
+          x: feat.radiator.x + Math.round(feat.radiator.w / 2), y: 58,
+          beam: { x1: feat.radiator.x, y1: 18, x2: feat.radiator.x + feat.radiator.w, y2: 18 }
+        },
+        {
+          id: 'obstakel', toolPref: 'tape', label: v.obstacleName,
+          brokerText: 'Niet op schets!',
+          trueText: '40 cm diep — trekt af van vrije vloermaat',
+          x: v.id === 'A' ? tw + 20 : Math.round(tw * 0.72),
+          y: v.id === 'A' ? Math.round(td * 0.48) : td + 20,
+          beam: v.id === 'A'
+            ? { x1: tw, y1: Math.round(td * 0.48), x2: tw + 40, y2: Math.round(td * 0.48) }
+            : { x1: Math.round(tw * 0.72), y1: td, x2: Math.round(tw * 0.72), y2: td + 40 }
+        }
       ];
     }
 
@@ -2414,15 +2717,27 @@ document.addEventListener('DOMContentLoaded', function () {
       ctx.setProgress(doneCount, 3);
     }
 
-    function render() {
+    function render(focusSel) {
       updateHeader();
+      const v = EX1_VARIANTS[local.variantKey];
       const sh = ctx.shared;
-      const w = sh.widthCm, d = sh.depthCm;
-      const m = C.computeMetrics('devries', w, d, sh.items, sh);
-      const feat = C.getRoomFeatures('devries', w, d);
-      const measurePoints = getMeasurePoints(w, d, feat);
+      const effW = local.faultFixed ? v.trueW : v.brokerW;
+      const effD = local.faultFixed ? v.trueD : v.brokerD;
+      const m = C.computeMetrics('devries', effW, effD, sh.items, sh);
+      const mTrue = C.computeMetrics('devries', v.trueW, v.trueD, sh.items, sh);
+      const budgetDiff = m.totalIncl - mTrue.totalIncl;
+      const feat = C.getRoomFeatures('devries', v.trueW, v.trueD);
+      const measurePoints = getMeasurePoints(v, feat);
       const activeBeamMp = measurePoints.find(p => p.id === local.lastMeasured);
-      const pad = 48;
+      const budgetOptions = v.budgetOrder.map(k => budgetMap[k]);
+      const canvasW = Math.max(v.brokerW, v.trueW);
+      const canvasD = Math.max(v.brokerD, v.trueD);
+      const pad = 54;
+
+      // Visuele passing-check: eettafel / werkhoek schuift mee en toont directe botsing als foutieve maat actief is!
+      const ghostSofa = C.getItemBox('devries', { id: 'bank', variantIdx: 0, x: 40, y: 200, rot: 0 });
+      const ghostTable = C.getItemBox('devries', { id: 'tafel', variantIdx: 0, x: local.faultFixed ? 465 : (v.id === 'A' ? 565 : 465), y: 110, rot: 0 });
+      const ghostDesk = C.getItemBox('devries', { id: 'bureau', variantIdx: 0, x: 540, y: local.faultFixed ? 345 : (v.id === 'B' ? 385 : 345), rot: 0 });
 
       root.innerHTML = `
         <div class="card">
@@ -2433,20 +2748,29 @@ document.addEventListener('DOMContentLoaded', function () {
           </div>
           <h2>Klantintake, inmeten & budgetkader</h2>
           ${C.guideStrip(
-            'Klantgesprek en lege ruimte met ' + C.termChip('deurdraaicirkel', 'deurdraaicirkel') + ', radiator en elektra.',
-            'Filter de 5 kernwensen, meet alle 5 punten met de lasermeter op en leg het budgetkader vast.',
-            'Alle wensen, kamermaat (±5 cm, casuswaarde) en een realistische 21% btw-verdeling staan vast.'
+            'Kamerplattegrond met maatlijnen, obstakels, ' + C.termChip('deurdraaicirkel', 'deurdraaicirkel') + ' en makelaarsschets met 1 meetfout.',
+            'Filter de 5 wensen, meet na met lasermeter/rolmaat, wijs de meetfout aan en zie direct het effect op passing en budget.',
+            'Wensen gefilterd, meetfout gevonden & hersteld (passing akkoord) en realistisch budgetkader incl. 21% btw vastgelegd.'
           )}
+
+          <div class="case-bar">
+            <div class="case-bar-group">
+              <span class="small"><strong>Inmeetronde:</strong></span>
+              <button type="button" class="btn btn-xs ${local.variantKey === 'A' ? 'btn-active' : ''}" data-ex1-var="A">Variant A · Koof oostwand</button>
+              <button type="button" class="btn btn-xs ${local.variantKey === 'B' ? 'btn-active' : ''}" data-ex1-var="B">Variant B · Raamombouw zuid</button>
+            </div>
+            <span class="small muted">Wisselt ook bij <strong>Opnieuw</strong></span>
+          </div>
 
           <div class="step-pills" role="tablist" aria-label="Stappen in oefening 1">
             <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.step1Done ? 'done' : ''}" data-step="1">${local.step1Done ? '✓' : '1.'} Woonwensen filteren</button>
-            <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.step2Done ? 'done' : ''}" data-step="2">${local.step2Done ? '✓' : '2.'} Inmeten (SVG)</button>
+            <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.step2Done ? 'done' : ''}" data-step="2">${local.step2Done ? '✓' : '2.'} Inmeten & meetfout</button>
             <button type="button" class="step-pill ${local.step === 3 ? 'current' : ''} ${local.step3Done ? 'done' : ''}" data-step="3">${local.step3Done ? '✓' : '3.'} Budgetkader</button>
           </div>
 
           ${local.feedback ? `
             <div class="feedback-box feedback-${local.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'err' ? '⚠' : 'ℹ')}</span>
+              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'err' || local.feedback.type === 'warn' ? '⚠' : 'ℹ')}</span>
               <div>${local.feedback.text}</div>
             </div>` : ''}
 
@@ -2462,44 +2786,88 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
             <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary" id="ex1-check-s1">Controleer klantwensen</button>
-              ${local.step1Done ? `<button type="button" class="btn" data-step="2">Volgende stap: Inmeten →</button>` : ''}
+              ${local.step1Done ? `<button type="button" class="btn" data-step="2">Volgende stap: Inmeten & meetfout →</button>` : ''}
             </div>
           ` : ''}
 
           ${local.step === 2 ? `
-            <h3>Stap 2 — Meet alle 5 punten met de lasermeter (${C.termChip('schaal', 'schaal 1:50')})</h3>
-            <p class="small muted" style="margin-top:0;">Activeer elk blauw meetpunt op de plattegrond (klik, tik of <kbd>Tab</kbd>+<kbd>Enter</kbd>). Test ook een maatwijziging om te zien dat de kamer, prijs en werkdagen direct meebewegen.</p>
+            <h3>Stap 2 — Meet na op schaal (${C.termChip('schaal', '1:50')}) en vind de meetfout</h3>
+            <p class="small muted" style="margin-top:0;">${v.brokerNote}</p>
 
             <div class="impact-strip" aria-live="polite">
               <div class="impact-metric">
-                <span class="impact-label">Vastgestelde maat (werkt door)</span>
-                <span class="impact-value">${w} × ${d} cm (${m.floorM2.toFixed(2).replace('.', ',')} m²)</span>
+                <span class="impact-label">Actuele maat op tekening</span>
+                <span class="impact-value" id="ex1-dim-readout">${effW} × ${effD} cm (${m.floorM2.toFixed(2).replace('.', ',')} m²)</span>
               </div>
               <div class="impact-metric">
-                <span class="impact-label">Doorwerking richtprijs (casuswaarde)</span>
-                <span class="impact-value ${m.withinBudget ? '' : 'over-budget'}">${C.formatEuro(m.totalIncl)} incl. btw</span>
+                <span class="impact-label">Effect op passing (meubels)</span>
+                <span class="impact-value" id="ex1-pass-readout" style="color:${local.faultFixed ? 'var(--ok-fg)' : 'var(--err-fg)'};">${local.faultFixed ? '✓ Passing akkoord' : '⚠ Botsing met obstakel'}</span>
               </div>
               <div class="impact-metric">
-                <span class="impact-label">Doorwerking uitvoering (casuswaarde)</span>
-                <span class="impact-value">${m.paintDays}d schilder · ${m.floorDays}d vloer</span>
+                <span class="impact-label">Effect op budget & vloer (casuswaarde)</span>
+                <span class="impact-value ${budgetDiff > 1 ? 'over-budget' : ''}" id="ex1-budget-readout">${C.formatEuro(m.totalIncl)} · ${m.floorDays}d vloer${budgetDiff > 1 ? ' (+' + C.formatEuro(budgetDiff) + ')' : ''}</span>
               </div>
+            </div>
+
+            <div class="tool-bar" role="toolbar" aria-label="Meetgereedschap kiezen">
+              <span class="small"><strong>Meetgereedschap:</strong></span>
+              <button type="button" class="btn btn-xs ${local.tool === 'laser' ? 'btn-active' : ''}" data-ex1-tool="laser">
+                <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="10" height="8" rx="1.5"/><line x1="13" y1="12" x2="21" y2="12" stroke-dasharray="2 2"/><circle cx="21" cy="12" r="1.5"/></svg>
+                <span>Lasermeter (wandmaten)</span>
+              </button>
+              <button type="button" class="btn btn-xs ${local.tool === 'tape' ? 'btn-active' : ''}" data-ex1-tool="tape">
+                <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="1"/><line x1="7" y1="9" x2="7" y2="12"/><line x1="11" y1="9" x2="11" y2="13"/><line x1="15" y1="9" x2="15" y2="12"/><line x1="19" y1="9" x2="19" y2="12"/></svg>
+                <span>Rolmaat 5 m (obstakels)</span>
+              </button>
+              <span class="small muted">Klik of gebruik <kbd>Tab</kbd>+<kbd>Enter</kbd> op de blauwe meetpunten</span>
             </div>
 
             <div class="grid-2">
               <div class="svg-stage">
-                <svg viewBox="${-pad} ${-pad} ${w + pad * 2} ${d + pad * 2}" role="img" aria-label="Inmeetplattegrond woon- en eetkamer familie De Vries (${w} bij ${d} cm)">
+                <svg id="ex1-room-svg" viewBox="${-pad} ${-pad} ${canvasW + pad * 2} ${canvasD + pad * 2 + 12}" role="img" aria-label="Inmeetplattegrond met maatlijnen, obstakels en passing-preview">
                   ${C.renderSvgDefs('ex1', '#F8FAFC')}
-                  <rect x="${-pad}" y="${-pad}" width="${w + pad * 2}" height="${d + pad * 2}" fill="#FFFFFF"/>
-                  <rect x="0" y="0" width="${w}" height="${d}" fill="url(#ex1-planks)" stroke="#36404D" stroke-width="9"/>
-                  <line x1="${feat.window.x1}" y1="${d}" x2="${feat.window.x2}" y2="${d}" stroke="#0284C7" stroke-width="10"/>
-                  <line x1="${feat.window.x1 + 4}" y1="${d}" x2="${feat.window.x2 - 4}" y2="${d}" stroke="#E0F2FE" stroke-width="3"/>
-                  <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${d + 28}" text-anchor="middle" font-size="14" font-weight="700" fill="#0369A1">Raamwand Zuid (daglicht)</text>
+                  <defs>
+                    <pattern id="ex1-koof" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <rect width="10" height="10" fill="#E2E8F0"/>
+                      <line x1="0" y1="0" x2="0" y2="10" stroke="#64748B" stroke-width="2.5"/>
+                    </pattern>
+                  </defs>
+                  <rect x="${-pad}" y="${-pad}" width="${canvasW + pad * 2}" height="${canvasD + pad * 2 + 12}" fill="#FFFFFF"/>
 
-                  <path d="M ${feat.door.x} 0 L ${feat.door.x} 90 A 90 90 0 0 0 ${feat.door.x + 90} 0" fill="rgba(29,78,216,0.1)" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="6 4"/>
+                  <!-- Oude makelaarsgrens (stippellijn) als meetfout nog zichtbaar is -->
+                  ${!local.faultFixed ? `<rect x="0" y="0" width="${v.brokerW}" height="${v.brokerD}" fill="#FFF7ED" stroke="#C2410C" stroke-width="3" stroke-dasharray="8 5"/>` : ''}
+
+                  <!-- Echte vrije kamerruimte -->
+                  <rect x="0" y="0" width="${v.trueW}" height="${v.trueD}" fill="url(#ex1-planks)" stroke="#36404D" stroke-width="8"/>
+
+                  <!-- Fysiek obstakel (koof oostwand of raamombouw zuid) -->
+                  ${v.id === 'A' ? `
+                    <g>
+                      <rect x="${v.trueW}" y="0" width="40" height="${v.trueD}" fill="url(#ex1-koof)" stroke="#475569" stroke-width="3"/>
+                      <text x="${v.trueW + 20}" y="${Math.round(v.trueD * 0.22)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155" transform="rotate(-90 ${v.trueW + 20} ${Math.round(v.trueD * 0.22)})">Koof 40 cm</text>
+                    </g>
+                  ` : `
+                    <g>
+                      <rect x="0" y="${v.trueD}" width="${v.trueW}" height="40" fill="url(#ex1-koof)" stroke="#475569" stroke-width="3"/>
+                      <text x="${Math.round(v.trueW * 0.34)}" y="${v.trueD + 24}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Vensterbank- / radiatorombouw 40 cm</text>
+                    </g>
+                  `}
+
+                  <!-- Zuidraam met daglicht -->
+                  <line x1="${feat.window.x1}" y1="${v.trueD}" x2="${feat.window.x2}" y2="${v.trueD}" stroke="#0284C7" stroke-width="9"/>
+                  <line x1="${feat.window.x1 + 4}" y1="${v.trueD}" x2="${feat.window.x2 - 4}" y2="${v.trueD}" stroke="#E0F2FE" stroke-width="3"/>
+                  <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${canvasD + 28}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0369A1">Raamwand Zuid (daglicht)</text>
+
+                  <!-- Binnendeur + draaicirkel (90 cm) -->
+                  <path d="M ${feat.door.x} 0 L ${feat.door.x} 90 A 90 90 0 0 0 ${feat.door.x + 90} 0" fill="rgba(29,78,216,0.09)" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="6 4"/>
                   <line x1="${feat.door.x}" y1="0" x2="${feat.door.x}" y2="90" stroke="#1D4ED8" stroke-width="4"/>
+                  <rect x="${feat.door.x + 8}" y="-13" width="66" height="18" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
+                  <text x="${feat.door.x + 41}" y="0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">Deur 90</text>
 
+                  <!-- Radiator met ribben + warmtezone -->
                   ${C.renderRadiatorSvg(feat.radiator)}
 
+                  <!-- Elektra-aansluitpunten -->
                   ${feat.elektra.map(ep => `
                     <g transform="translate(${ep.x}, ${ep.y})">
                       <circle r="11" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
@@ -2507,71 +2875,123 @@ document.addEventListener('DOMContentLoaded', function () {
                     </g>
                   `).join('')}
 
+                  <!-- Live passing-preview van geplande meubels (toont direct botsing vs vrij!) -->
+                  <g opacity="0.72">
+                    <g transform="translate(${ghostSofa.x},${ghostSofa.y})">${C.renderFurnitureGraphic(ghostSofa)}</g>
+                    <g transform="translate(${ghostTable.x},${ghostTable.y})">
+                      ${C.renderFurnitureGraphic(ghostTable)}
+                      ${!local.faultFixed && v.id === 'A' ? `<rect x="-3" y="-3" width="${ghostTable.w + 6}" height="${ghostTable.h + 6}" rx="6" fill="url(#ex1-errhatch)" stroke="#C2410C" stroke-width="3.5" stroke-dasharray="7 4"/>` : ''}
+                    </g>
+                    <g transform="translate(${ghostDesk.x},${ghostDesk.y})">
+                      ${C.renderFurnitureGraphic(ghostDesk)}
+                      ${!local.faultFixed && v.id === 'B' ? `<rect x="-3" y="-3" width="${ghostDesk.w + 6}" height="${ghostDesk.h + 6}" rx="6" fill="url(#ex1-errhatch)" stroke="#C2410C" stroke-width="3.5" stroke-dasharray="7 4"/>` : ''}
+                    </g>
+                  </g>
+
+                  <!-- Architectonische maatlijnen boven (noord) en links (west) met maatstreepjes -->
+                  <g>
+                    <line x1="0" y1="-26" x2="${effW}" y2="-26" stroke="${local.faultFixed ? '#166534' : (v.faultId === 'lengte' ? '#C2410C' : '#1D4ED8')}" stroke-width="2.5"/>
+                    <line x1="0" y1="-34" x2="0" y2="-18" stroke="${local.faultFixed ? '#166534' : '#36404D'}" stroke-width="2"/>
+                    <line x1="${effW}" y1="-34" x2="${effW}" y2="-18" stroke="${local.faultFixed ? '#166534' : '#36404D'}" stroke-width="2"/>
+                    <text x="${effW / 2}" y="-33" text-anchor="middle" font-size="13.5" font-weight="700" fill="${local.faultFixed ? '#166534' : (v.faultId === 'lengte' ? '#9A3412' : '#1D4ED8')}">
+                      ${local.faultFixed ? effW + ' cm ✓' : (local.measured.has('lengte') && v.faultId === 'lengte' ? 'Schets: ' + v.brokerW + ' cm · Laser: ' + v.trueW + ' cm!' : 'Schets: ' + effW + ' cm')}
+                    </text>
+
+                    <line x1="-26" y1="0" x2="-26" y2="${effD}" stroke="${local.faultFixed ? '#166534' : (v.faultId === 'breedte' ? '#C2410C' : '#1D4ED8')}" stroke-width="2.5"/>
+                    <line x1="-34" y1="0" x2="-18" y2="0" stroke="${local.faultFixed ? '#166534' : '#36404D'}" stroke-width="2"/>
+                    <line x1="-34" y1="${effD}" x2="-18" y2="${effD}" stroke="${local.faultFixed ? '#166534' : '#36404D'}" stroke-width="2"/>
+                    <text x="-34" y="${effD / 2}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${local.faultFixed ? '#166534' : (v.faultId === 'breedte' ? '#9A3412' : '#1D4ED8')}" transform="rotate(-90 -34 ${effD / 2})">
+                      ${local.faultFixed ? effD + ' cm ✓' : (local.measured.has('breedte') && v.faultId === 'breedte' ? 'Schets ' + v.brokerD + ' / Laser ' + v.trueD : 'Schets: ' + effD + ' cm')}
+                    </text>
+                  </g>
+
+                  <!-- Actief meetgereedschap op de plattegrond (lasermeter-straal OF rolmaat-lint) -->
                   ${activeBeamMp ? (() => {
                     const b = activeBeamMp.beam;
+                    const useTape = activeBeamMp.toolPref === 'tape' || local.tool === 'tape';
                     const isHoriz = Math.abs(b.y2 - b.y1) < 20;
-                    const pillCx = isHoriz ? Math.round((b.x1 + b.x2) / 2) : Math.min(w - 64, Math.round((b.x1 + b.x2) / 2) + 64);
-                    const pillY = isHoriz ? Math.round((b.y1 + b.y2) / 2) + 28 : Math.round((b.y1 + b.y2) / 2) - 10;
-                    return `
-                      <line class="svg-laser-beam" x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
-                      <rect x="${b.x1 - 7}" y="${b.y1 - 11}" width="14" height="22" rx="3" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="1.5"/>
-                      <circle cx="${b.x2}" cy="${b.y2}" r="5" fill="#1D4ED8"/>
-                      <rect x="${pillCx - 54}" y="${pillY}" width="108" height="20" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
-                      <text x="${pillCx}" y="${pillY + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">${activeBeamMp.value.split('(')[0].trim()}</text>
+                    const pillCx = isHoriz ? Math.min(canvasW - 60, Math.max(60, Math.round((b.x1 + b.x2) / 2))) : Math.min(canvasW - 64, Math.round((b.x1 + b.x2) / 2) + 64);
+                    const pillY = isHoriz ? Math.min(canvasD - 24, Math.round((b.y1 + b.y2) / 2) + 28) : Math.round((b.y1 + b.y2) / 2) - 10;
+                    return useTape ? `
+                      <g class="svg-tape-measure">
+                        <line x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="#D97706" stroke-width="7" stroke-linecap="butt"/>
+                        <line class="svg-laser-beam" x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="#FEF08A" stroke-width="4" stroke-dasharray="6 4"/>
+                        <rect x="${b.x1 - 9}" y="${b.y1 - 9}" width="18" height="18" rx="4" fill="#334155" stroke="#F59E0B" stroke-width="2"/>
+                        <rect x="${pillCx - 58}" y="${pillY}" width="116" height="20" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="1.3"/>
+                        <text x="${pillCx}" y="${pillY + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">Rolmaat: ${activeBeamMp.trueText.split('—')[0].split('(')[0].trim()}</text>
+                      </g>
+                    ` : `
+                      <g class="svg-laser-group">
+                        <line class="svg-laser-beam" x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
+                        <rect x="${b.x1 - 8}" y="${b.y1 - 12}" width="16" height="24" rx="3" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="1.5"/>
+                        <circle cx="${b.x2}" cy="${b.y2}" r="5" fill="#1D4ED8"/>
+                        <rect x="${pillCx - 58}" y="${pillY}" width="116" height="20" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+                        <text x="${pillCx}" y="${pillY + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">Laser: ${activeBeamMp.trueText.split('(')[0].trim()}</text>
+                      </g>
                     `;
                   })() : ''}
 
-                  ${local.measured.has('lengte') ? `<line x1="0" y1="-22" x2="${w}" y2="-22" stroke="#166534" stroke-width="3"/><text x="${w / 2}" y="-28" text-anchor="middle" font-size="14.5" font-weight="700" fill="#166534">${w} cm ✓</text>` : ''}
-                  ${local.measured.has('breedte') ? `<line x1="-22" y1="0" x2="-22" y2="${d}" stroke="#166534" stroke-width="3"/><text x="-30" y="${d / 2}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#166534" transform="rotate(-90 -30 ${d / 2})">${d} cm ✓</text>` : ''}
+                  <!-- Schaalbalk 0-1-2 m -->
+                  <g transform="translate(${canvasW - 190}, ${canvasD + 36})">
+                    <rect x="0" y="0" width="95" height="6" fill="#36404D"/>
+                    <rect x="95" y="0" width="95" height="6" fill="#FFFFFF" stroke="#36404D" stroke-width="1.4"/>
+                    <text x="0" y="17" font-size="10.5" fill="#5A6675">0 m</text>
+                    <text x="95" y="17" text-anchor="middle" font-size="10.5" fill="#5A6675">1 m</text>
+                    <text x="190" y="17" text-anchor="end" font-size="10.5" fill="#5A6675">2 m</text>
+                  </g>
 
+                  <!-- Blauwe/groene meetpunten (geen merkkleur #E4002B in SVG!) -->
                   ${measurePoints.map((mp, idx) => {
                     const done = local.measured.has(mp.id);
                     const isLast = local.lastMeasured === mp.id;
                     return `
                       <g class="measure-pt" data-mp="${mp.id}" transform="translate(${mp.x}, ${mp.y})" tabindex="0" role="button"
-                         aria-label="Meetpunt ${idx + 1}: ${mp.label}${done ? ', gemeten: ' + mp.value : ', nog te meten'}" style="cursor:pointer;">
+                         aria-label="Meetpunt ${idx + 1}: ${mp.label}${done ? ', gemeten: ' + mp.trueText : ', nog te meten'}" style="cursor:pointer;">
                         <circle r="${isLast ? 22 : 19}" fill="${done ? '#166534' : '#1D4ED8'}" stroke="${isLast ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
                         <text y="5" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">${done ? '✓' : (idx + 1)}</text>
                       </g>
                     `;
                   }).join('')}
                 </svg>
+                <div class="context-tip ${local.faultFixed ? 'tip-ok' : 'tip-err'}" style="margin-top:8px;">
+                  <span><strong>${local.faultFixed ? '✓ Passing hersteld:' : '⚠ Passing-gevolg:'}</strong> ${local.faultFixed ? v.passingOk : v.passingErr}</span>
+                </div>
               </div>
 
               <div>
-                <h4>Meetlijst (${local.measured.size} / ${measurePoints.length})</h4>
-                <ul class="check-list" style="margin-bottom:10px;">
-                  ${measurePoints.map((mp, idx) => {
-                    const done = local.measured.has(mp.id);
-                    return `
-                      <li class="check-item ${done ? 'pass' : ''}">
-                        <span><strong>${done ? '✓' : (idx + 1) + '.'}</strong></span>
-                        <span style="flex:1;"><strong>${mp.label}</strong><br>${done ? mp.value : 'Klik op blauw punt ' + (idx + 1) + ' of Meet'}</span>
+                <h4 style="margin-top:0;">1. Controleer makelaarsschets (${local.measured.size} / ${measurePoints.length} gemeten)</h4>
+                ${measurePoints.map((mp, idx) => {
+                  const done = local.measured.has(mp.id);
+                  const isFaultPicked = local.pickedFault === mp.id;
+                  const showMismatch = done && mp.id === v.faultId && !local.faultFixed;
+                  return `
+                    <div class="fault-row ${local.faultFixed && mp.id === v.faultId ? 'is-fixed' : (isFaultPicked ? 'is-picked' : (showMismatch ? 'is-warn' : ''))}">
+                      <div class="small" style="flex:1;">
+                        <strong>${done ? '✓' : (idx + 1) + '.'} ${mp.label}</strong><br>
+                        <span class="muted">Schets: ${mp.brokerText}</span> · <strong>${done ? 'Gemeten: ' + mp.trueText : 'Nog niet gemeten'}</strong>
+                      </div>
+                      <div style="display:flex;gap:5px;flex-shrink:0;">
                         ${!done ? `<button type="button" class="btn btn-xs" data-mp-btn="${mp.id}">Meet</button>` : ''}
-                      </li>
-                    `;
-                  }).join('')}
-                </ul>
+                        ${mp.id !== 'obstakel' ? `<button type="button" class="btn btn-xs ${isFaultPicked ? 'btn-active' : ''}" data-pick-fault="${mp.id}">Meetfout</button>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
 
-                <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
-                  <strong class="small">Noteer de gemeten kamermaat (tolerantie ±5 cm, casuswaarde):</strong>
+                <div class="card card-compact" style="background:#F8FAFC;margin:10px 0;">
+                  <strong class="small">2. Herstel de werkelijke kamermaat (tolerantie ±5 cm, casuswaarde):</strong>
                   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">
-                    <label class="small">Lengte (cm)<br>
-                      <input type="number" id="in-lengte" value="${local.inputL}" placeholder="Vul cm in" style="width:120px;min-height:40px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;">
+                    <label class="small">Lengte noord (cm)<br>
+                      <input type="number" id="in-lengte" value="${local.inputL}" placeholder="Vul cm in" style="width:128px;min-height:40px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;">
                     </label>
-                    <label class="small">Breedte (cm)<br>
-                      <input type="number" id="in-breedte" value="${local.inputB}" placeholder="Vul cm in" style="width:120px;min-height:40px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;">
+                    <label class="small">Breedte west (cm)<br>
+                      <input type="number" id="in-breedte" value="${local.inputB}" placeholder="Vul cm in" style="width:128px;min-height:40px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;">
                     </label>
-                  </div>
-                  <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                    <span class="small muted">Proef-maatwijziging:</span>
-                    <button type="button" class="btn btn-xs ${w === 720 && d === 420 ? 'btn-active' : ''}" data-ex1-dim="720,420">Standaard 720×420</button>
-                    <button type="button" class="btn btn-xs ${w === 760 && d === 440 ? 'btn-active' : ''}" data-ex1-dim="760,440">Ruimer 760×440</button>
                   </div>
                 </div>
 
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-primary" id="ex1-check-s2">Controleer inmeting</button>
+                  <button type="button" class="btn btn-primary" id="ex1-check-s2">Herstel meetfout & controleer passing</button>
                   ${local.step2Done ? `<button type="button" class="btn" data-step="3">Volgende stap: Budgetkader →</button>` : ''}
                 </div>
               </div>
@@ -2599,6 +3019,23 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
       `;
 
+      root.querySelectorAll('[data-ex1-var]').forEach(b => {
+        b.addEventListener('click', () => {
+          local = createLocal(b.dataset.ex1Var);
+          local.step = 2;
+          C.Sound.click();
+          render('[data-ex1-var="' + local.variantKey + '"]');
+        });
+      });
+
+      root.querySelectorAll('[data-ex1-tool]').forEach(b => {
+        b.addEventListener('click', () => {
+          local.tool = b.dataset.ex1Tool;
+          C.Sound.click();
+          render('[data-ex1-tool="' + local.tool + '"]');
+        });
+      });
+
       root.querySelectorAll('[data-step]').forEach(b => {
         b.addEventListener('click', () => { local.step = parseInt(b.dataset.step, 10); local.feedback = null; render(); });
       });
@@ -2609,7 +3046,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (local.selectedWishes.has(id)) local.selectedWishes.delete(id);
           else local.selectedWishes.add(id);
           C.Sound.click();
-          render();
+          render('[data-wish="' + id + '"]');
         });
       });
 
@@ -2623,31 +3060,42 @@ document.addEventListener('DOMContentLoaded', function () {
             local.feedback = { type: 'err', text: '<strong>Onjuiste woonwens meegenomen:</strong> ' + wrongPicked[0].reason + ' Vink deze uit om te herstellen.' };
           } else if (missed.length) {
             ctx.addMistake(); C.Sound.err();
-            local.feedback = { type: 'err', text: '<strong>Klantwens gemist:</strong> Je mist nog ' + missed.length + ' kernwens(en) (bijv. "' + missed[0].text + '"). Vink alle 5 relevante wensen aan.' };
+            local.feedback = { type: 'err', text: '<strong>Klantwens gemist:</strong> Je mist nog ' + missed.length + ' kernwens(en). Vink alle 5 relevante wensen aan.' };
           } else {
             local.step1Done = true; C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Klantwensen compleet!</strong> Alle 5 relevante woonwensen zijn gefilterd. Ga verder naar stap 2 om met de lasermeter in te meten.' };
+            local.feedback = { type: 'ok', text: '<strong>Klantwensen compleet!</strong> Alle 5 relevante woonwensen zijn gefilterd. Ga verder naar stap 2 om na te meten en de meetfout op te sporen.' };
           }
           render();
         });
       }
 
-      function markMeasured(mpId) {
+      function markMeasured(mpId, returnSel) {
         local.measured.add(mpId);
         local.lastMeasured = mpId;
-        if (mpId === 'lengte' && !local.inputL) local.inputL = String(ctx.shared.widthCm);
-        if (mpId === 'breedte' && !local.inputB) local.inputB = String(ctx.shared.depthCm);
-        C.Sound.click();
         const mp = measurePoints.find(p => p.id === mpId);
-        local.feedback = { type: 'info', text: 'Lasermeter-meting vastgelegd: <strong>' + mp.label + '</strong> — ' + mp.value + '.' };
-        render();
+        if (mp && mp.toolPref) local.tool = mp.toolPref;
+        C.Sound.click();
+        const isFaultMp = mpId === v.faultId;
+        local.feedback = {
+          type: isFaultMp ? 'warn' : 'info',
+          text: (mp.toolPref === 'tape' ? 'Rolmaat' : 'Lasermeter') + '-meting: <strong>' + mp.label + '</strong> — gemeten <strong>' + mp.trueText + '</strong>' + (isFaultMp ? ' (wijkt af van makelaarsschets ' + mp.brokerText + '!).' : '.')
+        };
+        render(returnSel);
       }
+
       root.querySelectorAll('.measure-pt').forEach(el => {
-        el.addEventListener('click', () => markMeasured(el.dataset.mp));
-        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); markMeasured(el.dataset.mp); } });
+        el.addEventListener('click', () => markMeasured(el.dataset.mp, '.measure-pt[data-mp="' + el.dataset.mp + '"]'));
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); markMeasured(el.dataset.mp, '.measure-pt[data-mp="' + el.dataset.mp + '"]'); } });
       });
       root.querySelectorAll('[data-mp-btn]').forEach(el => {
-        el.addEventListener('click', () => markMeasured(el.dataset.mpBtn));
+        el.addEventListener('click', () => markMeasured(el.dataset.mpBtn, '[data-pick-fault="' + el.dataset.mpBtn + '"]'));
+      });
+      root.querySelectorAll('[data-pick-fault]').forEach(el => {
+        el.addEventListener('click', () => {
+          local.pickedFault = el.dataset.pickFault;
+          C.Sound.click();
+          render('[data-pick-fault="' + local.pickedFault + '"]');
+        });
       });
 
       const inL = root.querySelector('#in-lengte');
@@ -2655,43 +3103,44 @@ document.addEventListener('DOMContentLoaded', function () {
       if (inL) inL.addEventListener('input', () => { local.inputL = inL.value; });
       if (inB) inB.addEventListener('input', () => { local.inputB = inB.value; });
 
-      root.querySelectorAll('[data-ex1-dim]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [nw, nd] = btn.dataset.ex1Dim.split(',').map(Number);
-          ctx.shared.widthCm = nw;
-          ctx.shared.depthCm = nd;
-          local.inputL = String(nw);
-          local.inputB = String(nd);
-          ctx.save();
-          C.Sound.click();
-          local.feedback = { type: 'info', text: 'Maatwijziging actief (' + nw + '×' + nd + ' cm): plattegrond, vloeroppervlak, richtprijs en uitvoeringsdagen zijn direct herberekend (casuswaarden).' };
-          render();
-        });
-      });
-
       const s2Btn = root.querySelector('#ex1-check-s2');
       if (s2Btn) {
         s2Btn.addEventListener('click', () => {
           if (local.measured.size < measurePoints.length) {
             ctx.addMistake(); C.Sound.err();
-            local.feedback = { type: 'err', text: '<strong>Inmeting onvolledig:</strong> Meet alle 5 punten (incl. deurdraaicirkel, radiator en elektra) anders passen meubels en verlichting straks niet.' };
+            local.feedback = { type: 'err', text: '<strong>Inmeting onvolledig:</strong> Meet eerst alle 5 punten (incl. obstakel, deur en radiator) om de meetfout zeker vast te stellen.' };
+            render(); return;
+          }
+          if (!local.pickedFault || local.pickedFault !== v.faultId) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = {
+              type: 'err',
+              text: local.pickedFault
+                ? '<strong>Geen meetfout op dat punt:</strong> Die maat komt overeen met de makelaarsschets. Vergelijk de gemeten waarden met de schets en kies de afwijkende maat.'
+                : '<strong>Meetfout nog niet aangewezen:</strong> Klik op "Meetfout" bij het meetpunt dat afwijkt van de makelaarsschets.'
+            };
             render(); return;
           }
           const valL = parseInt(local.inputL, 10);
           const valB = parseInt(local.inputB, 10);
-          if (isNaN(valL) || isNaN(valB) || Math.abs(valL - w) > 5 || Math.abs(valB - d) > 5) {
+          if (isNaN(valL) || isNaN(valB) || Math.abs(valL - v.trueW) > 5 || Math.abs(valB - v.trueD) > 5) {
             ctx.addMistake(); C.Sound.err();
-            local.feedback = { type: 'err', text: '<strong>Maatafwijking > ±5 cm (casuswaarde):</strong> Controleer lengte (' + w + ' cm) en breedte (' + d + ' cm) zodat je oppervlak en meubels kloppen.' };
-          } else {
-            local.step2Done = true; C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Inmeting goedgekeurd!</strong> Alle 5 meetpunten en kamermaat (' + w + '×' + d + ' cm) staan vast voor de plattegrond.' };
+            local.feedback = { type: 'err', text: '<strong>Maat nog niet hersteld (tolerantie ±5 cm):</strong> De ingevulde maat (' + (local.inputL || '?') + ' × ' + (local.inputB || '?') + ' cm) veroorzaakt nog steeds een passing- en budgetfout. Corrigeer naar de met de lasermeter gemeten waarde.' };
+            render(); return;
           }
+          local.faultFixed = true;
+          local.step2Done = true;
+          ctx.shared.widthCm = v.trueW;
+          ctx.shared.depthCm = v.trueD;
+          ctx.save();
+          C.Sound.ok();
+          local.feedback = { type: 'ok', text: '<strong>Meetfout opgespoord en hersteld!</strong> Passing op de plattegrond is vrij van het obstakel en de raming zakt direct naar ' + C.formatEuro(mTrue.totalIncl) + ' (' + mTrue.floorDays + 'd vloer, casuswaarden).' };
           render();
         });
       }
 
       root.querySelectorAll('[data-bopt]').forEach(btn => {
-        btn.addEventListener('click', () => { local.budgetChoice = btn.dataset.bopt; C.Sound.click(); render(); });
+        btn.addEventListener('click', () => { local.budgetChoice = btn.dataset.bopt; C.Sound.click(); render('[data-bopt="' + local.budgetChoice + '"]'); });
       });
 
       const s3Btn = root.querySelector('#ex1-check-s3');
@@ -2711,7 +3160,7 @@ document.addEventListener('DOMContentLoaded', function () {
               ctx.save();
             }
             C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Oefening 1 afgerond!</strong> Klantwensen, maten (' + w + '×' + d + ' cm) en budgetkader (€ 8.500 incl. btw, casuswaarde) zijn vastgelegd.' };
+            local.feedback = { type: 'ok', text: '<strong>Oefening 1 afgerond!</strong> Woonwensen, herstelde kamermaat (' + v.trueW + '×' + v.trueD + ' cm) en budgetkader (€ 8.500 incl. btw, casuswaarde) staan vast.' };
           }
           render();
         });
@@ -2719,12 +3168,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const nextBtn = root.querySelector('#ex1-next');
       if (nextBtn) nextBtn.addEventListener('click', () => ctx.goTo(2));
+
+      if (focusSel) {
+        const ref = root.querySelector(focusSel);
+        if (ref && ref.focus) ref.focus({ preventScroll: true });
+      }
     }
 
     render();
     return {
       reset() {
-        local = { step: 1, selectedWishes: new Set(), step1Done: false, measured: new Set(), lastMeasured: null, inputL: '', inputB: '', step2Done: false, budgetChoice: null, step3Done: false, feedback: null };
+        variantToggleCount += 1;
+        const nextVar = variantToggleCount % 2 === 1 ? 'B' : 'A';
+        local = createLocal(nextVar);
         ctx.shared.widthCm = cfg.defaultWidthCm;
         ctx.shared.depthCm = cfg.defaultDepthCm;
         ctx.save();
@@ -3291,6 +3747,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const stage = document.getElementById('app-stage');
     const progPill = document.getElementById('stat-progress');
+    const scorePill = document.getElementById('stat-score');
     const errPill = document.getElementById('stat-errors');
     const soundBtn = document.getElementById('btn-sound');
     const resetBtn = document.getElementById('btn-reset');
@@ -3306,10 +3763,22 @@ document.addEventListener('DOMContentLoaded', function () {
       errPill.classList.toggle('errors-nonzero', mistakes > 0);
     }
 
-    function setProgress(cur, max) {
+    function setProgress(cur, max, unitLabel) {
       if (!progPill) return;
-      if (max === 100) progPill.textContent = 'Score: ' + cur + '%';
+      if (unitLabel) progPill.textContent = 'Voortgang: ' + cur + ' / ' + max + ' ' + unitLabel;
+      else if (max === 100) progPill.textContent = 'Score: ' + cur + '%';
       else progPill.textContent = 'Voortgang: ' + cur + ' / ' + max;
+    }
+
+    function setScore(earned, max) {
+      if (!scorePill) return;
+      if (earned === null || earned === undefined) {
+        scorePill.style.display = 'none';
+        return;
+      }
+      scorePill.style.display = 'inline-flex';
+      scorePill.textContent = 'Punten: ' + earned + ' / ' + (max || 100);
+      scorePill.classList.toggle('score-pass', earned >= 80);
     }
 
     if (soundBtn) {
@@ -3350,6 +3819,7 @@ document.addEventListener('DOMContentLoaded', function () {
       currentExId = id;
       mistakes = 0;
       updateMistakeUI();
+      setScore(null);
       if (backBtn) backBtn.style.display = mode === 'suite' ? 'inline-flex' : 'none';
 
       const mounter = getMounter(id);
@@ -3360,6 +3830,7 @@ document.addEventListener('DOMContentLoaded', function () {
         canNavigate: mode === 'suite',
         save() { C.saveSharedState(shared); },
         setProgress,
+        setScore,
         addMistake() { mistakes += 1; updateMistakeUI(); },
         goTo(nextId) { if (mode === 'suite') openExercise(nextId); }
       });
@@ -3371,6 +3842,7 @@ document.addEventListener('DOMContentLoaded', function () {
       currentController = null;
       mistakes = 0;
       updateMistakeUI();
+      setScore(null);
       if (backBtn) backBtn.style.display = 'none';
 
       const doneTotal = Object.values(shared.completed).filter(Boolean).length;

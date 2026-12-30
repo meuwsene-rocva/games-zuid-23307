@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Interieuradvies · MBO College Zuid (KD 23307)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ED1A3B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='700' fill='%23FFF' font-family='Arial'%3EZ%3C/text%3E%3C/svg%3E">
-  
-  
-  
   <style>
 :root {
   --brand-primary: #E4002B;
@@ -44,7 +41,7 @@ html, body {
   padding: 0;
   background: var(--bg-page);
   color: var(--text-main);
-  font-family: 'Figtree', Helvetica, Arial, sans-serif;
+  font-family: 'Figtree', 'Helvetica Neue', Helvetica, Arial, system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -911,6 +908,59 @@ kbd {
   background: var(--warn-bg);
 }
 
+.stat-pill.score-pass {
+  background: var(--ok-bg);
+  border-color: var(--ok-bd);
+  color: var(--ok-fg);
+}
+
+.tool-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+}
+
+.fault-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  margin-bottom: 6px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.fault-row.is-picked { border-color: var(--tech-blue); background: var(--tech-blue-bg); }
+.fault-row.is-fixed { border-color: var(--ok-bd); background: var(--ok-bg); }
+.fault-row.is-warn { border-color: var(--err-bd); background: var(--err-bg); }
+
+.budget-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+  margin: 6px 0 4px;
+}
+
+.budget-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tech-blue);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.budget-bar-fill.over { background: #C2410C; }
+.budget-bar-fill.ok { background: var(--ok-fg); }
+
 /* Modal / Vaktermen */
 .modal-backdrop {
   position: fixed;
@@ -1146,6 +1196,7 @@ body.is-embed .dim-controls { padding: 5px 9px; margin-bottom: 8px; }
       <div class="header-controls">
         <button type="button" class="btn btn-sm" id="btn-menu" style="display:none;">← Spelmenu</button>
         <span class="stat-pill" id="stat-progress" aria-live="polite">Voortgang: 0 / 0</span>
+        <span class="stat-pill" id="stat-score" style="display:none;" aria-live="polite">Punten: 0 / 100</span>
         <span class="stat-pill" id="stat-errors" aria-live="polite">Fouten: 0</span>
         <button type="button" class="btn btn-sm" id="btn-glossary"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Vaktermen</span></button>
         <button type="button" class="btn btn-sm" id="btn-sound" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span>Geluid: Aan</span></button>
@@ -1912,84 +1963,148 @@ document.addEventListener('DOMContentLoaded', function () {
     let dragState = null;
 
     function snap10(v) { return Math.round(v / 10) * 10; }
+    function snap20(v) { return Math.round(v / 20) * 20; }
 
-    function moveSelected(dx, dy) {
+    function boxesCollide(a, b, pad) {
+      const p = pad || 0;
+      return a.x < b.x + b.w + p && a.x + a.w + p > b.x && a.y < b.y + b.h + p && a.y + a.h + p > b.y;
+    }
+
+    function findFreeSpot(cat, v) {
+      const feat = getRoomFeatures(caseKey, state.widthCm, state.depthCm);
+      const existing = state.items.map(it => getItemBox(caseKey, it)).filter(b => b && !b.isCeiling);
+      const doorZone = { x: feat.door.x - 10, y: 0, w: feat.door.swingR + 20, h: feat.door.swingR + 10 };
+      const radZone = { x: feat.radiator.x - 10, y: 0, w: feat.radiator.w + 20, h: feat.radiator.zoneD + 10 };
+      const maxX = Math.max(0, state.widthCm - v.w);
+      const maxY = Math.max(0, state.depthCm - v.h);
+
+      let best = null;
+      let bestScore = Infinity;
+      for (let y = 10; y <= maxY - 10; y += 20) {
+        for (let x = 10; x <= maxX - 10; x += 20) {
+          const cand = { x, y, w: v.w, h: v.h };
+          if (boxesCollide(cand, doorZone, 0) || boxesCollide(cand, radZone, 0)) continue;
+          if (existing.some(ex => boxesCollide(cand, ex, 10))) continue;
+          // Prefer natural functional zone per role
+          let score = 0;
+          if (cat.role === 'werk') score = Math.abs((y + v.h) - (state.depthCm - 15)) * 2 + Math.abs(x - (state.widthCm - v.w - 30));
+          else if (cat.role === 'opberg') score = y * 3 + Math.abs(x - Math.round(state.widthCm * 0.34));
+          else if (cat.role === 'eet') score = Math.abs(x - Math.round(state.widthCm * 0.62)) + Math.abs(y - 110);
+          else score = Math.abs(x - 40) + Math.abs(y - Math.round(state.depthCm * 0.52));
+          if (score < bestScore) { bestScore = score; best = { x, y }; }
+        }
+      }
+      if (best) return best;
+      return {
+        x: snap10(Math.max(10, Math.min(maxX, Math.round(state.widthCm / 2 - v.w / 2)))),
+        y: snap10(Math.max(100, Math.min(maxY, Math.round(state.depthCm / 2 - v.h / 2))))
+      };
+    }
+
+    function clampAllItemsInsideRoom() {
+      state.items.forEach(item => {
+        const box = getItemBox(caseKey, item);
+        if (!box) return;
+        item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x)));
+        item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y)));
+      });
+    }
+
+    function moveSelected(dx, dy, focusSel) {
       const item = state.items.find(i => i.id === selectedId);
       if (!item) return;
       const box = getItemBox(caseKey, item);
-      item.x = Math.max(-20, Math.min(state.widthCm - box.w + 20, snap10(item.x + dx)));
-      item.y = Math.max(-20, Math.min(state.depthCm - box.h + 20, snap10(item.y + dy)));
+      item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x + dx)));
+      item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y + dy)));
       Sound.click();
-      render();
+      render(focusSel || `.fp-item[data-id="${item.id}"]`);
       onChange(getValidation());
     }
 
-    function rotateSelected() {
+    function rotateSelected(focusSel) {
       const item = state.items.find(i => i.id === selectedId);
       if (!item) return;
       item.rot = (item.rot + 90) % 360;
       const box = getItemBox(caseKey, item);
-      item.x = Math.max(0, Math.min(state.widthCm - box.w, snap10(item.x)));
-      item.y = Math.max(0, Math.min(state.depthCm - box.h, snap10(item.y)));
+      item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x)));
+      item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y)));
       Sound.click();
-      render();
+      render(focusSel || `.fp-item[data-id="${item.id}"]`);
       onChange(getValidation());
     }
 
-    function cycleVariant(itemId) {
+    function cycleVariant(itemId, focusSel) {
       const item = state.items.find(i => i.id === itemId);
       const cat = cfg.catalog.find(c => c.id === itemId);
       if (!item || !cat || cat.variants.length < 2) return;
       item.variantIdx = (item.variantIdx + 1) % cat.variants.length;
       const box = getItemBox(caseKey, item);
-      item.x = Math.max(0, Math.min(state.widthCm - box.w, snap10(item.x)));
-      item.y = Math.max(0, Math.min(state.depthCm - box.h, snap10(item.y)));
+      item.x = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(item.x)));
+      item.y = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(item.y)));
       Sound.click();
-      render();
+      render(focusSel || `.fp-item[data-id="${item.id}"]`);
       onChange(getValidation());
     }
 
-    function addCatalogItem(catId, variantIdx) {
+    function addCatalogItem(catId, variantIdx, focusSel) {
       const existing = state.items.find(i => i.id === catId);
+      const cat = cfg.catalog.find(c => c.id === catId);
+      const vIdx = typeof variantIdx === 'number' ? variantIdx : 0;
       if (existing) {
         if (typeof variantIdx === 'number') existing.variantIdx = variantIdx;
         selectedId = catId;
+        clampAllItemsInsideRoom();
       } else {
-        const cat = cfg.catalog.find(c => c.id === catId);
-        const vIdx = typeof variantIdx === 'number' ? variantIdx : 0;
         const v = cat.variants[vIdx];
-        let sx = snap10(Math.min(state.widthCm - v.w - 20, Math.max(20, state.widthCm / 2 - v.w / 2)));
-        let sy = snap10(Math.min(state.depthCm - v.h - 20, Math.max(110, state.depthCm / 2 - v.h / 2)));
+        let sx, sy;
         if (cat.isCeiling) {
           const dining = state.items.find(i => i.id === 'tafel' || i.id === 'eettafel4');
           if (dining) {
             const db = getItemBox(caseKey, dining);
-            sx = snap10(db.x + db.w / 2 - v.w / 2);
-            sy = snap10(db.y + db.h / 2 - v.h / 2);
+            sx = snap10(Math.max(0, Math.min(state.widthCm - v.w, db.x + db.w / 2 - v.w / 2)));
+            sy = snap10(Math.max(0, Math.min(state.depthCm - v.h, db.y + db.h / 2 - v.h / 2)));
+          } else {
+            const pt = findFreeSpot(cat, v);
+            sx = pt.x; sy = pt.y;
           }
+        } else {
+          const pt = findFreeSpot(cat, v);
+          sx = pt.x; sy = pt.y;
         }
         state.items.push({ id: catId, variantIdx: vIdx, x: sx, y: sy, rot: 0 });
         selectedId = catId;
       }
       Sound.click();
-      render();
+      render(focusSel || `[data-add="${catId}"][data-vidx="${vIdx}"]`);
       onChange(getValidation());
     }
 
-    function removeSelected() {
+    function removeSelected(focusSel) {
       if (!selectedId) return;
       state.items = state.items.filter(i => i.id !== selectedId);
       selectedId = state.items[0] ? state.items[0].id : null;
       Sound.click();
-      render();
+      render(focusSel || (selectedId ? `.fp-item[data-id="${selectedId}"]` : '[data-action="toggle-walkway"]'));
       onChange(getValidation());
     }
 
-    function changeDim(axis, delta) {
+    function setDimValue(axis, newVal, focusSel) {
+      const n = parseInt(newVal, 10);
+      if (isNaN(n)) return;
+      if (axis === 'w') state.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, snap20(n)));
+      else state.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, snap20(n)));
+      clampAllItemsInsideRoom();
+      Sound.click();
+      render(focusSel);
+      onChange(getValidation());
+    }
+
+    function changeDim(axis, delta, focusSel) {
       if (axis === 'w') state.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, state.widthCm + delta));
       else state.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, state.depthCm + delta));
+      clampAllItemsInsideRoom();
       Sound.click();
-      render();
+      render(focusSel || `[data-dim="${axis}"][data-delta="${delta}"]`);
       onChange(getValidation());
     }
 
@@ -1997,13 +2112,13 @@ document.addEventListener('DOMContentLoaded', function () {
       return validateFloorPlan(caseKey, state.widthCm, state.depthCm, state.items, state);
     }
 
-    function render() {
+    function render(focusSel) {
       const val = getValidation();
       const feat = val.feat;
       const m = val.metrics;
       const pad = 56;
       const vbW = state.widthCm + pad * 2;
-      const vbH = state.depthCm + pad * 2 + 12;
+      const vbH = state.depthCm + pad * 2 + 16;
       const selItem = state.items.find(i => i.id === selectedId);
       const selBox = selItem ? getItemBox(caseKey, selItem) : null;
       const selCat = selItem ? cfg.catalog.find(c => c.id === selItem.id) : null;
@@ -2035,19 +2150,22 @@ document.addEventListener('DOMContentLoaded', function () {
         .sort((a, b) => (a.isCeiling ? 1 : 0) - (b.isCeiling ? 1 : 0));
 
       const floorTint = getFloorBlueprintTint(state.floorId);
-      const sofaColor = caseKey === 'devries' ? getSofaFabricColor(state.fabricId) : null;
+      const sofaColor = getSofaFabricColor(state.fabricId);
 
       const itemsSvg = ordered.map(box => {
         const isSel = box.id === selectedId;
         const hasErr = !!(val.itemErrors[box.id] && val.itemErrors[box.id].length);
         const outline = hasErr ? '#C2410C' : (isSel ? '#1D4ED8' : 'none');
-        const labelShort = box.variant.name.split(' ')[0];
+        const labelShort = box.isCeiling ? 'Lamp' : box.variant.name.split(' ')[0];
         const rotNorm = ((box.rot || 0) % 360 + 360) % 360;
         const arm = Math.min(box.variant.w, box.variant.h) * 0.50;
         let labelY = box.h / 2 - 2;
         if (box.variant.shape === 'lsofa') {
           labelY = (rotNorm === 0 || rotNorm === 90) ? Math.round(arm * 0.54) : Math.round(box.h - arm * 0.46);
         }
+        const lw = Math.min(76, Math.max(42, box.w - 4));
+        const narrow = lw < 62;
+        const displayLabel = box.isCeiling ? 'Lamp' : (narrow ? labelShort.slice(0, 7) : labelShort);
         return `
           <g class="fp-item" data-id="${box.id}" transform="translate(${box.x}, ${box.y})"
              tabindex="0" role="button" filter="url(#${pfx}-shadow)"
@@ -2056,9 +2174,9 @@ document.addEventListener('DOMContentLoaded', function () {
             ${renderFurnitureGraphic(box, sofaColor)}
             ${hasErr ? `<rect x="0" y="0" width="${box.w}" height="${box.h}" rx="5" fill="url(#${pfx}-errhatch)" pointer-events="none"/>` : ''}
             ${outline !== 'none' ? `<rect class="${hasErr ? 'svg-conflict-ring' : ''}" x="-3" y="-3" width="${box.w + 6}" height="${box.h + 6}" rx="7" fill="none" stroke="${outline}" stroke-width="${isSel ? 4 : 3}" stroke-dasharray="${hasErr ? '8 4' : 'none'}"/>` : ''}
-            <rect x="${box.w / 2 - 38}" y="${labelY - 13}" width="76" height="32" rx="4" fill="rgba(255,255,255,0.84)" pointer-events="none"/>
-            <text x="${box.w / 2}" y="${labelY}" text-anchor="middle" font-size="14" font-weight="700" fill="${box.isCeiling ? '#78350F' : '#1E293B'}" pointer-events="none">${labelShort}</text>
-            <text x="${box.w / 2}" y="${labelY + 14}" text-anchor="middle" font-size="11.5" fill="#334155" pointer-events="none">${box.w}×${box.h}</text>
+            <rect x="${box.w / 2 - lw / 2}" y="${labelY - 12}" width="${lw}" height="28" rx="4" fill="rgba(255,255,255,0.9)" pointer-events="none"/>
+            <text x="${box.w / 2}" y="${labelY}" text-anchor="middle" font-size="${narrow ? 10 : 13}" font-weight="700" fill="${box.isCeiling ? '#78350F' : '#1E293B'}" pointer-events="none">${displayLabel}</text>
+            <text x="${box.w / 2}" y="${labelY + 12}" text-anchor="middle" font-size="${narrow ? 9 : 11}" fill="#334155" pointer-events="none">${box.w}×${box.h}</text>
             ${hasErr ? `<g transform="translate(${box.w - 10}, -6)" pointer-events="none"><circle r="12" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"/><text y="4" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">!</text></g>` : ''}
           </g>
         `;
@@ -2085,15 +2203,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         ${allowDimEdit ? `
         <div class="dim-controls">
-          <span class="small"><strong>Maatwijziging testen</strong> (werkt door in plattegrond, prijs & planning):</span>
+          <span class="small"><strong>Kamermaat (toetsenbord & klik):</strong></span>
           <div class="dim-group">
-            <span>Lengte: ${(state.widthCm / 100).toFixed(2).replace('.', ',')} m</span>
+            <label for="fp-dim-w-${caseKey}">Lengte (cm):</label>
             <button type="button" class="btn btn-xs btn-icon" data-dim="w" data-delta="-20" aria-label="Lengte 20 cm kleiner">−</button>
+            <input type="number" id="fp-dim-w-${caseKey}" data-dim-input="w" value="${state.widthCm}" min="${cfg.minWidthCm}" max="${cfg.maxWidthCm}" step="20" aria-label="Kamerlengte in centimeter" style="width:74px;min-height:34px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-weight:700;">
             <button type="button" class="btn btn-xs btn-icon" data-dim="w" data-delta="20" aria-label="Lengte 20 cm groter">+</button>
           </div>
           <div class="dim-group">
-            <span>Breedte: ${(state.depthCm / 100).toFixed(2).replace('.', ',')} m</span>
+            <label for="fp-dim-d-${caseKey}">Breedte (cm):</label>
             <button type="button" class="btn btn-xs btn-icon" data-dim="d" data-delta="-20" aria-label="Breedte 20 cm kleiner">−</button>
+            <input type="number" id="fp-dim-d-${caseKey}" data-dim-input="d" value="${state.depthCm}" min="${cfg.minDepthCm}" max="${cfg.maxDepthCm}" step="20" aria-label="Kamerbreedte in centimeter" style="width:74px;min-height:34px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-weight:700;">
             <button type="button" class="btn btn-xs btn-icon" data-dim="d" data-delta="20" aria-label="Breedte 20 cm groter">+</button>
           </div>
         </div>` : ''}
@@ -2117,25 +2237,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 <rect x="0" y="0" width="${state.widthCm}" height="${state.depthCm}" fill="none" stroke="#36404D" stroke-width="10"/>
                 <line x1="${feat.window.x1}" y1="${state.depthCm}" x2="${feat.window.x2}" y2="${state.depthCm}" stroke="#0284C7" stroke-width="10"/>
                 <line x1="${feat.window.x1 + 4}" y1="${state.depthCm}" x2="${feat.window.x2 - 4}" y2="${state.depthCm}" stroke="#E0F2FE" stroke-width="3"/>
-                <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${state.depthCm + 28}" text-anchor="middle" font-size="14" font-weight="700" fill="#0369A1">Raamwand · ${cfg.windowSide}</text>
+                <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${state.depthCm + 26}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0369A1">Raamwand · ${cfg.windowSide}</text>
 
-                <line x1="0" y1="-26" x2="${state.widthCm}" y2="-26" stroke="#1D4ED8" stroke-width="2"/>
-                <text x="${state.widthCm / 2}" y="-33" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1D4ED8">${state.widthCm} cm (schaal 1:50)</text>
-                <line x1="-26" y1="0" x2="-26" y2="${state.depthCm}" stroke="#1D4ED8" stroke-width="2"/>
-                <text x="-34" y="${state.depthCm / 2}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1D4ED8" transform="rotate(-90 -34 ${state.depthCm / 2})">${state.depthCm} cm</text>
-                <g transform="translate(${state.widthCm - 200}, ${state.depthCm + 38})">
-                  <rect x="0" y="0" width="100" height="7" fill="#36404D"/>
-                  <rect x="100" y="0" width="100" height="7" fill="#FFFFFF" stroke="#36404D" stroke-width="1.5"/>
-                  <text x="0" y="19" font-size="11" fill="#5A6675">0 m</text>
-                  <text x="100" y="19" text-anchor="middle" font-size="11" fill="#5A6675">1 m</text>
-                  <text x="200" y="19" text-anchor="end" font-size="11" fill="#5A6675">2 m</text>
+                <line x1="0" y1="-28" x2="${state.widthCm}" y2="-28" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="${state.widthCm / 2}" y="-35" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4ED8">${state.widthCm} cm (schaal 1:50)</text>
+                <line x1="-28" y1="0" x2="-28" y2="${state.depthCm}" stroke="#1D4ED8" stroke-width="2"/>
+                <text x="-36" y="${state.depthCm / 2}" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4ED8" transform="rotate(-90 -36 ${state.depthCm / 2})">${state.depthCm} cm</text>
+                <g transform="translate(${state.widthCm - 180}, ${state.depthCm + 38})">
+                  <rect x="0" y="0" width="90" height="6" fill="#36404D"/>
+                  <rect x="90" y="0" width="90" height="6" fill="#FFFFFF" stroke="#36404D" stroke-width="1.5"/>
+                  <text x="0" y="18" font-size="10.5" fill="#5A6675">0 m</text>
+                  <text x="90" y="18" text-anchor="middle" font-size="10.5" fill="#5A6675">1 m</text>
+                  <text x="180" y="18" text-anchor="end" font-size="10.5" fill="#5A6675">2 m</text>
                 </g>
 
                 ${itemsSvg}
 
                 <g pointer-events="none">
-                  <rect x="${feat.door.x + 8}" y="-13" width="66" height="19" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
-                  <text x="${feat.door.x + 41}" y="0" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">Deur 90</text>
+                  <rect x="${feat.door.x + 8}" y="-14" width="64" height="18" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
+                  <text x="${feat.door.x + 40}" y="-1" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">Deur 90</text>
                   ${feat.elektra.map(ep => `
                     <g transform="translate(${ep.x}, ${ep.y})">
                       <circle r="11" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
@@ -2150,7 +2270,7 @@ document.addEventListener('DOMContentLoaded', function () {
               ${selBox
                 ? (selErrs.length
                   ? `<span><strong>⚠ ${selBox.variant.name}:</strong> ${selErrs[0]}</span>`
-                  : `<span><strong>✓ ${selBox.variant.name} (${selBox.w}×${selBox.h} cm · ${selBox.rot}°):</strong> Positie akkoord · ${formatEuroRound(selBox.variant.priceExcl)} excl. btw (casuswaarde).</span>`)
+                  : `<span><strong>✓ ${selBox.variant.name} (${selBox.w}×${selBox.h} cm · ${selBox.rot}° · pos ${selBox.x},${selBox.y}):</strong> Positie akkoord · ${formatEuroRound(selBox.variant.priceExcl)} excl. btw (casuswaarde).</span>`)
                 : `<span>Kies een meubel uit de catalogus om op de plattegrond te plaatsen of aan te passen.</span>`}
             </div>
 
@@ -2168,7 +2288,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
 
             <div class="kbd-hint">
-              <strong>Toetsenbord & aanraking:</strong> <kbd>Tab</kbd>/<kbd>Enter</kbd> selecteren · <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 10 cm (<kbd>Shift</kbd> 20 cm) · <kbd>R</kbd> draaien (4 standen) · <kbd>V</kbd> variant · <kbd>Del</kbd> wissen.
+              <strong>Toetsenbord & aanraking:</strong> <kbd>Tab</kbd>/<kbd>Enter</kbd> selecteren · <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 10 cm (<kbd>Shift</kbd> 20 cm) · <kbd>R</kbd> draaien · <kbd>V</kbd> variant · <kbd>[</kbd>/<kbd>]</kbd> volgend meubel · <kbd>Del</kbd> wissen.
             </div>
           </div>
 
@@ -2198,7 +2318,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </details>
 
             <h3>Meubelcatalogus (meerdere kloppende varianten)</h3>
-            <p class="small muted" style="margin:0 0 8px;">Prijzen excl. btw (casuswaarden). Klik om te plaatsen of direct van maat/variant te wisselen.</p>
+            <p class="small muted" style="margin:0 0 8px;">Prijzen excl. btw (casuswaarden). Nieuw meubel wordt automatisch op een vrije plek geplaatst.</p>
             ${cfg.catalog.map(cat => {
               const placed = state.items.find(i => i.id === cat.id);
               return `
@@ -2222,32 +2342,58 @@ document.addEventListener('DOMContentLoaded', function () {
       `;
 
       bindEvents();
+      if (focusSel) {
+        let ref = container.querySelector(focusSel);
+        if (ref && ref.disabled && ref.parentElement) {
+          ref = ref.parentElement.querySelector('button:not(:disabled), input:not(:disabled)') || ref;
+        }
+        if (ref && !ref.disabled && ref.focus) ref.focus({ preventScroll: true });
+      }
     }
 
     function bindEvents() {
       const svg = container.querySelector('svg');
 
       container.querySelectorAll('[data-dim]').forEach(btn => {
-        btn.addEventListener('click', () => changeDim(btn.dataset.dim, parseInt(btn.dataset.delta, 10)));
-      });
-      container.querySelectorAll('[data-move]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const [dx, dy] = btn.dataset.move.split(',').map(Number);
-          moveSelected(dx, dy);
+          const ax = btn.dataset.dim;
+          const dl = parseInt(btn.dataset.delta, 10);
+          changeDim(ax, dl, `[data-dim="${ax}"][data-delta="${dl}"]`);
         });
       });
+
+      container.querySelectorAll('[data-dim-input]').forEach(inp => {
+        const ax = inp.dataset.dimInput;
+        inp.addEventListener('change', () => setDimValue(ax, inp.value, `[data-dim-input="${ax}"]`));
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); setDimValue(ax, inp.value, `[data-dim-input="${ax}"]`); }
+        });
+      });
+
+      container.querySelectorAll('[data-move]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mv = btn.dataset.move;
+          const [dx, dy] = mv.split(',').map(Number);
+          moveSelected(dx, dy, `[data-move="${mv}"]`);
+        });
+      });
+
       container.querySelectorAll('[data-add]').forEach(btn => {
-        btn.addEventListener('click', () => addCatalogItem(btn.dataset.add, parseInt(btn.dataset.vidx, 10)));
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.add;
+          const vi = parseInt(btn.dataset.vidx, 10);
+          addCatalogItem(cid, vi, `[data-add="${cid}"][data-vidx="${vi}"]`);
+        });
       });
 
       const toggleBtn = container.querySelector('[data-action="toggle-walkway"]');
-      if (toggleBtn) toggleBtn.addEventListener('click', () => { showWalkway = !showWalkway; render(); });
+      if (toggleBtn) toggleBtn.addEventListener('click', () => { showWalkway = !showWalkway; render('[data-action="toggle-walkway"]'); });
       const rotBtn = container.querySelector('[data-action="rotate"]');
-      if (rotBtn) rotBtn.addEventListener('click', rotateSelected);
+      if (rotBtn) rotBtn.addEventListener('click', () => rotateSelected('[data-action="rotate"]'));
       const varBtn = container.querySelector('[data-action="variant"]');
-      if (varBtn) varBtn.addEventListener('click', () => cycleVariant(selectedId));
+      if (varBtn) varBtn.addEventListener('click', () => cycleVariant(selectedId, '[data-action="variant"]'));
       const remBtn = container.querySelector('[data-action="remove"]');
-      if (remBtn) remBtn.addEventListener('click', removeSelected);
+      if (remBtn) remBtn.addEventListener('click', () => removeSelected());
 
       if (svg) {
         function clientToSvg(e) {
@@ -2277,8 +2423,8 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!item) return;
             const p = clientToSvg(e);
             const box = getItemBox(caseKey, item);
-            const nx = Math.max(-20, Math.min(state.widthCm - box.w + 20, snap10(p.x - dragState.offsetX)));
-            const ny = Math.max(-20, Math.min(state.depthCm - box.h + 20, snap10(p.y - dragState.offsetY)));
+            const nx = Math.max(0, Math.min(Math.max(0, state.widthCm - box.w), snap10(p.x - dragState.offsetX)));
+            const ny = Math.max(0, Math.min(Math.max(0, state.depthCm - box.h), snap10(p.y - dragState.offsetY)));
             if (nx !== item.x || ny !== item.y) {
               item.x = nx;
               item.y = ny;
@@ -2292,9 +2438,8 @@ document.addEventListener('DOMContentLoaded', function () {
               const moved = dragState.moved;
               dragState = null;
               if (moved) Sound.click();
-              render();
+              render(`.fp-item[data-id="${id}"]`);
               onChange(getValidation());
-              restoreFocus(id);
             }
           });
 
@@ -2303,22 +2448,28 @@ document.addEventListener('DOMContentLoaded', function () {
           el.addEventListener('keydown', e => {
             selectedId = id;
             const stepMove = e.shiftKey ? 20 : 10;
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Sound.click(); render(); restoreFocus(id); }
-            else if (e.key === 'ArrowLeft') { e.preventDefault(); moveSelected(-stepMove, 0); restoreFocus(id); }
-            else if (e.key === 'ArrowRight') { e.preventDefault(); moveSelected(stepMove, 0); restoreFocus(id); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); moveSelected(0, -stepMove); restoreFocus(id); }
-            else if (e.key === 'ArrowDown') { e.preventDefault(); moveSelected(0, stepMove); restoreFocus(id); }
-            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rotateSelected(); restoreFocus(id); }
-            else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); cycleVariant(id); restoreFocus(id); }
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Sound.click(); render(`.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); moveSelected(-stepMove, 0, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); moveSelected(stepMove, 0, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); moveSelected(0, -stepMove, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); moveSelected(0, stepMove, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rotateSelected(`.fp-item[data-id="${id}"]`); }
+            else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); cycleVariant(id, `.fp-item[data-id="${id}"]`); }
+            else if (e.key === '[' || e.key === ']') {
+              e.preventDefault();
+              const ids = state.items.map(it => it.id);
+              const idx = ids.indexOf(id);
+              if (ids.length > 1 && idx >= 0) {
+                const nextId = ids[(idx + (e.key === ']' ? 1 : -1) + ids.length) % ids.length];
+                selectedId = nextId;
+                Sound.click();
+                render(`.fp-item[data-id="${nextId}"]`);
+              }
+            }
             else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); }
           });
         });
       }
-    }
-
-    function restoreFocus(id) {
-      const ref = container.querySelector(`.fp-item[data-id="${id}"]`);
-      if (ref) ref.focus();
     }
 
     render();
@@ -2428,6 +2579,40 @@ document.addEventListener('DOMContentLoaded', function () {
   // =========================================================================
   function mountEx1(root, ctx) {
     const cfg = C.CASES.devries;
+
+    const EX1_VARIANTS = {
+      A: {
+        id: 'A',
+        label: 'Variant A · Koof oostwand',
+        brokerW: 760,
+        brokerD: 420,
+        trueW: 720,
+        trueD: 420,
+        faultId: 'lengte',
+        faultLabel: 'Kamerlengte (noordwand)',
+        obstacleName: 'Schouw/koof oostwand (40 cm diep)',
+        brokerNote: 'Makelaarsschets vermeldt 760 × 420 cm, maar aan de oostwand zit een 40 cm diepe koof. Meet na, wijs de meetfout aan en herstel de maat.',
+        passingErr: 'Eettafel botst in de 40 cm oostwand-koof (makelaarsmaat 760 cm is 40 cm te lang).',
+        passingOk: 'Passing akkoord: eettafel en zithoek blijven vrij van de oostwand-koof en looproutes ≥ 80 cm.',
+        budgetOrder: ['optB', 'optA', 'optC']
+      },
+      B: {
+        id: 'B',
+        label: 'Variant B · Vensterbank-ombouw zuid',
+        brokerW: 720,
+        brokerD: 460,
+        trueW: 720,
+        trueD: 420,
+        faultId: 'breedte',
+        faultLabel: 'Kamerbreedte (westwand)',
+        obstacleName: 'Vensterbank-/radiatorombouw zuid (40 cm diep)',
+        brokerNote: 'Makelaarsschets vermeldt 720 × 460 cm, maar de 40 cm diepe raamombouw aan de zuidwand is meegerekend als vrije vloer. Meet na en herstel de fout.',
+        passingErr: 'Werkhoek botst in de 40 cm vensterbank-ombouw (makelaarsmaat 460 cm is 40 cm te diep).',
+        passingOk: 'Passing akkoord: werkhoek staat vrij van de raamombouw met voldoende daglicht en loopruimte.',
+        budgetOrder: ['optC', 'optB', 'optA']
+      }
+    };
+
     const wishes = [
       { id: 'w1', text: 'Warm-Scandinavische sfeer met licht eiken, wol en saliegroen accent', keep: true },
       { id: 'w2', text: 'Zithoek geschikt voor 4 personen (hoekbank of bank met fauteuil/hocker)', keep: true },
@@ -2438,47 +2623,92 @@ document.addEventListener('DOMContentLoaded', function () {
       { id: 'w7', text: 'Volledig donkere wanden zonder werkplek', keep: false, reason: 'In strijd met de nadrukkelijke klantwens voor een lichte sfeer én een thuiswerkplek.' }
     ];
 
-    const budgetOptions = [
-      {
+    const budgetMap = {
+      optA: {
         id: 'optA', ok: true,
-        title: 'Realistische verdeling binnen € 8.500 incl. btw (casuswaarde)',
-        desc: 'Meubels & verlichting ~€ 4.500 · Vloer & wand (incl. 8% snijverlies) ~€ 2.750 · Montage ~€ 450 · Buffer ~€ 800 (alles incl. 21% btw).'
+        title: 'Volledige verdeling binnen € 8.500 incl. 21% btw (casuswaarde)',
+        desc: 'Meubels & licht ~€ 4.500 · Vloer/wand (incl. 8% snijverlies) ~€ 2.750 · Montage ~€ 450 · Buffer ~€ 800.'
       },
-      {
+      optB: {
         id: 'optB', ok: false,
-        title: '€ 8.500 volledig aan meubels besteden (excl. btw)',
-        desc: 'Vloer, schilderwerk, levering en 21% btw later apart verrekenen.',
-        reason: 'Particuliere klanten rekenen met totaalbedragen inclusief 21% btw en bijkomende kosten; zonder reservering overschrijd je het budget met duizenden euro’s.'
+        title: 'Volledig € 8.500 reserveren voor meubels excl. 21% btw',
+        desc: 'Vloerafwerking, schilderwerk, levering en 21% btw worden later als aparte meerwerkposten berekend.',
+        reason: 'Particuliere klanten rekenen met totaalbedragen incl. 21% btw en bijkomende kosten; zonder reservering overschrijd je het budget fors.'
       },
-      {
+      optC: {
         id: 'optC', ok: false,
-        title: 'Geen budgetkader vastleggen vóór het ontwerpen',
-        desc: 'Eerst vrij ontwerpen en pas na definitief ontwerp de kosten berekenen.',
-        reason: 'Zonder vooraf vastgelegd budget ontstaat teleurstelling en herontwerp; B1-K1-W2 vereist het expliciet uitvragen en vastleggen van het budget.'
+        title: 'Budget pas vastleggen nadat het definitieve ontwerp klaar is',
+        desc: 'Eerst vrij ontwerpen zonder richtbedrag en pas bij de offerte controleren wat financieel haalbaar blijkt.',
+        reason: 'Zonder vooraf vastgelegd budgetkader (B1-K1-W2) ontstaat teleurstelling en kostbaar herontwerp.'
       }
-    ];
-
-    let local = {
-      step: 1,
-      selectedWishes: new Set(),
-      step1Done: false,
-      measured: new Set(),
-      lastMeasured: null,
-      inputL: '',
-      inputB: '',
-      step2Done: false,
-      budgetChoice: null,
-      step3Done: false,
-      feedback: null
     };
 
-    function getMeasurePoints(w, d, feat) {
+    let variantToggleCount = 0;
+
+    function createLocal(variantKey) {
+      const v = EX1_VARIANTS[variantKey];
+      return {
+        variantKey,
+        step: 1,
+        tool: 'laser', // 'laser' of 'tape'
+        selectedWishes: new Set(),
+        step1Done: false,
+        measured: new Set(),
+        lastMeasured: null,
+        pickedFault: null,
+        inputL: String(v.brokerW),
+        inputB: String(v.brokerD),
+        faultFixed: false,
+        step2Done: false,
+        budgetChoice: null,
+        step3Done: false,
+        feedback: null
+      };
+    }
+
+    let local = createLocal('A');
+
+    function getMeasurePoints(v, feat) {
+      const tw = v.trueW, td = v.trueD;
       return [
-        { id: 'lengte', label: 'Kamerlengte (wand noord)', value: w + ' cm (' + (w / 100).toFixed(2).replace('.', ',') + ' m)', x: Math.round(w * 0.45), y: 26, beam: { x1: 4, y1: 26, x2: w - 4, y2: 26 } },
-        { id: 'breedte', label: 'Kamerbreedte (wand west)', value: d + ' cm (' + (d / 100).toFixed(2).replace('.', ',') + ' m)', x: 30, y: Math.round(d * 0.56), beam: { x1: 30, y1: 4, x2: 30, y2: d - 4 } },
-        { id: 'deur', label: 'Binnendeur + draaicirkel', value: '90 cm (casuswaarde)', x: feat.door.x + 56, y: 62, beam: { x1: feat.door.x, y1: 0, x2: feat.door.x + 90, y2: 0 } },
-        { id: 'radiator', label: 'Radiator + vrije warmtezone', value: feat.radiator.w + ' × 34 cm vrij (casuswaarde)', x: feat.radiator.x + Math.round(feat.radiator.w / 2), y: 58, beam: { x1: feat.radiator.x, y1: 18, x2: feat.radiator.x + feat.radiator.w, y2: 18 } },
-        { id: 'elektra', label: '2 elektra-aansluitpunten', value: 'Plafond eethoek + wand werkhoek', x: feat.elektra[0].x - 42, y: feat.elektra[0].y, beam: { x1: feat.elektra[0].x, y1: feat.elektra[0].y, x2: feat.elektra[1].x, y2: feat.elektra[1].y } }
+        {
+          id: 'lengte', toolPref: 'laser', label: 'Kamerlengte (noordwand)',
+          brokerText: v.brokerW + ' cm',
+          trueText: tw + ' cm (' + (tw / 100).toFixed(2).replace('.', ',') + ' m)',
+          x: Math.round(tw * 0.45), y: 28,
+          beam: { x1: 6, y1: 28, x2: tw - 6, y2: 28 }
+        },
+        {
+          id: 'breedte', toolPref: 'laser', label: 'Kamerbreedte (westwand)',
+          brokerText: v.brokerD + ' cm',
+          trueText: td + ' cm (' + (td / 100).toFixed(2).replace('.', ',') + ' m)',
+          x: 32, y: Math.round(td * 0.56),
+          beam: { x1: 32, y1: 6, x2: 32, y2: td - 6 }
+        },
+        {
+          id: 'deur', toolPref: 'tape', label: 'Binnendeur + draaicirkel',
+          brokerText: '90 cm',
+          trueText: '90 cm vrij (casuswaarde)',
+          x: feat.door.x + 56, y: 62,
+          beam: { x1: feat.door.x, y1: 4, x2: feat.door.x + 90, y2: 4 }
+        },
+        {
+          id: 'radiator', toolPref: 'tape', label: 'Radiator + vrije warmtezone',
+          brokerText: feat.radiator.w + ' × 34 cm',
+          trueText: feat.radiator.w + ' × 34 cm vrij (casuswaarde)',
+          x: feat.radiator.x + Math.round(feat.radiator.w / 2), y: 58,
+          beam: { x1: feat.radiator.x, y1: 18, x2: feat.radiator.x + feat.radiator.w, y2: 18 }
+        },
+        {
+          id: 'obstakel', toolPref: 'tape', label: v.obstacleName,
+          brokerText: 'Niet op schets!',
+          trueText: '40 cm diep — trekt af van vrije vloermaat',
+          x: v.id === 'A' ? tw + 20 : Math.round(tw * 0.72),
+          y: v.id === 'A' ? Math.round(td * 0.48) : td + 20,
+          beam: v.id === 'A'
+            ? { x1: tw, y1: Math.round(td * 0.48), x2: tw + 40, y2: Math.round(td * 0.48) }
+            : { x1: Math.round(tw * 0.72), y1: td, x2: Math.round(tw * 0.72), y2: td + 40 }
+        }
       ];
     }
 
@@ -2487,15 +2717,27 @@ document.addEventListener('DOMContentLoaded', function () {
       ctx.setProgress(doneCount, 3);
     }
 
-    function render() {
+    function render(focusSel) {
       updateHeader();
+      const v = EX1_VARIANTS[local.variantKey];
       const sh = ctx.shared;
-      const w = sh.widthCm, d = sh.depthCm;
-      const m = C.computeMetrics('devries', w, d, sh.items, sh);
-      const feat = C.getRoomFeatures('devries', w, d);
-      const measurePoints = getMeasurePoints(w, d, feat);
+      const effW = local.faultFixed ? v.trueW : v.brokerW;
+      const effD = local.faultFixed ? v.trueD : v.brokerD;
+      const m = C.computeMetrics('devries', effW, effD, sh.items, sh);
+      const mTrue = C.computeMetrics('devries', v.trueW, v.trueD, sh.items, sh);
+      const budgetDiff = m.totalIncl - mTrue.totalIncl;
+      const feat = C.getRoomFeatures('devries', v.trueW, v.trueD);
+      const measurePoints = getMeasurePoints(v, feat);
       const activeBeamMp = measurePoints.find(p => p.id === local.lastMeasured);
-      const pad = 48;
+      const budgetOptions = v.budgetOrder.map(k => budgetMap[k]);
+      const canvasW = Math.max(v.brokerW, v.trueW);
+      const canvasD = Math.max(v.brokerD, v.trueD);
+      const pad = 54;
+
+      // Visuele passing-check: eettafel / werkhoek schuift mee en toont directe botsing als foutieve maat actief is!
+      const ghostSofa = C.getItemBox('devries', { id: 'bank', variantIdx: 0, x: 40, y: 200, rot: 0 });
+      const ghostTable = C.getItemBox('devries', { id: 'tafel', variantIdx: 0, x: local.faultFixed ? 465 : (v.id === 'A' ? 565 : 465), y: 110, rot: 0 });
+      const ghostDesk = C.getItemBox('devries', { id: 'bureau', variantIdx: 0, x: 540, y: local.faultFixed ? 345 : (v.id === 'B' ? 385 : 345), rot: 0 });
 
       root.innerHTML = `
         <div class="card">
@@ -2506,20 +2748,29 @@ document.addEventListener('DOMContentLoaded', function () {
           </div>
           <h2>Klantintake, inmeten & budgetkader</h2>
           ${C.guideStrip(
-            'Klantgesprek en lege ruimte met ' + C.termChip('deurdraaicirkel', 'deurdraaicirkel') + ', radiator en elektra.',
-            'Filter de 5 kernwensen, meet alle 5 punten met de lasermeter op en leg het budgetkader vast.',
-            'Alle wensen, kamermaat (±5 cm, casuswaarde) en een realistische 21% btw-verdeling staan vast.'
+            'Kamerplattegrond met maatlijnen, obstakels, ' + C.termChip('deurdraaicirkel', 'deurdraaicirkel') + ' en makelaarsschets met 1 meetfout.',
+            'Filter de 5 wensen, meet na met lasermeter/rolmaat, wijs de meetfout aan en zie direct het effect op passing en budget.',
+            'Wensen gefilterd, meetfout gevonden & hersteld (passing akkoord) en realistisch budgetkader incl. 21% btw vastgelegd.'
           )}
+
+          <div class="case-bar">
+            <div class="case-bar-group">
+              <span class="small"><strong>Inmeetronde:</strong></span>
+              <button type="button" class="btn btn-xs ${local.variantKey === 'A' ? 'btn-active' : ''}" data-ex1-var="A">Variant A · Koof oostwand</button>
+              <button type="button" class="btn btn-xs ${local.variantKey === 'B' ? 'btn-active' : ''}" data-ex1-var="B">Variant B · Raamombouw zuid</button>
+            </div>
+            <span class="small muted">Wisselt ook bij <strong>Opnieuw</strong></span>
+          </div>
 
           <div class="step-pills" role="tablist" aria-label="Stappen in oefening 1">
             <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.step1Done ? 'done' : ''}" data-step="1">${local.step1Done ? '✓' : '1.'} Woonwensen filteren</button>
-            <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.step2Done ? 'done' : ''}" data-step="2">${local.step2Done ? '✓' : '2.'} Inmeten (SVG)</button>
+            <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.step2Done ? 'done' : ''}" data-step="2">${local.step2Done ? '✓' : '2.'} Inmeten & meetfout</button>
             <button type="button" class="step-pill ${local.step === 3 ? 'current' : ''} ${local.step3Done ? 'done' : ''}" data-step="3">${local.step3Done ? '✓' : '3.'} Budgetkader</button>
           </div>
 
           ${local.feedback ? `
             <div class="feedback-box feedback-${local.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'err' ? '⚠' : 'ℹ')}</span>
+              <span class="fb-icon">${local.feedback.type === 'ok' ? '✓' : (local.feedback.type === 'err' || local.feedback.type === 'warn' ? '⚠' : 'ℹ')}</span>
               <div>${local.feedback.text}</div>
             </div>` : ''}
 
@@ -2535,44 +2786,88 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
             <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary" id="ex1-check-s1">Controleer klantwensen</button>
-              ${local.step1Done ? `<button type="button" class="btn" data-step="2">Volgende stap: Inmeten →</button>` : ''}
+              ${local.step1Done ? `<button type="button" class="btn" data-step="2">Volgende stap: Inmeten & meetfout →</button>` : ''}
             </div>
           ` : ''}
 
           ${local.step === 2 ? `
-            <h3>Stap 2 — Meet alle 5 punten met de lasermeter (${C.termChip('schaal', 'schaal 1:50')})</h3>
-            <p class="small muted" style="margin-top:0;">Activeer elk blauw meetpunt op de plattegrond (klik, tik of <kbd>Tab</kbd>+<kbd>Enter</kbd>). Test ook een maatwijziging om te zien dat de kamer, prijs en werkdagen direct meebewegen.</p>
+            <h3>Stap 2 — Meet na op schaal (${C.termChip('schaal', '1:50')}) en vind de meetfout</h3>
+            <p class="small muted" style="margin-top:0;">${v.brokerNote}</p>
 
             <div class="impact-strip" aria-live="polite">
               <div class="impact-metric">
-                <span class="impact-label">Vastgestelde maat (werkt door)</span>
-                <span class="impact-value">${w} × ${d} cm (${m.floorM2.toFixed(2).replace('.', ',')} m²)</span>
+                <span class="impact-label">Actuele maat op tekening</span>
+                <span class="impact-value" id="ex1-dim-readout">${effW} × ${effD} cm (${m.floorM2.toFixed(2).replace('.', ',')} m²)</span>
               </div>
               <div class="impact-metric">
-                <span class="impact-label">Doorwerking richtprijs (casuswaarde)</span>
-                <span class="impact-value ${m.withinBudget ? '' : 'over-budget'}">${C.formatEuro(m.totalIncl)} incl. btw</span>
+                <span class="impact-label">Effect op passing (meubels)</span>
+                <span class="impact-value" id="ex1-pass-readout" style="color:${local.faultFixed ? 'var(--ok-fg)' : 'var(--err-fg)'};">${local.faultFixed ? '✓ Passing akkoord' : '⚠ Botsing met obstakel'}</span>
               </div>
               <div class="impact-metric">
-                <span class="impact-label">Doorwerking uitvoering (casuswaarde)</span>
-                <span class="impact-value">${m.paintDays}d schilder · ${m.floorDays}d vloer</span>
+                <span class="impact-label">Effect op budget & vloer (casuswaarde)</span>
+                <span class="impact-value ${budgetDiff > 1 ? 'over-budget' : ''}" id="ex1-budget-readout">${C.formatEuro(m.totalIncl)} · ${m.floorDays}d vloer${budgetDiff > 1 ? ' (+' + C.formatEuro(budgetDiff) + ')' : ''}</span>
               </div>
+            </div>
+
+            <div class="tool-bar" role="toolbar" aria-label="Meetgereedschap kiezen">
+              <span class="small"><strong>Meetgereedschap:</strong></span>
+              <button type="button" class="btn btn-xs ${local.tool === 'laser' ? 'btn-active' : ''}" data-ex1-tool="laser">
+                <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="10" height="8" rx="1.5"/><line x1="13" y1="12" x2="21" y2="12" stroke-dasharray="2 2"/><circle cx="21" cy="12" r="1.5"/></svg>
+                <span>Lasermeter (wandmaten)</span>
+              </button>
+              <button type="button" class="btn btn-xs ${local.tool === 'tape' ? 'btn-active' : ''}" data-ex1-tool="tape">
+                <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="1"/><line x1="7" y1="9" x2="7" y2="12"/><line x1="11" y1="9" x2="11" y2="13"/><line x1="15" y1="9" x2="15" y2="12"/><line x1="19" y1="9" x2="19" y2="12"/></svg>
+                <span>Rolmaat 5 m (obstakels)</span>
+              </button>
+              <span class="small muted">Klik of gebruik <kbd>Tab</kbd>+<kbd>Enter</kbd> op de blauwe meetpunten</span>
             </div>
 
             <div class="grid-2">
               <div class="svg-stage">
-                <svg viewBox="${-pad} ${-pad} ${w + pad * 2} ${d + pad * 2}" role="img" aria-label="Inmeetplattegrond woon- en eetkamer familie De Vries (${w} bij ${d} cm)">
+                <svg id="ex1-room-svg" viewBox="${-pad} ${-pad} ${canvasW + pad * 2} ${canvasD + pad * 2 + 12}" role="img" aria-label="Inmeetplattegrond met maatlijnen, obstakels en passing-preview">
                   ${C.renderSvgDefs('ex1', '#F8FAFC')}
-                  <rect x="${-pad}" y="${-pad}" width="${w + pad * 2}" height="${d + pad * 2}" fill="#FFFFFF"/>
-                  <rect x="0" y="0" width="${w}" height="${d}" fill="url(#ex1-planks)" stroke="#36404D" stroke-width="9"/>
-                  <line x1="${feat.window.x1}" y1="${d}" x2="${feat.window.x2}" y2="${d}" stroke="#0284C7" stroke-width="10"/>
-                  <line x1="${feat.window.x1 + 4}" y1="${d}" x2="${feat.window.x2 - 4}" y2="${d}" stroke="#E0F2FE" stroke-width="3"/>
-                  <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${d + 28}" text-anchor="middle" font-size="14" font-weight="700" fill="#0369A1">Raamwand Zuid (daglicht)</text>
+                  <defs>
+                    <pattern id="ex1-koof" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <rect width="10" height="10" fill="#E2E8F0"/>
+                      <line x1="0" y1="0" x2="0" y2="10" stroke="#64748B" stroke-width="2.5"/>
+                    </pattern>
+                  </defs>
+                  <rect x="${-pad}" y="${-pad}" width="${canvasW + pad * 2}" height="${canvasD + pad * 2 + 12}" fill="#FFFFFF"/>
 
-                  <path d="M ${feat.door.x} 0 L ${feat.door.x} 90 A 90 90 0 0 0 ${feat.door.x + 90} 0" fill="rgba(29,78,216,0.1)" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="6 4"/>
+                  <!-- Oude makelaarsgrens (stippellijn) als meetfout nog zichtbaar is -->
+                  ${!local.faultFixed ? `<rect x="0" y="0" width="${v.brokerW}" height="${v.brokerD}" fill="#FFF7ED" stroke="#C2410C" stroke-width="3" stroke-dasharray="8 5"/>` : ''}
+
+                  <!-- Echte vrije kamerruimte -->
+                  <rect x="0" y="0" width="${v.trueW}" height="${v.trueD}" fill="url(#ex1-planks)" stroke="#36404D" stroke-width="8"/>
+
+                  <!-- Fysiek obstakel (koof oostwand of raamombouw zuid) -->
+                  ${v.id === 'A' ? `
+                    <g>
+                      <rect x="${v.trueW}" y="0" width="40" height="${v.trueD}" fill="url(#ex1-koof)" stroke="#475569" stroke-width="3"/>
+                      <text x="${v.trueW + 20}" y="${Math.round(v.trueD * 0.22)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155" transform="rotate(-90 ${v.trueW + 20} ${Math.round(v.trueD * 0.22)})">Koof 40 cm</text>
+                    </g>
+                  ` : `
+                    <g>
+                      <rect x="0" y="${v.trueD}" width="${v.trueW}" height="40" fill="url(#ex1-koof)" stroke="#475569" stroke-width="3"/>
+                      <text x="${Math.round(v.trueW * 0.34)}" y="${v.trueD + 24}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Vensterbank- / radiatorombouw 40 cm</text>
+                    </g>
+                  `}
+
+                  <!-- Zuidraam met daglicht -->
+                  <line x1="${feat.window.x1}" y1="${v.trueD}" x2="${feat.window.x2}" y2="${v.trueD}" stroke="#0284C7" stroke-width="9"/>
+                  <line x1="${feat.window.x1 + 4}" y1="${v.trueD}" x2="${feat.window.x2 - 4}" y2="${v.trueD}" stroke="#E0F2FE" stroke-width="3"/>
+                  <text x="${(feat.window.x1 + feat.window.x2) / 2}" y="${canvasD + 28}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0369A1">Raamwand Zuid (daglicht)</text>
+
+                  <!-- Binnendeur + draaicirkel (90 cm) -->
+                  <path d="M ${feat.door.x} 0 L ${feat.door.x} 90 A 90 90 0 0 0 ${feat.door.x + 90} 0" fill="rgba(29,78,216,0.09)" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="6 4"/>
                   <line x1="${feat.door.x}" y1="0" x2="${feat.door.x}" y2="90" stroke="#1D4ED8" stroke-width="4"/>
+                  <rect x="${feat.door.x + 8}" y="-13" width="66" height="18" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
+                  <text x="${feat.door.x + 41}" y="0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">Deur 90</text>
 
+                  <!-- Radiator met ribben + warmtezone -->
                   ${C.renderRadiatorSvg(feat.radiator)}
 
+                  <!-- Elektra-aansluitpunten -->
                   ${feat.elektra.map(ep => `
                     <g transform="translate(${ep.x}, ${ep.y})">
                       <circle r="11" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
@@ -2580,71 +2875,123 @@ document.addEventListener('DOMContentLoaded', function () {
                     </g>
                   `).join('')}
 
+                  <!-- Live passing-preview van geplande meubels (toont direct botsing vs vrij!) -->
+                  <g opacity="0.72">
+                    <g transform="translate(${ghostSofa.x},${ghostSofa.y})">${C.renderFurnitureGraphic(ghostSofa)}</g>
+                    <g transform="translate(${ghostTable.x},${ghostTable.y})">
+                      ${C.renderFurnitureGraphic(ghostTable)}
+                      ${!local.faultFixed && v.id === 'A' ? `<rect x="-3" y="-3" width="${ghostTable.w + 6}" height="${ghostTable.h + 6}" rx="6" fill="url(#ex1-errhatch)" stroke="#C2410C" stroke-width="3.5" stroke-dasharray="7 4"/>` : ''}
+                    </g>
+                    <g transform="translate(${ghostDesk.x},${ghostDesk.y})">
+                      ${C.renderFurnitureGraphic(ghostDesk)}
+                      ${!local.faultFixed && v.id === 'B' ? `<rect x="-3" y="-3" width="${ghostDesk.w + 6}" height="${ghostDesk.h + 6}" rx="6" fill="url(#ex1-errhatch)" stroke="#C2410C" stroke-width="3.5" stroke-dasharray="7 4"/>` : ''}
+                    </g>
+                  </g>
+
+                  <!-- Architectonische maatlijnen boven (noord) en links (west) met maatstreepjes -->
+                  <g>
+                    <line x1="0" y1="-26" x2="${effW}" y2="-26" stroke="${local.faultFixed ? '#166534' : (v.faultId === 'lengte' ? '#C2410C' : '#1D4ED8')}" stroke-width="2.5"/>
+                    <line x1="0" y1="-34" x2="0" y2="-18" stroke="${local.faultFixed ? '#166534' : '#36404D'}" stroke-width="2"/>
+                    <line x1="${effW}" y1="-34" x2="${effW}" y2="-18" stroke="${local.faultFixed ? '#166534' : '#36404D'}" stroke-width="2"/>
+                    <text x="${effW / 2}" y="-33" text-anchor="middle" font-size="13.5" font-weight="700" fill="${local.faultFixed ? '#166534' : (v.faultId === 'lengte' ? '#9A3412' : '#1D4ED8')}">
+                      ${local.faultFixed ? effW + ' cm ✓' : (local.measured.has('lengte') && v.faultId === 'lengte' ? 'Schets: ' + v.brokerW + ' cm · Laser: ' + v.trueW + ' cm!' : 'Schets: ' + effW + ' cm')}
+                    </text>
+
+                    <line x1="-26" y1="0" x2="-26" y2="${effD}" stroke="${local.faultFixed ? '#166534' : (v.faultId === 'breedte' ? '#C2410C' : '#1D4ED8')}" stroke-width="2.5"/>
+                    <line x1="-34" y1="0" x2="-18" y2="0" stroke="${local.faultFixed ? '#166534' : '#36404D'}" stroke-width="2"/>
+                    <line x1="-34" y1="${effD}" x2="-18" y2="${effD}" stroke="${local.faultFixed ? '#166534' : '#36404D'}" stroke-width="2"/>
+                    <text x="-34" y="${effD / 2}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${local.faultFixed ? '#166534' : (v.faultId === 'breedte' ? '#9A3412' : '#1D4ED8')}" transform="rotate(-90 -34 ${effD / 2})">
+                      ${local.faultFixed ? effD + ' cm ✓' : (local.measured.has('breedte') && v.faultId === 'breedte' ? 'Schets ' + v.brokerD + ' / Laser ' + v.trueD : 'Schets: ' + effD + ' cm')}
+                    </text>
+                  </g>
+
+                  <!-- Actief meetgereedschap op de plattegrond (lasermeter-straal OF rolmaat-lint) -->
                   ${activeBeamMp ? (() => {
                     const b = activeBeamMp.beam;
+                    const useTape = activeBeamMp.toolPref === 'tape' || local.tool === 'tape';
                     const isHoriz = Math.abs(b.y2 - b.y1) < 20;
-                    const pillCx = isHoriz ? Math.round((b.x1 + b.x2) / 2) : Math.min(w - 64, Math.round((b.x1 + b.x2) / 2) + 64);
-                    const pillY = isHoriz ? Math.round((b.y1 + b.y2) / 2) + 28 : Math.round((b.y1 + b.y2) / 2) - 10;
-                    return `
-                      <line class="svg-laser-beam" x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
-                      <rect x="${b.x1 - 7}" y="${b.y1 - 11}" width="14" height="22" rx="3" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="1.5"/>
-                      <circle cx="${b.x2}" cy="${b.y2}" r="5" fill="#1D4ED8"/>
-                      <rect x="${pillCx - 54}" y="${pillY}" width="108" height="20" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
-                      <text x="${pillCx}" y="${pillY + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">${activeBeamMp.value.split('(')[0].trim()}</text>
+                    const pillCx = isHoriz ? Math.min(canvasW - 60, Math.max(60, Math.round((b.x1 + b.x2) / 2))) : Math.min(canvasW - 64, Math.round((b.x1 + b.x2) / 2) + 64);
+                    const pillY = isHoriz ? Math.min(canvasD - 24, Math.round((b.y1 + b.y2) / 2) + 28) : Math.round((b.y1 + b.y2) / 2) - 10;
+                    return useTape ? `
+                      <g class="svg-tape-measure">
+                        <line x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="#D97706" stroke-width="7" stroke-linecap="butt"/>
+                        <line class="svg-laser-beam" x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="#FEF08A" stroke-width="4" stroke-dasharray="6 4"/>
+                        <rect x="${b.x1 - 9}" y="${b.y1 - 9}" width="18" height="18" rx="4" fill="#334155" stroke="#F59E0B" stroke-width="2"/>
+                        <rect x="${pillCx - 58}" y="${pillY}" width="116" height="20" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="1.3"/>
+                        <text x="${pillCx}" y="${pillY + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">Rolmaat: ${activeBeamMp.trueText.split('—')[0].split('(')[0].trim()}</text>
+                      </g>
+                    ` : `
+                      <g class="svg-laser-group">
+                        <line class="svg-laser-beam" x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
+                        <rect x="${b.x1 - 8}" y="${b.y1 - 12}" width="16" height="24" rx="3" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="1.5"/>
+                        <circle cx="${b.x2}" cy="${b.y2}" r="5" fill="#1D4ED8"/>
+                        <rect x="${pillCx - 58}" y="${pillY}" width="116" height="20" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+                        <text x="${pillCx}" y="${pillY + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">Laser: ${activeBeamMp.trueText.split('(')[0].trim()}</text>
+                      </g>
                     `;
                   })() : ''}
 
-                  ${local.measured.has('lengte') ? `<line x1="0" y1="-22" x2="${w}" y2="-22" stroke="#166534" stroke-width="3"/><text x="${w / 2}" y="-28" text-anchor="middle" font-size="14.5" font-weight="700" fill="#166534">${w} cm ✓</text>` : ''}
-                  ${local.measured.has('breedte') ? `<line x1="-22" y1="0" x2="-22" y2="${d}" stroke="#166534" stroke-width="3"/><text x="-30" y="${d / 2}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#166534" transform="rotate(-90 -30 ${d / 2})">${d} cm ✓</text>` : ''}
+                  <!-- Schaalbalk 0-1-2 m -->
+                  <g transform="translate(${canvasW - 190}, ${canvasD + 36})">
+                    <rect x="0" y="0" width="95" height="6" fill="#36404D"/>
+                    <rect x="95" y="0" width="95" height="6" fill="#FFFFFF" stroke="#36404D" stroke-width="1.4"/>
+                    <text x="0" y="17" font-size="10.5" fill="#5A6675">0 m</text>
+                    <text x="95" y="17" text-anchor="middle" font-size="10.5" fill="#5A6675">1 m</text>
+                    <text x="190" y="17" text-anchor="end" font-size="10.5" fill="#5A6675">2 m</text>
+                  </g>
 
+                  <!-- Blauwe/groene meetpunten (geen merkkleur #E4002B in SVG!) -->
                   ${measurePoints.map((mp, idx) => {
                     const done = local.measured.has(mp.id);
                     const isLast = local.lastMeasured === mp.id;
                     return `
                       <g class="measure-pt" data-mp="${mp.id}" transform="translate(${mp.x}, ${mp.y})" tabindex="0" role="button"
-                         aria-label="Meetpunt ${idx + 1}: ${mp.label}${done ? ', gemeten: ' + mp.value : ', nog te meten'}" style="cursor:pointer;">
+                         aria-label="Meetpunt ${idx + 1}: ${mp.label}${done ? ', gemeten: ' + mp.trueText : ', nog te meten'}" style="cursor:pointer;">
                         <circle r="${isLast ? 22 : 19}" fill="${done ? '#166534' : '#1D4ED8'}" stroke="${isLast ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
                         <text y="5" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">${done ? '✓' : (idx + 1)}</text>
                       </g>
                     `;
                   }).join('')}
                 </svg>
+                <div class="context-tip ${local.faultFixed ? 'tip-ok' : 'tip-err'}" style="margin-top:8px;">
+                  <span><strong>${local.faultFixed ? '✓ Passing hersteld:' : '⚠ Passing-gevolg:'}</strong> ${local.faultFixed ? v.passingOk : v.passingErr}</span>
+                </div>
               </div>
 
               <div>
-                <h4>Meetlijst (${local.measured.size} / ${measurePoints.length})</h4>
-                <ul class="check-list" style="margin-bottom:10px;">
-                  ${measurePoints.map((mp, idx) => {
-                    const done = local.measured.has(mp.id);
-                    return `
-                      <li class="check-item ${done ? 'pass' : ''}">
-                        <span><strong>${done ? '✓' : (idx + 1) + '.'}</strong></span>
-                        <span style="flex:1;"><strong>${mp.label}</strong><br>${done ? mp.value : 'Klik op blauw punt ' + (idx + 1) + ' of Meet'}</span>
+                <h4 style="margin-top:0;">1. Controleer makelaarsschets (${local.measured.size} / ${measurePoints.length} gemeten)</h4>
+                ${measurePoints.map((mp, idx) => {
+                  const done = local.measured.has(mp.id);
+                  const isFaultPicked = local.pickedFault === mp.id;
+                  const showMismatch = done && mp.id === v.faultId && !local.faultFixed;
+                  return `
+                    <div class="fault-row ${local.faultFixed && mp.id === v.faultId ? 'is-fixed' : (isFaultPicked ? 'is-picked' : (showMismatch ? 'is-warn' : ''))}">
+                      <div class="small" style="flex:1;">
+                        <strong>${done ? '✓' : (idx + 1) + '.'} ${mp.label}</strong><br>
+                        <span class="muted">Schets: ${mp.brokerText}</span> · <strong>${done ? 'Gemeten: ' + mp.trueText : 'Nog niet gemeten'}</strong>
+                      </div>
+                      <div style="display:flex;gap:5px;flex-shrink:0;">
                         ${!done ? `<button type="button" class="btn btn-xs" data-mp-btn="${mp.id}">Meet</button>` : ''}
-                      </li>
-                    `;
-                  }).join('')}
-                </ul>
+                        ${mp.id !== 'obstakel' ? `<button type="button" class="btn btn-xs ${isFaultPicked ? 'btn-active' : ''}" data-pick-fault="${mp.id}">Meetfout</button>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
 
-                <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
-                  <strong class="small">Noteer de gemeten kamermaat (tolerantie ±5 cm, casuswaarde):</strong>
+                <div class="card card-compact" style="background:#F8FAFC;margin:10px 0;">
+                  <strong class="small">2. Herstel de werkelijke kamermaat (tolerantie ±5 cm, casuswaarde):</strong>
                   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">
-                    <label class="small">Lengte (cm)<br>
-                      <input type="number" id="in-lengte" value="${local.inputL}" placeholder="Vul cm in" style="width:120px;min-height:40px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;">
+                    <label class="small">Lengte noord (cm)<br>
+                      <input type="number" id="in-lengte" value="${local.inputL}" placeholder="Vul cm in" style="width:128px;min-height:40px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;">
                     </label>
-                    <label class="small">Breedte (cm)<br>
-                      <input type="number" id="in-breedte" value="${local.inputB}" placeholder="Vul cm in" style="width:120px;min-height:40px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;">
+                    <label class="small">Breedte west (cm)<br>
+                      <input type="number" id="in-breedte" value="${local.inputB}" placeholder="Vul cm in" style="width:128px;min-height:40px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;">
                     </label>
-                  </div>
-                  <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                    <span class="small muted">Proef-maatwijziging:</span>
-                    <button type="button" class="btn btn-xs ${w === 720 && d === 420 ? 'btn-active' : ''}" data-ex1-dim="720,420">Standaard 720×420</button>
-                    <button type="button" class="btn btn-xs ${w === 760 && d === 440 ? 'btn-active' : ''}" data-ex1-dim="760,440">Ruimer 760×440</button>
                   </div>
                 </div>
 
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-primary" id="ex1-check-s2">Controleer inmeting</button>
+                  <button type="button" class="btn btn-primary" id="ex1-check-s2">Herstel meetfout & controleer passing</button>
                   ${local.step2Done ? `<button type="button" class="btn" data-step="3">Volgende stap: Budgetkader →</button>` : ''}
                 </div>
               </div>
@@ -2672,6 +3019,23 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
       `;
 
+      root.querySelectorAll('[data-ex1-var]').forEach(b => {
+        b.addEventListener('click', () => {
+          local = createLocal(b.dataset.ex1Var);
+          local.step = 2;
+          C.Sound.click();
+          render('[data-ex1-var="' + local.variantKey + '"]');
+        });
+      });
+
+      root.querySelectorAll('[data-ex1-tool]').forEach(b => {
+        b.addEventListener('click', () => {
+          local.tool = b.dataset.ex1Tool;
+          C.Sound.click();
+          render('[data-ex1-tool="' + local.tool + '"]');
+        });
+      });
+
       root.querySelectorAll('[data-step]').forEach(b => {
         b.addEventListener('click', () => { local.step = parseInt(b.dataset.step, 10); local.feedback = null; render(); });
       });
@@ -2682,7 +3046,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (local.selectedWishes.has(id)) local.selectedWishes.delete(id);
           else local.selectedWishes.add(id);
           C.Sound.click();
-          render();
+          render('[data-wish="' + id + '"]');
         });
       });
 
@@ -2696,31 +3060,42 @@ document.addEventListener('DOMContentLoaded', function () {
             local.feedback = { type: 'err', text: '<strong>Onjuiste woonwens meegenomen:</strong> ' + wrongPicked[0].reason + ' Vink deze uit om te herstellen.' };
           } else if (missed.length) {
             ctx.addMistake(); C.Sound.err();
-            local.feedback = { type: 'err', text: '<strong>Klantwens gemist:</strong> Je mist nog ' + missed.length + ' kernwens(en) (bijv. "' + missed[0].text + '"). Vink alle 5 relevante wensen aan.' };
+            local.feedback = { type: 'err', text: '<strong>Klantwens gemist:</strong> Je mist nog ' + missed.length + ' kernwens(en). Vink alle 5 relevante wensen aan.' };
           } else {
             local.step1Done = true; C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Klantwensen compleet!</strong> Alle 5 relevante woonwensen zijn gefilterd. Ga verder naar stap 2 om met de lasermeter in te meten.' };
+            local.feedback = { type: 'ok', text: '<strong>Klantwensen compleet!</strong> Alle 5 relevante woonwensen zijn gefilterd. Ga verder naar stap 2 om na te meten en de meetfout op te sporen.' };
           }
           render();
         });
       }
 
-      function markMeasured(mpId) {
+      function markMeasured(mpId, returnSel) {
         local.measured.add(mpId);
         local.lastMeasured = mpId;
-        if (mpId === 'lengte' && !local.inputL) local.inputL = String(ctx.shared.widthCm);
-        if (mpId === 'breedte' && !local.inputB) local.inputB = String(ctx.shared.depthCm);
-        C.Sound.click();
         const mp = measurePoints.find(p => p.id === mpId);
-        local.feedback = { type: 'info', text: 'Lasermeter-meting vastgelegd: <strong>' + mp.label + '</strong> — ' + mp.value + '.' };
-        render();
+        if (mp && mp.toolPref) local.tool = mp.toolPref;
+        C.Sound.click();
+        const isFaultMp = mpId === v.faultId;
+        local.feedback = {
+          type: isFaultMp ? 'warn' : 'info',
+          text: (mp.toolPref === 'tape' ? 'Rolmaat' : 'Lasermeter') + '-meting: <strong>' + mp.label + '</strong> — gemeten <strong>' + mp.trueText + '</strong>' + (isFaultMp ? ' (wijkt af van makelaarsschets ' + mp.brokerText + '!).' : '.')
+        };
+        render(returnSel);
       }
+
       root.querySelectorAll('.measure-pt').forEach(el => {
-        el.addEventListener('click', () => markMeasured(el.dataset.mp));
-        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); markMeasured(el.dataset.mp); } });
+        el.addEventListener('click', () => markMeasured(el.dataset.mp, '.measure-pt[data-mp="' + el.dataset.mp + '"]'));
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); markMeasured(el.dataset.mp, '.measure-pt[data-mp="' + el.dataset.mp + '"]'); } });
       });
       root.querySelectorAll('[data-mp-btn]').forEach(el => {
-        el.addEventListener('click', () => markMeasured(el.dataset.mpBtn));
+        el.addEventListener('click', () => markMeasured(el.dataset.mpBtn, '[data-pick-fault="' + el.dataset.mpBtn + '"]'));
+      });
+      root.querySelectorAll('[data-pick-fault]').forEach(el => {
+        el.addEventListener('click', () => {
+          local.pickedFault = el.dataset.pickFault;
+          C.Sound.click();
+          render('[data-pick-fault="' + local.pickedFault + '"]');
+        });
       });
 
       const inL = root.querySelector('#in-lengte');
@@ -2728,43 +3103,44 @@ document.addEventListener('DOMContentLoaded', function () {
       if (inL) inL.addEventListener('input', () => { local.inputL = inL.value; });
       if (inB) inB.addEventListener('input', () => { local.inputB = inB.value; });
 
-      root.querySelectorAll('[data-ex1-dim]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [nw, nd] = btn.dataset.ex1Dim.split(',').map(Number);
-          ctx.shared.widthCm = nw;
-          ctx.shared.depthCm = nd;
-          local.inputL = String(nw);
-          local.inputB = String(nd);
-          ctx.save();
-          C.Sound.click();
-          local.feedback = { type: 'info', text: 'Maatwijziging actief (' + nw + '×' + nd + ' cm): plattegrond, vloeroppervlak, richtprijs en uitvoeringsdagen zijn direct herberekend (casuswaarden).' };
-          render();
-        });
-      });
-
       const s2Btn = root.querySelector('#ex1-check-s2');
       if (s2Btn) {
         s2Btn.addEventListener('click', () => {
           if (local.measured.size < measurePoints.length) {
             ctx.addMistake(); C.Sound.err();
-            local.feedback = { type: 'err', text: '<strong>Inmeting onvolledig:</strong> Meet alle 5 punten (incl. deurdraaicirkel, radiator en elektra) anders passen meubels en verlichting straks niet.' };
+            local.feedback = { type: 'err', text: '<strong>Inmeting onvolledig:</strong> Meet eerst alle 5 punten (incl. obstakel, deur en radiator) om de meetfout zeker vast te stellen.' };
+            render(); return;
+          }
+          if (!local.pickedFault || local.pickedFault !== v.faultId) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = {
+              type: 'err',
+              text: local.pickedFault
+                ? '<strong>Geen meetfout op dat punt:</strong> Die maat komt overeen met de makelaarsschets. Vergelijk de gemeten waarden met de schets en kies de afwijkende maat.'
+                : '<strong>Meetfout nog niet aangewezen:</strong> Klik op "Meetfout" bij het meetpunt dat afwijkt van de makelaarsschets.'
+            };
             render(); return;
           }
           const valL = parseInt(local.inputL, 10);
           const valB = parseInt(local.inputB, 10);
-          if (isNaN(valL) || isNaN(valB) || Math.abs(valL - w) > 5 || Math.abs(valB - d) > 5) {
+          if (isNaN(valL) || isNaN(valB) || Math.abs(valL - v.trueW) > 5 || Math.abs(valB - v.trueD) > 5) {
             ctx.addMistake(); C.Sound.err();
-            local.feedback = { type: 'err', text: '<strong>Maatafwijking > ±5 cm (casuswaarde):</strong> Controleer lengte (' + w + ' cm) en breedte (' + d + ' cm) zodat je oppervlak en meubels kloppen.' };
-          } else {
-            local.step2Done = true; C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Inmeting goedgekeurd!</strong> Alle 5 meetpunten en kamermaat (' + w + '×' + d + ' cm) staan vast voor de plattegrond.' };
+            local.feedback = { type: 'err', text: '<strong>Maat nog niet hersteld (tolerantie ±5 cm):</strong> De ingevulde maat (' + (local.inputL || '?') + ' × ' + (local.inputB || '?') + ' cm) veroorzaakt nog steeds een passing- en budgetfout. Corrigeer naar de met de lasermeter gemeten waarde.' };
+            render(); return;
           }
+          local.faultFixed = true;
+          local.step2Done = true;
+          ctx.shared.widthCm = v.trueW;
+          ctx.shared.depthCm = v.trueD;
+          ctx.save();
+          C.Sound.ok();
+          local.feedback = { type: 'ok', text: '<strong>Meetfout opgespoord en hersteld!</strong> Passing op de plattegrond is vrij van het obstakel en de raming zakt direct naar ' + C.formatEuro(mTrue.totalIncl) + ' (' + mTrue.floorDays + 'd vloer, casuswaarden).' };
           render();
         });
       }
 
       root.querySelectorAll('[data-bopt]').forEach(btn => {
-        btn.addEventListener('click', () => { local.budgetChoice = btn.dataset.bopt; C.Sound.click(); render(); });
+        btn.addEventListener('click', () => { local.budgetChoice = btn.dataset.bopt; C.Sound.click(); render('[data-bopt="' + local.budgetChoice + '"]'); });
       });
 
       const s3Btn = root.querySelector('#ex1-check-s3');
@@ -2784,7 +3160,7 @@ document.addEventListener('DOMContentLoaded', function () {
               ctx.save();
             }
             C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Oefening 1 afgerond!</strong> Klantwensen, maten (' + w + '×' + d + ' cm) en budgetkader (€ 8.500 incl. btw, casuswaarde) zijn vastgelegd.' };
+            local.feedback = { type: 'ok', text: '<strong>Oefening 1 afgerond!</strong> Woonwensen, herstelde kamermaat (' + v.trueW + '×' + v.trueD + ' cm) en budgetkader (€ 8.500 incl. btw, casuswaarde) staan vast.' };
           }
           render();
         });
@@ -2792,12 +3168,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const nextBtn = root.querySelector('#ex1-next');
       if (nextBtn) nextBtn.addEventListener('click', () => ctx.goTo(2));
+
+      if (focusSel) {
+        const ref = root.querySelector(focusSel);
+        if (ref && ref.focus) ref.focus({ preventScroll: true });
+      }
     }
 
     render();
     return {
       reset() {
-        local = { step: 1, selectedWishes: new Set(), step1Done: false, measured: new Set(), lastMeasured: null, inputL: '', inputB: '', step2Done: false, budgetChoice: null, step3Done: false, feedback: null };
+        variantToggleCount += 1;
+        const nextVar = variantToggleCount % 2 === 1 ? 'B' : 'A';
+        local = createLocal(nextVar);
         ctx.shared.widthCm = cfg.defaultWidthCm;
         ctx.shared.depthCm = cfg.defaultDepthCm;
         ctx.save();
@@ -3356,6 +3739,12 @@ document.addEventListener('DOMContentLoaded', function () {
   // OEFENING 4 — Adviesverkoop & uitvoeringsplanning (B1-K1-W4 / B1-K3-W1)
   // =========================================================================
   function mountEx4(root, ctx) {
+    const FLOOR_SPECS = [
+      { id: 'pvc-warm', name: 'Klik-PVC warm eiken', swatch: '#D6B688', leadWk: 2, advice: 'Slijtvast (0,55 mm), budgetvriendelijk en direct beloopbaar na 1 dag leggen.' },
+      { id: 'lamel-eik', name: 'Licht eiken lamelparket', swatch: '#E2C799', leadWk: 3, advice: 'Natuurlijke geoliede houtlaag; 24 uur acclimatiseren en onderhouden met houtzeep.' },
+      { id: 'gietvloer', name: 'PU-gietvloer', swatch: '#CBD5E1', leadWk: 4, advice: 'Strak en naadloos, maar 4 wk levertijd, 3 dagen uitharden en overschrijdt het € 8.500 budget.' }
+    ];
+
     const EX4_CASES = {
       devries: {
         id: 'devries',
@@ -3366,8 +3755,8 @@ document.addEventListener('DOMContentLoaded', function () {
         minPaintWeek: 2,
         baseMaxWeek: 6,
         variants: [
-          { idx: 0, label: 'Voorraadbank Nordik (3 wk)', leadWeeks: 3 },
-          { idx: 2, label: 'Maatwerk hoekbank XL (5 wk)', leadWeeks: 5 }
+          { idx: 0, label: 'Voorraadbank Nordik (3 wk)', leadWeeks: 3, swatch: '#8FA58E' },
+          { idx: 2, label: 'Maatwerk hoekbank XL (5 wk)', leadWeeks: 5, swatch: '#7C8E7B' }
         ],
         dims: [
           { w: 720, d: 420, label: 'Maat 720×420' },
@@ -3394,8 +3783,8 @@ document.addEventListener('DOMContentLoaded', function () {
             ]
           };
         },
-        hintA: 'Reken de 30% aanbetaling over het totaalbedrag incl. 21% btw. De vroegste bezorgweek is bestelweek 1 plus de gekozen levertijd (én ná schilder- en vloerwerk).',
-        hintB: 'De meubellevering moet exact op de toegezegde leverweek uit het gesprek staan. Verleng je de levertijd naar 5 weken, dan schuift de afspraak op en moet je bezorging en oplevering meeschuiven.'
+        hintA: 'Controleer eerst op de offerte of vloer en bank binnen € 8.500 incl. btw blijven. Reken 30% aanbetaling over het totaal incl. btw en tel de langste levertijd op bij bestelweek 1.',
+        hintB: 'Los elk leverconflict in het montageplan op: bestellen in week 1, schilder vóór vloer, vloer vóór bezorging, en bezorging exact op de toegezegde leverweek.'
       },
       vermeer: {
         id: 'vermeer',
@@ -3406,8 +3795,8 @@ document.addEventListener('DOMContentLoaded', function () {
         minPaintWeek: 2,
         baseMaxWeek: 6,
         variants: [
-          { idx: 0, label: 'Standaard weefstof (4 wk)', leadWeeks: 4 },
-          { idx: 1, label: 'Speciaal geweven stof (6 wk)', leadWeeks: 6 }
+          { idx: 0, label: 'Standaard weefstof (4 wk)', leadWeeks: 4, swatch: '#A39887' },
+          { idx: 1, label: 'Speciaal geweven stof (6 wk)', leadWeeks: 6, swatch: '#8D806E' }
         ],
         dims: [
           { w: 680, d: 400, label: 'Maat 680×400' },
@@ -3434,10 +3823,12 @@ document.addEventListener('DOMContentLoaded', function () {
             ]
           };
         },
-        hintA: 'Let op de sleuteloverdracht (week 2) én de levertijd (4 wk of 6 wk na bestelweek 1). Kies een haalbare leverweek en controleer of de 30% over het bedrag incl. btw gaat.',
-        hintB: 'Bestel alvast in week 1, schilder in week 2 (na sleuteloverdracht), vloer in week 3 en plan levering exact op de toegezegde leverweek (week 5 bij 4 wk, of week 7 bij 6 wk).'
+        hintA: 'Let op het budget (€ 8.500), de sleuteloverdracht (week 2) én de levertijd (4 wk of 6 wk na bestelweek 1). Kies een passende vloer + haalbare leverweek.',
+        hintB: 'Bestel in week 1, schilder in week 2, vloer in week 3 en plan levering exact op de toegezegde leverweek (week 5 bij 4 wk, of week 7 bij 6 wk).'
       }
     };
+
+    let replayCount = 0;
 
     function createLocal(caseId) {
       if (caseId === 'vermeer') {
@@ -3446,6 +3837,7 @@ document.addEventListener('DOMContentLoaded', function () {
           step: 1,
           widthCm: 680,
           depthCm: 400,
+          floorId: 'pvc-warm',
           variantIdx: 0, // 4 wk
           answers: { q1: null, q2: null },
           promisedWeek: 3, // bewust te vroeg (4 wk levertijd -> min. wk 5)
@@ -3462,6 +3854,7 @@ document.addEventListener('DOMContentLoaded', function () {
         step: 1,
         widthCm: ctx.shared.widthCm,
         depthCm: ctx.shared.depthCm,
+        floorId: ctx.shared.floorId || 'lamel-eik',
         variantIdx: null, // gebruikt ctx.shared bankvariant
         answers: { q1: null, q2: null },
         promisedWeek: 3, // bewust te vroeg (3 wk levertijd -> min. wk 4)
@@ -3478,15 +3871,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function getCaseMetrics() {
       const c = EX4_CASES[local.caseId];
+      const floorSpec = FLOOR_SPECS.find(f => f.id === (local.caseId === 'devries' ? ctx.shared.floorId : local.floorId)) || FLOOR_SPECS[1];
       if (local.caseId === 'devries') {
         const sh = ctx.shared;
-        const m = C.computeMetrics('devries', sh.widthCm, sh.depthCm, sh.items, sh);
-        return { c, widthCm: sh.widthCm, depthCm: sh.depthCm, m };
+        const baseM = C.computeMetrics('devries', sh.widthCm, sh.depthCm, sh.items, sh);
+        const effLead = Math.max(baseM.maxLeadWeeks, floorSpec.leadWk);
+        const m = Object.assign({}, baseM, { maxLeadWeeks: effLead });
+        const bankItem = sh.items.find(i => i.id === 'bank');
+        const activeVar = (bankItem && bankItem.variantIdx === 2) ? c.variants[1] : c.variants[0];
+        return { c, widthCm: sh.widthCm, depthCm: sh.depthCm, m, floorSpec, activeVar };
       }
-      const baseM = C.computeMetrics('devries', local.widthCm, local.depthCm, ctx.shared.items, ctx.shared);
-      const v = c.variants[local.variantIdx] || c.variants[0];
-      const m = Object.assign({}, baseM, { maxLeadWeeks: v.leadWeeks });
-      return { c, widthCm: local.widthCm, depthCm: local.depthCm, m };
+      const matOverride = Object.assign({}, ctx.shared, { floorId: local.floorId });
+      const baseM = C.computeMetrics('devries', local.widthCm, local.depthCm, ctx.shared.items, matOverride);
+      const activeVar = c.variants[local.variantIdx] || c.variants[0];
+      const effLead = Math.max(activeVar.leadWeeks, floorSpec.leadWk);
+      const m = Object.assign({}, baseM, { maxLeadWeeks: effLead });
+      return { c, widthCm: local.widthCm, depthCm: local.depthCm, m, floorSpec, activeVar };
     }
 
     function getEffectiveMaxWeek(c, leadWeeks) {
@@ -3503,25 +3903,143 @@ document.addEventListener('DOMContentLoaded', function () {
         local.partBDone = false;
         local.feedback = {
           type: 'warn',
-          text: '<strong>Leverafspraak verschoven (' + sourceLabel + '):</strong> Door levertijd ' + newLeadWeeks + ' wk is week ' + oldWeek + ' (' + c.weekDates[oldWeek] + ') niet meer haalbaar. De toegezegde leverdatum schuift door naar <strong>week ' + minDelivery + ' (' + c.weekDates[minDelivery] + ')</strong>. Pas de planning hierop aan.'
+          text: '<strong>Leverafspraak verschoven (' + sourceLabel + '):</strong> Door levertijd ' + newLeadWeeks + ' wk is week ' + oldWeek + ' (' + c.weekDates[oldWeek] + ') niet meer haalbaar. De toegezegde leverdatum schuift door naar <strong>week ' + minDelivery + ' (' + c.weekDates[minDelivery] + ')</strong>. Los nu het leverconflict in het montageplan op.'
         };
       } else if (local.step === 1 && !local.partADone) {
         local.shiftedFromWeek = null;
         local.feedback = {
           type: 'info',
-          text: 'Variant gewijzigd naar ' + sourceLabel + '. Stel zelf een haalbare leverdatum in die past bij bestelweek 1 en deze levertijd.'
+          text: 'Keuze gewijzigd (' + sourceLabel + '): offerte, klantadvies en levertijd (' + newLeadWeeks + ' wk) zijn direct bijgewerkt.'
         };
       } else {
         local.shiftedFromWeek = null;
         local.feedback = {
           type: 'info',
-          text: 'Levertijd aangepast (' + newLeadWeeks + ' wk, casuswaarde). Controleer of je toegezegde leverdatum en planning nog aansluiten.'
+          text: 'Materiaalkeuze/levertijd aangepast (' + newLeadWeeks + ' wk, casuswaarde): offerte, advies en montageplan zijn bijgewerkt.'
         };
       }
     }
 
-    function render() {
-      const { c, widthCm, depthCm, m } = getCaseMetrics();
+    function renderQuoteAndAdvice(c, m, floorSpec, activeVar) {
+      const pct = Math.min(100, Math.round((m.totalIncl / m.budgetIncl) * 100));
+      const depIncl = C.formatEuro(m.totalIncl * 0.30);
+      const minDelWk = Math.max(c.minPaintWeek + 2, 1 + m.maxLeadWeeks);
+      const budgetStatus = m.withinBudget
+        ? 'Binnen budget (€ ' + (m.budgetIncl - m.totalIncl).toFixed(2).replace('.', ',') + ' ruimte over).'
+        : 'Budget overschreden met ' + C.formatEuro(-m.budgetDiff) + ' — kies een betaalbaardere vloer of compactere bankvariant.';
+      return `
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="card card-compact" id="ex4-quote-card" style="background:#F8FAFC;margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <strong class="small">Zichtbare offerte (live uit maat & materiaal)</strong>
+              <span class="tag ${m.withinBudget ? 'tag-ok' : 'tag-err'}">${m.withinBudget ? 'Binnen budget' : 'Over budget'}</span>
+            </div>
+            <svg viewBox="0 0 360 48" role="img" aria-label="Gekozen materiaalstalen: ${floorSpec.name} en ${activeVar.label}" style="width:100%;height:auto;display:block;margin-bottom:6px;">
+              <rect x="0" y="2" width="112" height="44" rx="6" fill="${floorSpec.swatch}" stroke="#475569" stroke-width="1.4"/>
+              <line x1="0" y1="17" x2="112" y2="17" stroke="rgba(54,64,77,0.16)" stroke-width="1"/>
+              <line x1="0" y1="32" x2="112" y2="32" stroke="rgba(54,64,77,0.16)" stroke-width="1"/>
+              <rect x="6" y="24" width="100" height="17" rx="3" fill="rgba(255,255,255,0.86)"/>
+              <text x="56" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E293B">${floorSpec.name.split(' ')[0]} · ${floorSpec.leadWk} wk</text>
+
+              <rect x="122" y="2" width="112" height="44" rx="6" fill="${activeVar.swatch}" stroke="#475569" stroke-width="1.4"/>
+              <rect x="128" y="24" width="100" height="17" rx="3" fill="rgba(255,255,255,0.86)"/>
+              <text x="178" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E293B">${activeVar.label.split(' ')[0]} · ${activeVar.leadWeeks} wk</text>
+
+              <rect x="244" y="2" width="116" height="44" rx="6" fill="${m.withinBudget ? '#EFF6FF' : '#FFF7ED'}" stroke="${m.withinBudget ? '#1D4ED8' : '#C2410C'}" stroke-width="1.4"/>
+              <text x="302" y="20" text-anchor="middle" font-size="9.5" fill="#475569">Langste levertijd</text>
+              <text x="302" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="${m.withinBudget ? '#1E3A8A' : '#9A3412'}">${m.maxLeadWeeks} weken</text>
+            </svg>
+            <table class="data-table" style="font-size:0.82rem;">
+              <tbody>
+                <tr><td>Vloer (${m.floorOrderM2} m² incl. 8% snijverlies)</td><td class="num">${C.formatEuro(m.floorExcl)}</td></tr>
+                <tr><td>Wand + meubels + montage (excl. btw)</td><td class="num">${C.formatEuro(m.subtotalExcl - m.floorExcl)}</td></tr>
+                <tr><td>21% btw</td><td class="num">${C.formatEuro(m.btw)}</td></tr>
+                <tr class="total-row"><td>Totaal incl. btw (budget € 8.500)</td><td class="num" id="ex4-quote-total" style="color:${m.withinBudget ? 'var(--ok-fg)' : 'var(--err-fg)'};">${C.formatEuro(m.totalIncl)}</td></tr>
+              </tbody>
+            </table>
+            <div class="budget-bar-track" aria-hidden="true">
+              <div class="budget-bar-fill ${m.withinBudget ? 'ok' : 'over'}" style="width:${pct}%;"></div>
+            </div>
+            <div class="small muted">30% aanbetaling incl. btw (casuswaarde): <strong>${depIncl}</strong></div>
+          </div>
+
+          <div class="card card-compact" id="ex4-advice-card" style="background:#F8FBFF;border-color:var(--tech-blue-bd);margin-bottom:0;">
+            <strong class="small" style="color:var(--tech-blue-dark);">Live klantadvies (werkt direct mee met keuzes)</strong>
+            <ul class="check-list" style="margin-top:8px;">
+              <li class="check-item ${floorSpec.id === 'gietvloer' ? 'warn' : 'pass'}">
+                <span><strong>${floorSpec.id === 'gietvloer' ? '⚠' : '✓'}</strong></span>
+                <span><strong>Vloeradvies (${floorSpec.name}):</strong> ${floorSpec.advice}</span>
+              </li>
+              <li class="check-item ${m.withinBudget ? 'pass' : 'fail'}">
+                <span><strong>${m.withinBudget ? '✓' : '⚠'}</strong></span>
+                <span><strong>Budgetadvies:</strong> ${budgetStatus}</span>
+              </li>
+              <li class="check-item">
+                <span><strong>ℹ</strong></span>
+                <span><strong>Lever- & montageadvies:</strong> Met levertijd <strong>${m.maxLeadWeeks} wk</strong> (casuswaarde) is bezorging haalbaar vanaf <strong>week ${minDelWk} (${c.weekDates[minDelWk]})</strong>; vloer ${m.floorDays}d + schilder ${m.paintDays}d vóór levering.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMontageSvg(c, weeks, m, tVal) {
+      const hasConflict = !tVal.allOk;
+      const delConflict = tVal.taskConflict.delivery;
+      const floorConflict = tVal.taskConflict.floor || tVal.taskConflict.paint;
+      const handConflict = tVal.taskConflict.handover;
+      return `
+        <div class="svg-stage" style="margin-bottom:10px;">
+          <svg id="ex4-montage-svg" viewBox="0 0 680 116" role="img" aria-label="Visueel montage- en leveringsplan met status per fase">
+            <rect x="0" y="0" width="680" height="116" fill="#FFFFFF"/>
+            <!-- Verbindingspijlen -->
+            <line x1="150" y1="54" x2="184" y2="54" stroke="${floorConflict ? '#C2410C' : '#1D4ED8'}" stroke-width="2.5" stroke-dasharray="${floorConflict ? '5 3' : 'none'}"/>
+            <line x1="324" y1="54" x2="358" y2="54" stroke="${delConflict ? '#C2410C' : '#1D4ED8'}" stroke-width="2.5" stroke-dasharray="${delConflict ? '5 3' : 'none'}"/>
+            <line x1="498" y1="54" x2="532" y2="54" stroke="${handConflict ? '#C2410C' : '#166534'}" stroke-width="2.5" stroke-dasharray="${handConflict ? '5 3' : 'none'}"/>
+
+            <!-- Fase 1: Bestelling & levertijd -->
+            <g transform="translate(12,14)">
+              <rect width="138" height="86" rx="8" fill="${tVal.taskConflict.order ? '#FFF7ED' : '#EFF6FF'}" stroke="${tVal.taskConflict.order ? '#C2410C' : '#1D4ED8'}" stroke-width="2"/>
+              <text x="69" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">1. Bestelling</text>
+              <text x="69" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="${tVal.taskConflict.order ? '#9A3412' : '#1D4ED8'}">Week ${weeks.order} (${c.weekDates[weeks.order]})</text>
+              <text x="69" y="64" text-anchor="middle" font-size="10.5" fill="#475569">Levertijd: ${m.maxLeadWeeks} wk</text>
+              <text x="69" y="79" text-anchor="middle" font-size="10" font-weight="700" fill="${tVal.taskConflict.order ? '#9A3412' : '#166534'}">${tVal.taskConflict.order ? '⚠ Zet op wk 1' : '✓ Op tijd besteld'}</text>
+            </g>
+
+            <!-- Fase 2: Voorbereiding (schilder & vloer) -->
+            <g transform="translate(186,14)">
+              <rect width="138" height="86" rx="8" fill="${floorConflict ? '#FFF7ED' : '#F8FAFC'}" stroke="${floorConflict ? '#C2410C' : '#166534'}" stroke-width="2"/>
+              <text x="69" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">2. Schilder & Vloer</text>
+              <text x="69" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="${floorConflict ? '#9A3412' : '#1E293B'}">Wk ${weeks.paint} → Wk ${weeks.floor}</text>
+              <text x="69" y="64" text-anchor="middle" font-size="10.5" fill="#475569">${m.paintDays}d schilder · ${m.floorDays}d vloer</text>
+              <text x="69" y="79" text-anchor="middle" font-size="10" font-weight="700" fill="${floorConflict ? '#9A3412' : '#166534'}">${floorConflict ? '⚠ Volgorde-conflict' : '✓ Klaar vóór levering'}</text>
+            </g>
+
+            <!-- Fase 3: Bezorging & montage (met bezorgbus-icoon) -->
+            <g transform="translate(360,14)">
+              <rect width="138" height="86" rx="8" fill="${delConflict ? '#FFF7ED' : '#ECFDF5'}" stroke="${delConflict ? '#C2410C' : '#166534'}" stroke-width="2"/>
+              <text x="69" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">3. Bezorging/Montage</text>
+              <text x="69" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="${delConflict ? '#9A3412' : '#166534'}">Week ${weeks.delivery} (${c.weekDates[weeks.delivery]})</text>
+              <text x="69" y="64" text-anchor="middle" font-size="10.5" fill="#475569">Afspraak: Wk ${local.promisedWeek}</text>
+              <text x="69" y="79" text-anchor="middle" font-size="10" font-weight="700" fill="${delConflict ? '#9A3412' : '#166534'}">${delConflict ? '⚠ Leverconflict!' : '✓ Sluit aan op afspraak'}</text>
+            </g>
+
+            <!-- Fase 4: Oplevering -->
+            <g transform="translate(534,14)">
+              <rect width="134" height="86" rx="8" fill="${handConflict ? '#FFF7ED' : '#ECFDF5'}" stroke="${handConflict ? '#C2410C' : '#166534'}" stroke-width="2"/>
+              <text x="67" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">4. Oplevering</text>
+              <text x="67" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="${handConflict ? '#9A3412' : '#166534'}">Week ${weeks.handover} (${c.weekDates[weeks.handover]})</text>
+              <text x="67" y="64" text-anchor="middle" font-size="10.5" fill="#475569">Elektra: Wk ${weeks.elektra}</text>
+              <text x="67" y="79" text-anchor="middle" font-size="10" font-weight="700" fill="${handConflict ? '#9A3412' : '#166534'}">${hasConflict ? '⚠ Plan bijwerken' : '✓ Conflictvrij'}</text>
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    function render(focusSel) {
+      const { c, widthCm, depthCm, m, floorSpec, activeVar } = getCaseMetrics();
       const maxWeek = getEffectiveMaxWeek(c, m.maxLeadWeeks);
       const minPossibleDelivery = Math.max(c.minPaintWeek + 2, 1 + m.maxLeadWeeks);
       const tVal = validateTimeline(local.weeks, m, maxWeek, {
@@ -3534,7 +4052,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const tasks = [
         { key: 'order', name: '1. Bestellen meubels & vloer', dur: '1 dag · levertijd ' + m.maxLeadWeeks + ' wk (casuswaarde)' },
         { key: 'paint', name: '2. Stuc- & schilderwerk', dur: m.paintDays + ' werkdagen (' + m.wallNetM2 + ' m² wand, vanaf wk ' + c.minPaintWeek + ')' },
-        { key: 'floor', name: '3. Vloer leggen & plinten', dur: m.floorDays + ' werkdag(en) (' + m.floorM2.toFixed(1).replace('.', ',') + ' m², casuswaarde)' },
+        { key: 'floor', name: '3. Vloer leggen & plinten', dur: m.floorDays + ' werkdag(en) (' + floorSpec.name + ', casuswaarde)' },
         { key: 'elektra', name: '4. Elektra & hanglamp monteren', dur: '1 werkdag (na schilder, ≤ oplevering)' },
         { key: 'delivery', name: '5. Meubellevering & montage', dur: 'Toegezegde afspraak: wk ' + local.promisedWeek + ' (' + c.weekDates[local.promisedWeek] + ')' },
         { key: 'handover', name: '6. Afstyling & eindoplevering', dur: 'Halve dag (uiterlijk wk ' + maxWeek + ', casuswaarde)' }
@@ -3550,9 +4068,9 @@ document.addEventListener('DOMContentLoaded', function () {
           </div>
           <h2>Adviesverkoop & uitvoeringsplanning</h2>
           ${C.guideStrip(
-            'Klantbezwaar, 30% ' + C.termChip('btw', 'aanbetaling') + ' en een leverafspraak die direct doorwerkt in de ' + C.termChip('planning', 'werkplanning') + '.',
-            'Maak de verkoopafspraken, stel een haalbare leverdatum vast en lijn de tijdlijn (incl. levertijd) zonder conflict uit.',
-            'Verkoopafspraak klopt en alle 6 werkblokken sluiten conflictvrij aan op levertijd en toegezegde leverdatum.'
+            'Materiaalkeuze en levertijd werken direct door in de offerte, het klantadvies en het ' + C.termChip('planning', 'montageplan') + '.',
+            'Stem vloer/bank, 30% ' + C.termChip('btw', 'aanbetaling') + ' en leverdatum af en los het leverconflict op de tijdlijn op.',
+            'Offerte binnen € 8.500, verkoopafspraak klopt en alle 6 werkblokken sluiten zonder leverconflict aan.'
           )}
 
           <div class="case-bar">
@@ -3567,8 +4085,8 @@ document.addEventListener('DOMContentLoaded', function () {
           ${local.showHint ? `<div class="hint-panel" id="ex4-hint-panel" role="note"><strong>Hint:</strong> ${local.step === 1 ? c.hintA : c.hintB}</div>` : ''}
 
           <div class="step-pills">
-            <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.partADone ? 'done' : ''}" data-step="1">${local.partADone ? '✓' : 'A.'} Verkoopgesprek & leverdatum</button>
-            <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.partBDone ? 'done' : ''}" data-step="2">${local.partBDone ? '✓' : 'B.'} Werkplanning (tijdlijn)</button>
+            <button type="button" class="step-pill ${local.step === 1 ? 'current' : ''} ${local.partADone ? 'done' : ''}" data-step="1">${local.partADone ? '✓' : 'A.'} Offerte, advies & leverdatum</button>
+            <button type="button" class="step-pill ${local.step === 2 ? 'current' : ''} ${local.partBDone ? 'done' : ''}" data-step="2">${local.partBDone ? '✓' : 'B.'} Montageplan & leverconflict</button>
           </div>
 
           ${local.feedback ? `
@@ -3577,9 +4095,31 @@ document.addEventListener('DOMContentLoaded', function () {
               <div>${local.feedback.text}</div>
             </div>` : ''}
 
-          ${local.step === 1 ? `
-            <p class="small muted" style="margin:0 0 10px;">${c.projectNote}</p>
+          <!-- Gedeelde materiaal- & levertijdbalk die offerte, advies én montageplan live stuurt -->
+          <div class="dim-controls">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span class="small"><strong>Vloer:</strong></span>
+              ${FLOOR_SPECS.map(fl => `
+                <button type="button" class="btn btn-xs ${floorSpec.id === fl.id ? 'btn-active' : ''}" data-ex4-floor="${fl.id}">${fl.name} (${fl.leadWk} wk)</button>
+              `).join('')}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span class="small"><strong>Bank/levertijd:</strong></span>
+              ${c.variants.map((v, i) => {
+                const active = local.caseId === 'devries'
+                  ? (i === 0 ? activeVar.idx === 0 : activeVar.idx === 2)
+                  : local.variantIdx === i;
+                return `<button type="button" class="btn btn-xs ${active ? 'btn-active' : ''}" data-ex4-bank="${v.idx}">${v.label}</button>`;
+              }).join('')}
+              ${c.dims.map(dm => `
+                <button type="button" class="btn btn-xs ${widthCm === dm.w && depthCm === dm.d ? 'btn-active' : ''}" data-ex4-dim="${dm.w},${dm.d}">${dm.label}</button>
+              `).join('')}
+            </div>
+          </div>
 
+          ${renderQuoteAndAdvice(c, m, floorSpec, activeVar)}
+
+          ${local.step === 1 ? `
             <div class="card card-compact" style="background:#F8FAFC;margin-bottom:10px;">
               <p style="margin:0 0 8px;font-weight:700;">1. ${c.objection.klant}</p>
               <div class="choice-list">
@@ -3603,18 +4143,9 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
 
             <div class="card card-compact" style="background:#F8FBFF;border-color:var(--tech-blue-bd);margin-bottom:12px;">
-              <p style="margin:0 0 6px;font-weight:700;">3. Leg de toegezegde leverdatum voor het contract vast (werkt direct door in de werkplanning)</p>
-              <p class="small muted" style="margin:0 0 10px;">Bestellen gebeurt in week 1 (${c.weekDates[1]}). Kies eerst de meubeluitvoering en stel daarna een haalbare bezorgweek in.</p>
+              <p style="margin:0 0 6px;font-weight:700;">3. Leg de toegezegde leverdatum voor de opdrachtbevestiging vast (werkt door in deel B)</p>
               <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
-                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                  <span class="small"><strong>Levertijd variant:</strong></span>
-                  ${c.variants.map((v, i) => {
-                    const active = local.caseId === 'devries'
-                      ? (i === 0 ? m.maxLeadWeeks <= 3 : m.maxLeadWeeks >= 5)
-                      : local.variantIdx === i;
-                    return `<button type="button" class="btn btn-xs ${active ? 'btn-active' : ''}" data-ex4-lead="${v.idx}">${v.label}</button>`;
-                  }).join('')}
-                </div>
+                <span class="small muted">Bestelweek 1 (${c.weekDates[1]}) + actuele levertijd <strong>${m.maxLeadWeeks} wk</strong> (casuswaarde).</span>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
                   <span class="small"><strong>Toegezegde levering:</strong></span>
                   <button type="button" class="btn btn-xs btn-icon" id="ex4-prom-dec" ${local.promisedWeek <= 2 ? 'disabled' : ''} aria-label="Toegezegde leverweek eerder">−</button>
@@ -3626,7 +4157,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary" id="ex4-check-a">Bevestig verkoop- & leverafspraak</button>
-              ${local.partADone ? `<button type="button" class="btn" data-step="2">Volgende stap: Werkplanning →</button>` : ''}
+              ${local.partADone ? `<button type="button" class="btn" data-step="2">Volgende stap: Montageplan & leverconflict →</button>` : ''}
             </div>
           ` : `
             <div class="promise-banner ${isShifted ? 'shifted' : ''}" id="ex4-promise-banner" aria-live="polite">
@@ -3636,7 +4167,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     ? 'Week ' + local.shiftedFromWeek + ' (' + c.weekDates[local.shiftedFromWeek] + ') → verschoven naar <strong>Week ' + local.promisedWeek + ' (' + c.weekDates[local.promisedWeek] + ')</strong>'
                     : '<strong>Week ' + local.promisedWeek + ' (' + c.weekDates[local.promisedWeek] + ')</strong>'}</span>
                 </div>
-                <div class="small muted">Levertijd gekozen variant: ${m.maxLeadWeeks} wk (vroegste levering: wk ${1 + m.maxLeadWeeks}, casuswaarde) · Oplevergrens: wk ${maxWeek}</div>
+                <div class="small muted">Langste levertijd (${floorSpec.name} / ${activeVar.label.split('(')[0].trim()}): ${m.maxLeadWeeks} wk · Vroegste levering: wk ${1 + m.maxLeadWeeks} · Oplevergrens: wk ${maxWeek}</div>
               </div>
               <div style="display:flex;gap:5px;align-items:center;">
                 <span class="small">Afspraak wk:</span>
@@ -3646,22 +4177,9 @@ document.addEventListener('DOMContentLoaded', function () {
               </div>
             </div>
 
-            <div class="dim-controls">
-              <span class="small"><strong>Doorwerking maat & levertijd:</strong> ${widthCm}×${depthCm} cm (${m.floorM2.toFixed(2).replace('.', ',')} m²) · schilder <strong>${m.paintDays}d</strong> · vloer <strong>${m.floorDays}d</strong> · levertijd <strong>${m.maxLeadWeeks} wk</strong> (casuswaarden)</span>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                ${c.dims.map(dm => `
-                  <button type="button" class="btn btn-xs ${widthCm === dm.w && depthCm === dm.d ? 'btn-active' : ''}" data-ex4-dim="${dm.w},${dm.d}">${dm.label}</button>
-                `).join('')}
-                ${c.variants.map((v, i) => {
-                  const active = local.caseId === 'devries'
-                    ? (i === 0 ? m.maxLeadWeeks <= 3 : m.maxLeadWeeks >= 5)
-                    : local.variantIdx === i;
-                  return `<button type="button" class="btn btn-xs ${active ? 'btn-active' : ''}" data-ex4-bank="${v.idx}">${v.label}</button>`;
-                }).join('')}
-              </div>
-            </div>
+            ${renderMontageSvg(c, local.weeks, m, tVal)}
 
-            <p class="small muted" style="margin:0 0 8px;">Oranje blokken (<strong>⚠</strong>) hebben een volgorde-, levertijd- of afspraakconflict. Schuif met <strong>− / +</strong>; de stippelrand op <strong>Wk ${local.promisedWeek}</strong> markeert de toegezegde leverafspraak.</p>
+            <p class="small muted" style="margin:0 0 8px;">Oranje blokken (<strong>⚠</strong>) tonen een lever- of volgordeconflict. Schuif met <strong>− / +</strong>; de stippelrand op <strong>Wk ${local.promisedWeek}</strong> markeert de toegezegde leverafspraak.</p>
 
             ${tasks.map(t => {
               const wk = local.weeks[t.key];
@@ -3701,7 +4219,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </ul>
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" id="ex4-check-b">Controleer & bevestig werkplanning</button>
+              <button type="button" class="btn btn-primary" id="ex4-check-b">Controleer & bevestig montageplan</button>
               ${ctx.canNavigate && ctx.shared.completed[4] ? `<button type="button" class="btn" id="ex4-next">Volgende: Oefening 5 Uitvoering & oplevering →</button>` : ''}
             </div>
           `}
@@ -3711,7 +4229,7 @@ document.addEventListener('DOMContentLoaded', function () {
       root.querySelectorAll('[data-ex4-case]').forEach(b => {
         b.addEventListener('click', () => {
           local = createLocal(b.dataset.ex4Case);
-          C.Sound.click(); render();
+          C.Sound.click(); render('[data-ex4-case="' + local.caseId + '"]');
         });
       });
 
@@ -3720,9 +4238,7 @@ document.addEventListener('DOMContentLoaded', function () {
         hintBtn.addEventListener('click', () => {
           local.showHint = !local.showHint;
           C.Sound.click();
-          render();
-          const nb = root.querySelector('#ex4-hint-btn');
-          if (nb) nb.focus();
+          render('#ex4-hint-btn');
         });
       }
 
@@ -3731,46 +4247,58 @@ document.addEventListener('DOMContentLoaded', function () {
       });
 
       root.querySelectorAll('[data-q]').forEach(b => {
-        b.addEventListener('click', () => { local.answers[b.dataset.q] = b.dataset.opt; C.Sound.click(); render(); });
+        b.addEventListener('click', () => { local.answers[b.dataset.q] = b.dataset.opt; C.Sound.click(); render('[data-q="' + b.dataset.q + '"][data-opt="' + b.dataset.opt + '"]'); });
       });
 
-      const setLead = (vIdx, sourceLabel) => {
-        if (local.caseId === 'devries') {
-          let bank = ctx.shared.items.find(i => i.id === 'bank');
-          if (!bank) { bank = { id: 'bank', variantIdx: vIdx, x: 40, y: 210, rot: 0 }; ctx.shared.items.push(bank); }
-          else bank.variantIdx = vIdx;
-          ctx.save();
-        } else {
-          local.variantIdx = vIdx;
-        }
-        const updated = getCaseMetrics();
-        applyLeadTimeShift(updated.m.maxLeadWeeks, sourceLabel);
-        C.Sound.click();
-        render();
-      };
-
-      root.querySelectorAll('[data-ex4-lead]').forEach(b => {
-        b.addEventListener('click', () => setLead(parseInt(b.dataset.ex4Lead, 10), b.textContent.trim()));
+      root.querySelectorAll('[data-ex4-floor]').forEach(b => {
+        b.addEventListener('click', () => {
+          const fid = b.dataset.ex4Floor;
+          if (local.caseId === 'devries') { ctx.shared.floorId = fid; ctx.save(); }
+          else local.floorId = fid;
+          const updated = getCaseMetrics();
+          applyLeadTimeShift(updated.m.maxLeadWeeks, updated.floorSpec.name);
+          C.Sound.click();
+          render('[data-ex4-floor="' + fid + '"]');
+        });
       });
 
       root.querySelectorAll('[data-ex4-bank]').forEach(b => {
-        b.addEventListener('click', () => setLead(parseInt(b.dataset.ex4Bank, 10), b.textContent.trim()));
+        b.addEventListener('click', () => {
+          const vIdx = parseInt(b.dataset.ex4Bank, 10);
+          if (local.caseId === 'devries') {
+            let bank = ctx.shared.items.find(i => i.id === 'bank');
+            if (!bank) { bank = { id: 'bank', variantIdx: vIdx, x: 40, y: 210, rot: 0 }; ctx.shared.items.push(bank); }
+            else bank.variantIdx = vIdx;
+            ctx.save();
+          } else {
+            local.variantIdx = vIdx;
+          }
+          const updated = getCaseMetrics();
+          applyLeadTimeShift(updated.m.maxLeadWeeks, b.textContent.trim());
+          C.Sound.click();
+          render('[data-ex4-bank="' + vIdx + '"]');
+        });
       });
 
       const pDec = root.querySelector('#ex4-prom-dec');
       const pInc = root.querySelector('#ex4-prom-inc');
-      if (pDec) pDec.addEventListener('click', () => { local.promisedWeek = Math.max(2, local.promisedWeek - 1); local.shiftedFromWeek = null; C.Sound.click(); render(); });
-      if (pInc) pInc.addEventListener('click', () => { local.promisedWeek = Math.min(7, local.promisedWeek + 1); local.shiftedFromWeek = null; C.Sound.click(); render(); });
+      if (pDec) pDec.addEventListener('click', () => { local.promisedWeek = Math.max(2, local.promisedWeek - 1); local.shiftedFromWeek = null; C.Sound.click(); render('#ex4-prom-dec'); });
+      if (pInc) pInc.addEventListener('click', () => { local.promisedWeek = Math.min(7, local.promisedWeek + 1); local.shiftedFromWeek = null; C.Sound.click(); render('#ex4-prom-inc'); });
 
       const pbDec = root.querySelector('#ex4-prom-b-dec');
       const pbInc = root.querySelector('#ex4-prom-b-inc');
-      if (pbDec) pbDec.addEventListener('click', () => { local.promisedWeek = Math.max(minPossibleDelivery, local.promisedWeek - 1); local.shiftedFromWeek = null; local.partBDone = false; C.Sound.click(); render(); });
-      if (pbInc) pbInc.addEventListener('click', () => { local.promisedWeek = Math.min(7, local.promisedWeek + 1); local.shiftedFromWeek = null; local.partBDone = false; C.Sound.click(); render(); });
+      if (pbDec) pbDec.addEventListener('click', () => { local.promisedWeek = Math.max(minPossibleDelivery, local.promisedWeek - 1); local.shiftedFromWeek = null; local.partBDone = false; C.Sound.click(); render('#ex4-prom-b-dec'); });
+      if (pbInc) pbInc.addEventListener('click', () => { local.promisedWeek = Math.min(7, local.promisedWeek + 1); local.shiftedFromWeek = null; local.partBDone = false; C.Sound.click(); render('#ex4-prom-b-inc'); });
 
       const checkA = root.querySelector('#ex4-check-a');
       if (checkA) {
         checkA.addEventListener('click', () => {
           const cur = getCaseMetrics();
+          if (!cur.m.withinBudget) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Offerte boven budget (' + C.formatEuro(cur.m.totalIncl) + ' &gt; € 8.500):</strong> Kies een passende vloer- of bankvariant zodat het voorstel binnen het klantbudget blijft.' };
+            render(); return;
+          }
           const curPayQ = cur.c.buildPaymentQuestion(cur.m);
           const opt1 = cur.c.objection.options.find(o => o.id === local.answers.q1);
           if (!opt1 || !opt1.ok) {
@@ -3797,7 +4325,7 @@ document.addEventListener('DOMContentLoaded', function () {
             render(); return;
           }
           local.partADone = true; C.Sound.ok();
-          local.feedback = { type: 'ok', text: '<strong>Verkoop- & leverafspraak vastgelegd!</strong> Levering is toegezegd voor <strong>week ' + local.promisedWeek + ' (' + cur.c.weekDates[local.promisedWeek] + ')</strong>. Deze afspraak werkt nu direct door in deel B.' };
+          local.feedback = { type: 'ok', text: '<strong>Verkoop- & leverafspraak vastgelegd!</strong> Offerte (' + C.formatEuro(cur.m.totalIncl) + ') en levering in <strong>week ' + local.promisedWeek + ' (' + cur.c.weekDates[local.promisedWeek] + ')</strong> werken nu direct door in deel B.' };
           render();
         });
       }
@@ -3807,7 +4335,7 @@ document.addEventListener('DOMContentLoaded', function () {
           const [key, delta] = b.dataset.shift.split(',');
           local.weeks[key] = Math.max(1, Math.min(7, local.weeks[key] + parseInt(delta, 10)));
           local.partBDone = false;
-          C.Sound.click(); render();
+          C.Sound.click(); render('[data-shift="' + b.dataset.shift + '"]');
         });
       });
 
@@ -3820,8 +4348,8 @@ document.addEventListener('DOMContentLoaded', function () {
             local.widthCm = w; local.depthCm = d;
           }
           C.Sound.click();
-          local.feedback = { type: 'info', text: 'Maatwijziging (' + w + '×' + d + ' cm) doorgevoerd in schilder- en vloerlegdagen (casuswaarden).' };
-          render();
+          local.feedback = { type: 'info', text: 'Maatwijziging (' + w + '×' + d + ' cm) doorgevoerd in offerte, vloermeters en werkdagen (casuswaarden).' };
+          render('[data-ex4-dim="' + b.dataset.ex4Dim + '"]');
         });
       });
 
@@ -3829,6 +4357,11 @@ document.addEventListener('DOMContentLoaded', function () {
       if (checkB) {
         checkB.addEventListener('click', () => {
           const cur = getCaseMetrics();
+          if (!cur.m.withinBudget) {
+            ctx.addMistake(); C.Sound.err();
+            local.feedback = { type: 'err', text: '<strong>Budgetconflict in offerte (' + C.formatEuro(cur.m.totalIncl) + ' &gt; € 8.500):</strong> Kies een passende vloer- of bankvariant zodat offerte én montageplan kloppen.' };
+            render(); return;
+          }
           const effMax = getEffectiveMaxWeek(cur.c, cur.m.maxLeadWeeks);
           const res = validateTimeline(local.weeks, cur.m, effMax, {
             minPaintWeek: cur.c.minPaintWeek,
@@ -3837,12 +4370,12 @@ document.addEventListener('DOMContentLoaded', function () {
           if (!res.allOk) {
             ctx.addMistake(); C.Sound.err();
             const first = res.rules.find(r => !r.ok);
-            local.feedback = { type: 'err', text: '<strong>Planningsconflict:</strong> ' + first.text + ' Verschuif het oranje werkblok om schade of vertraging te voorkomen.' };
+            local.feedback = { type: 'err', text: '<strong>Leverconflict in montageplan:</strong> ' + first.text + ' Verschuif het oranje werkblok om schade of vertraging te voorkomen.' };
           } else {
             local.partBDone = true;
             if (local.partADone) { ctx.shared.completed[4] = true; ctx.save(); }
             C.Sound.ok();
-            local.feedback = { type: 'ok', text: '<strong>Werkplanning bevestigd!</strong> De planning sluit conflictvrij aan op levertijd (' + cur.m.maxLeadWeeks + ' wk) en de toegezegde leverafspraak in week ' + local.promisedWeek + ' (' + cur.c.weekDates[local.promisedWeek] + '), met oplevering in week ' + local.weeks.handover + '.' };
+            local.feedback = { type: 'ok', text: '<strong>Montageplan & offerte bevestigd!</strong> Geen leverconflict meer: levertijd (' + cur.m.maxLeadWeeks + ' wk), levering in week ' + local.promisedWeek + ' (' + cur.c.weekDates[local.promisedWeek] + ') en oplevering in week ' + local.weeks.handover + ' sluiten aan.' };
           }
           render();
         });
@@ -3850,12 +4383,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const nextBtn = root.querySelector('#ex4-next');
       if (nextBtn) nextBtn.addEventListener('click', () => ctx.goTo(5));
+
+      if (focusSel) {
+        const ref = root.querySelector(focusSel);
+        if (ref) {
+          if (ref.disabled && ref.parentElement) {
+            const sib = ref.parentElement.querySelector('button:not(:disabled), input:not(:disabled)');
+            if (sib && sib.focus) sib.focus({ preventScroll: true });
+          } else if (ref.focus) {
+            ref.focus({ preventScroll: true });
+          }
+        }
+      }
     }
 
     render();
     return {
       reset() {
-        local = createLocal(local.caseId);
+        replayCount += 1;
+        const nextCase = replayCount % 2 === 1 ? 'vermeer' : 'devries';
+        local = createLocal(nextCase);
         ctx.shared.completed[4] = false; ctx.save(); render();
       }
     };
@@ -4588,20 +5135,96 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // =========================================================================
-  // OEFENING 6 — Afsluitende oefencasus: Dhr. K. Bakker (certificaat ≥ 80%)
+  // OEFENING 6 — Afsluitende oefencasus: zelfstandige proef (certificaat ≥ 80%)
   // =========================================================================
   function mountEx6(root, ctx) {
     const cfg = C.CASES.bakker;
     const M = C.MATERIALS;
 
-    function createBakkerState() {
+    const EX6_VARIANTS = {
+      A: {
+        id: 'A',
+        label: 'Variant A · Dhr. K. Bakker',
+        klantNaam: 'Dhr. K. Bakker (fictieve klant)',
+        shortName: 'dhr. K. Bakker',
+        startW: 600, startD: 380,
+        targetW: 640, targetD: 380,
+        maatMsg: '"De oude inbouwkast van 40 cm diep in de lengterichting is verwijderd. Pas de kamermaat aan van 600 × 380 cm naar de nieuwe lengte."',
+        inspP1: {
+          title: 'Punt 1 (Eettafel):',
+          text: 'Een poot van een eetkamerstoel mist een viltglijder en krast op de nieuwe vloer.',
+          options: [
+            { id: 'skip', ok: false, label: 'Rond de oplevering direct af en laat de klant zelf viltjes aanschaffen na de verhuizing.' },
+            { id: 'fix', ok: true, label: 'Monteer direct viltglijders onder alle stoelpoten en vink herstel op het opleverprotocol af.' },
+            { id: 'replace', ok: false, label: 'Bestel vier nieuwe stoelen en stel de volledige oplevering twee weken uit zonder overleg.' }
+          ]
+        },
+        inspP2: {
+          title: 'Punt 2 (Radiator):',
+          text: 'Radiator aan de noordwand staat volledig vrij en de omringende wand is strak geschilderd.',
+          options: [
+            { id: 'redo', ok: false, label: 'Keur de noordwand af en laat de schilder een extra laag aanbrengen voor de zekerheid.' },
+            { id: 'hide', ok: false, label: 'Schuif de opbergkast voor de radiator zodat de metalen ribben niet langer in het zicht staan.' },
+            { id: 'ok', ok: true, label: 'Keur dit onderdeel goed: de radiatorzone en afwerking voldoen volledig aan het 1:50 ontwerp.' }
+          ]
+        },
+        care: {
+          title: 'Onderhoudsadvies (vloer + slaapbankstof):',
+          options: [
+            { id: 'bleek', ok: false, label: 'Wekelijks nat dweilen met allesreiniger/bleek en de meubelstof stevig opborstelen.' },
+            { id: 'ph', ok: true, label: 'Licht vochtig reinigen met pH-neutraal vloermiddel; stof zacht uitzuigen en vlekken deppen.' },
+            { id: 'steam', ok: false, label: 'Maandelijks reinigen met een hete stoomreiniger op maximale stand voor vloer én bekleding.' }
+          ]
+        }
+      },
+      B: {
+        id: 'B',
+        label: 'Variant B · Mw. N. El-Mansouri',
+        klantNaam: 'Mw. N. El-Mansouri (fictieve klant)',
+        shortName: 'mw. N. El-Mansouri',
+        startW: 600, startD: 380,
+        targetW: 620, targetD: 400,
+        maatMsg: '"De voorzetwand is verwijderd (+20 cm lengte) én de nis bij het raam is opengebroken (+20 cm breedte). Pas beide maten vanaf 600 × 380 cm aan."',
+        inspP1: {
+          title: 'Punt 1 (Eettafel):',
+          text: 'Onder een stoelpoot ontbreekt een viltglijder waardoor een krasspoor zichtbaar is op de vloer.',
+          options: [
+            { id: 'rug', ok: false, label: 'Leg een proefstaal vloerkleed over het krasspoor en neem het punt niet op in het protocol.' },
+            { id: 'sand', ok: false, label: 'Schuur de plek ter plekke op met grof schuurpapier en lever de ruimte daarna direct op.' },
+            { id: 'fix', ok: true, label: 'Plaats direct viltglijders onder alle poten en registreer herstel van het spoor op het protocol.' }
+          ]
+        },
+        inspP2: {
+          title: 'Punt 2 (Radiator):',
+          text: 'De radiator aan de noordwand blijft vrij van meubels en het schilderwerk sluit netjes aan.',
+          options: [
+            { id: 'ok', ok: true, label: 'Keur dit punt goed op het opleverprotocol: uitgevoerd conform definitief 1:50 ontwerp.' },
+            { id: 'redo', ok: false, label: 'Laat de radiator loskoppelen en de hele noordwand opnieuw sauzen zonder geconstateerd gebrek.' },
+            { id: 'block', ok: false, label: 'Zet de eettafel direct tegen de radiator zodat de loopruimte in het midden ruimer oogt.' }
+          ]
+        },
+        care: {
+          title: 'Onderhoudsadvies (vloer + slaapbankstof):',
+          options: [
+            { id: 'soda', ok: false, label: 'Reinig vloer met heet sodawater en behandel de meubelstof met onverdunde ammoniak.' },
+            { id: 'wax', ok: false, label: 'Breng maandelijks siliconenwas aan op de vloer en wrijf vlekken in de stof hard weg.' },
+            { id: 'ph', ok: true, label: 'Gebruik pH-neutrale vloerreiniger (licht vochtig) en zuig de meubelstof zacht uit; vlekken deppen.' }
+          ]
+        }
+      }
+    };
+
+    let replayCount = 0;
+
+    function createState(varKey) {
+      const v = EX6_VARIANTS[varKey];
       return {
+        variantKey: varKey,
         step: 1,
         wishes: new Set(),
-        maatUpdated: false,
         room: {
-          widthCm: 600,
-          depthCm: 380,
+          widthCm: v.startW,
+          depthCm: v.startD,
           items: [{ id: 'slaapbank', variantIdx: 0, x: 40, y: 40, rot: 0 }],
           floorId: 'gietvloer',
           wallId: 'antraciet',
@@ -4612,13 +5235,15 @@ document.addEventListener('DOMContentLoaded', function () {
         weeks: { order: 2, paint: 4, floor: 3, delivery: 3, handover: 6 },
         insp: { p1: null, p2: null, care: null },
         activeInsp: 'p1',
+        touched: { s1: false, s2: false, s3: false, s4: false, s5: false },
+        checked: { s1: false, s2: false, s3: false, s4: false, s5: false },
         submitted: false,
         studentName: '',
         feedback: null
       };
     }
 
-    let st = createBakkerState();
+    let st = createState('A');
 
     const bakkerWishes = [
       { id: 'bw1', text: 'Volwaardige slaapbank voor wonen én logees', keep: true },
@@ -4629,17 +5254,21 @@ document.addEventListener('DOMContentLoaded', function () {
     ];
 
     function computeScores() {
+      const v = EX6_VARIANTS[st.variantKey];
       const rm = st.room;
       const fpVal = C.validateFloorPlan('bakker', rm.widthCm, rm.depthCm, rm.items, rm);
       const met = fpVal.metrics;
 
+      // Deel 1 (20 pt): 10 pt wensen + 10 pt gewijzigde maat exact aangepast (0 gratis startpunten!)
       const wOk = bakkerWishes.filter(w => w.keep).every(w => st.wishes.has(w.id)) && !st.wishes.has('bw5');
-      const mOk = st.maatUpdated && rm.widthCm >= 640;
+      const mOk = rm.widthCm === v.targetW && rm.depthCm === v.targetD;
       const s1 = (wOk ? 10 : 0) + (mOk ? 10 : 0);
 
+      // Deel 2 (30 pt): pas punten zodra student daadwerkelijk aan de plattegrond gewerkt heeft!
       const fpPass = fpVal.issues.filter(i => i.ok).length;
-      const s2 = Math.round((fpPass / fpVal.issues.length) * 30);
+      const s2 = st.touched.s2 ? Math.round((fpPass / fpVal.issues.length) * 30) : 0;
 
+      // Deel 3 (20 pt): 5 criteria × 4 pt, budget telt pas mee na actieve materiaalkeuze (0 gratis startpunten!)
       const tr = M.trends.find(t => t.id === st.trendId);
       const fl = M.floors.find(f => f.id === rm.floorId);
       const wl = M.walls.find(w => w.id === rm.wallId);
@@ -4650,26 +5279,50 @@ document.addEventListener('DOMContentLoaded', function () {
         !!(fl && fl.fit && wl && wl.fit),
         !!(fb && fb.fit),
         lightOk,
-        met.withinBudget
+        st.touched.s3 && met.withinBudget
       ];
       const s3 = d3Checks.filter(Boolean).length * 4;
 
+      // Deel 4 (15 pt): pas punten zodra student de planning actief heeft aangepast!
       const tVal = validateTimeline(st.weeks, met, cfg.maxOpleverWeek);
-      const s4 = tVal.rules.filter(r => r.ok).length * 3;
-      const s5 = (st.insp.p1 === 'fix' ? 5 : 0) + (st.insp.p2 === 'ok' ? 5 : 0) + (st.insp.care === 'ph' ? 5 : 0);
+      const s4 = st.touched.s4 ? (tVal.rules.filter(r => r.ok).length * 3) : 0;
+
+      // Deel 5 (15 pt): 3 gebalanceerde oplever- & onderhoudsbeslissingen
+      const p1Opt = v.inspP1.options.find(o => o.id === st.insp.p1);
+      const p2Opt = v.inspP2.options.find(o => o.id === st.insp.p2);
+      const careOpt = v.care.options.find(o => o.id === st.insp.care);
+      const s5 = (p1Opt && p1Opt.ok ? 5 : 0) + (p2Opt && p2Opt.ok ? 5 : 0) + (careOpt && careOpt.ok ? 5 : 0);
+
       const total = s1 + s2 + s3 + s4 + s5;
-      return { total, s1, s2, s3, s4, s5, fpVal, met, tVal, tr, wOk, mOk, d3Checks };
+      const partsWorked = ['s1', 's2', 's3', 's4', 's5'].filter(k => st.touched[k]).length;
+      const passedCert = total >= 80 && st.touched.s2 && s2 >= 15;
+      return { v, total, partsWorked, passedCert, s1, s2, s3, s4, s5, fpVal, met, tVal, tr, wOk, mOk, d3Checks };
     }
 
-    function render() {
+    function syncTopMetrics(cur) {
+      ctx.setProgress(cur.partsWorked, 5, 'delen');
+      if (ctx.setScore) ctx.setScore(cur.total, 100);
+      const pv = root.querySelector('#ex6-prog-val');
+      if (pv) pv.textContent = cur.partsWorked + ' / 5 delen bewerkt';
+      const sv = root.querySelector('#ex6-score-val');
+      if (sv) { sv.textContent = cur.total + ' / 100 (' + cur.total + '% · grens 80%)'; sv.style.color = cur.passedCert ? 'var(--ok-fg)' : 'var(--text-main)'; }
+      const dv = root.querySelector('#ex6-dim-val');
+      if (dv) dv.textContent = st.room.widthCm + ' × ' + st.room.depthCm + ' cm (' + cur.met.floorM2.toFixed(2).replace('.', ',') + ' m²)';
+      const pr = root.querySelector('#ex6-price-val');
+      if (pr) { pr.textContent = C.formatEuro(cur.met.totalIncl) + ' / € 6.800'; pr.classList.toggle('over-budget', !cur.met.withinBudget); }
+      const s2p = root.querySelector('#ex6-s2-pill');
+      if (s2p) { s2p.textContent = '2. Plattegrond (' + cur.s2 + '/30 pt)'; s2p.classList.toggle('done', cur.s2 === 30); }
+    }
+
+    function render(focusSel) {
       const sc = computeScores();
-      ctx.setProgress(sc.total, 100);
-      const passedCert = sc.total >= 80;
+      const v = sc.v;
+      ctx.setProgress(sc.partsWorked, 5, 'delen');
+      if (ctx.setScore) ctx.setScore(sc.total, 100);
       const todayStr = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
       const logoSrc = window.COLLEGE_LOGO_SRC || '';
       const feat = C.getRoomFeatures('bakker', st.room.widthCm, st.room.depthCm);
 
-      // Stap 5 toont het EIGEN ingetekende ontwerp van de student (met fallback als tafel nog ontbreekt)
       const placedBoxes = st.room.items.map(it => C.getItemBox('bakker', it)).filter(Boolean);
       const inspBoxes = placedBoxes.length >= 2 ? placedBoxes : [
         C.getItemBox('bakker', { id: 'slaapbank', variantIdx: 0, x: 40, y: 200, rot: 0 }),
@@ -4682,59 +5335,70 @@ document.addEventListener('DOMContentLoaded', function () {
       const p1y = Math.round(diningForInsp.y + diningForInsp.h / 2);
       const p2x = Math.round(feat.radiator.x + feat.radiator.w / 2);
       const p2y = 58;
+      const p1Solved = v.inspP1.options.some(o => o.ok && o.id === st.insp.p1);
+      const p2Solved = v.inspP2.options.some(o => o.ok && o.id === st.insp.p2);
 
       root.innerHTML = `
         <div class="card non-cert-section">
           <div class="menu-meta">
             <span class="tag tag-casus">Oefening 6 · Afsluitende oefencasus (certificaat vanaf 80%)</span>
-            <span class="tag">${cfg.klantNaam}</span>
+            <span class="tag">${v.klantNaam}</span>
             <span class="tag">Budget: € 6.800 incl. btw (casuswaarde)</span>
           </div>
-          <h2>Afsluitende oefencasus — Stadsappartement dhr. K. Bakker</h2>
+          <h2>Afsluitende oefencasus — Stadsappartement ${v.shortName}</h2>
           ${C.guideStrip(
-            'Zelfstandige totaalcasus (B1-K1/K2/K3 + B1-K4-W1) met eigen maatwijziging en budget € 6.800.',
-            'Doorloop stap 1 t/m 5: wensen, ' + C.termChip('schaal', '1:50 plattegrond') + ', advies, ' + C.termChip('planning', 'planning') + ' en ' + C.termChip('opleverprotocol', 'oplevering') + '.',
-            'Vanaf 80% totaalscore wordt het printbare A4-oefencertificaat direct vrijgegeven.'
+            'Zelfstandige totaalproef zonder hints (B1-K1/K2/K3 + B1-K4-W1) met eigen maatwijziging en budget € 6.800.',
+            'Werk deel 1 t/m 5 uit met toetsenbord of muis (' + C.termChip('schaal', '1:50 plattegrond') + ', advies, ' + C.termChip('planning', 'planning') + ', ' + C.termChip('opleverprotocol', 'oplevering') + ') en lever in bij deel 6.',
+            'Voortgang en verdiende punten staan los van elkaar; vanaf 80 echte punten (na inleveren) ontgrendelt het A4-certificaat.'
           )}
 
-          <!-- Eén uniforme statusbalk (geen dubbele KPI-strip meer in stap 2!) -->
+          <div class="case-bar">
+            <div class="case-bar-group">
+              <span class="small"><strong>Proefvariant:</strong></span>
+              <button type="button" class="btn btn-xs ${st.variantKey === 'A' ? 'btn-active' : ''}" data-e6-var="A">Variant A · Dhr. K. Bakker</button>
+              <button type="button" class="btn btn-xs ${st.variantKey === 'B' ? 'btn-active' : ''}" data-e6-var="B">Variant B · Mw. N. El-Mansouri</button>
+            </div>
+            <span class="small muted">Zelfstandige toets · geen hints · wisselt bij <strong>Opnieuw</strong></span>
+          </div>
+
+          <!-- Gescheiden Voortgang vs. Werkelijk verdiende punten -->
           <div class="impact-strip" aria-live="polite">
             <div class="impact-metric">
-              <span class="impact-label">Huidige totaalscore oefencasus</span>
-              <span class="impact-value" id="ex6-score-val" style="color:${passedCert ? 'var(--ok-fg)' : 'var(--text-main)'};">${sc.total}% (grens: 80%)</span>
+              <span class="impact-label">Voortgang (bewerkt)</span>
+              <span class="impact-value" id="ex6-prog-val">${sc.partsWorked} / 5 delen bewerkt</span>
             </div>
             <div class="impact-metric">
-              <span class="impact-label">Kamermaat dhr. Bakker</span>
+              <span class="impact-label">Werkelijk verdiende punten</span>
+              <span class="impact-value" id="ex6-score-val" style="color:${sc.passedCert ? 'var(--ok-fg)' : 'var(--text-main)'};">${sc.total} / 100 (${sc.total}% · grens 80%)</span>
+            </div>
+            <div class="impact-metric">
+              <span class="impact-label">Actuele kamermaat</span>
               <span class="impact-value" id="ex6-dim-val">${st.room.widthCm} × ${st.room.depthCm} cm (${sc.met.floorM2.toFixed(2).replace('.', ',')} m²)</span>
             </div>
             <div class="impact-metric">
-              <span class="impact-label">Richtprijs incl. 21% btw (casuswaarde)</span>
+              <span class="impact-label">Richtprijs incl. btw (casuswaarde)</span>
               <span class="impact-value ${sc.met.withinBudget ? '' : 'over-budget'}" id="ex6-price-val">${C.formatEuro(sc.met.totalIncl)} / € 6.800</span>
-            </div>
-            <div class="impact-metric">
-              <span class="impact-label">Uitvoering & levertijd (casuswaarde)</span>
-              <span class="impact-value" id="ex6-plan-val">${sc.met.paintDays}d schilder · ${sc.met.floorDays}d vloer · lev. ${sc.met.maxLeadWeeks} wk</span>
             </div>
           </div>
 
           <div class="step-pills" role="tablist" aria-label="Onderdelen afsluitende oefencasus">
-            <button type="button" class="step-pill ${st.step === 1 ? 'current' : ''} ${sc.s1 === 20 ? 'done' : ''}" data-estep="1">1. Intake & maat (${sc.s1}/20)</button>
-            <button type="button" class="step-pill ${st.step === 2 ? 'current' : ''} ${sc.s2 === 30 ? 'done' : ''}" id="ex6-s2-pill" data-estep="2">2. Plattegrond (${sc.s2}/30)</button>
-            <button type="button" class="step-pill ${st.step === 3 ? 'current' : ''} ${sc.s3 === 20 ? 'done' : ''}" data-estep="3">3. Advies & trend (${sc.s3}/20)</button>
-            <button type="button" class="step-pill ${st.step === 4 ? 'current' : ''} ${sc.s4 === 15 ? 'done' : ''}" data-estep="4">4. Planning (${sc.s4}/15)</button>
-            <button type="button" class="step-pill ${st.step === 5 ? 'current' : ''} ${sc.s5 === 15 ? 'done' : ''}" data-estep="5">5. Oplevering (${sc.s5}/15)</button>
-            <button type="button" class="step-pill ${st.step === 6 ? 'current' : ''} ${passedCert && st.submitted ? 'done' : ''}" data-estep="6">6. Score & certificaat</button>
+            <button type="button" class="step-pill ${st.step === 1 ? 'current' : ''} ${sc.s1 === 20 ? 'done' : ''}" data-estep="1">1. Intake & maat (${sc.s1}/20 pt)</button>
+            <button type="button" class="step-pill ${st.step === 2 ? 'current' : ''} ${sc.s2 === 30 ? 'done' : ''}" id="ex6-s2-pill" data-estep="2">2. Plattegrond (${sc.s2}/30 pt)</button>
+            <button type="button" class="step-pill ${st.step === 3 ? 'current' : ''} ${sc.s3 === 20 ? 'done' : ''}" data-estep="3">3. Advies & trend (${sc.s3}/20 pt)</button>
+            <button type="button" class="step-pill ${st.step === 4 ? 'current' : ''} ${sc.s4 === 15 ? 'done' : ''}" data-estep="4">4. Planning (${sc.s4}/15 pt)</button>
+            <button type="button" class="step-pill ${st.step === 5 ? 'current' : ''} ${sc.s5 === 15 ? 'done' : ''}" data-estep="5">5. Oplevering (${sc.s5}/15 pt)</button>
+            <button type="button" class="step-pill ${st.step === 6 ? 'current' : ''} ${sc.passedCert && st.submitted ? 'done' : ''}" data-estep="6">6. Inleveren & certificaat</button>
           </div>
 
           ${st.feedback ? `
             <div class="feedback-box feedback-${st.feedback.type}" role="status" aria-live="polite">
-              <span class="fb-icon">${st.feedback.type === 'ok' ? '✓' : (st.feedback.type === 'err' ? '⚠' : 'ℹ')}</span>
+              <span class="fb-icon">${st.feedback.type === 'ok' ? '✓' : (st.feedback.type === 'err' || st.feedback.type === 'warn' ? '⚠' : 'ℹ')}</span>
               <div>${st.feedback.text}</div>
             </div>` : ''}
 
           ${st.step === 1 ? `
-            <h3>Deel 1 (20%) — Klantwensen & maatwijziging dhr. K. Bakker</h3>
-            <p class="small muted" style="margin-top:0;">Selecteer de 4 kloppende woonwensen en verwerk het bericht over de verwijderde inbouwkast.</p>
+            <h3>Deel 1 (20 punten) — Klantwensen & zelf maatwijziging doorvoeren</h3>
+            <p class="small muted" style="margin-top:0;">Selecteer de 4 kloppende woonwensen en stel de nieuwe kamermaat zelf in met toetsenbord of knoppen.</p>
             <div class="choice-list" style="margin-bottom:12px;">
               ${bakkerWishes.map(w => `
                 <button type="button" class="choice-card ${st.wishes.has(w.id) ? 'selected' : ''}" data-bw="${w.id}">
@@ -4743,20 +5407,31 @@ document.addEventListener('DOMContentLoaded', function () {
               `).join('')}
             </div>
             <div class="card card-compact" style="background:var(--warn-bg);border-color:var(--warn-bd);">
-              <strong>Maatwijziging klant:</strong> "De oude inbouwkast van 40 cm diep is verwijderd! De kamerlengte wordt dus <strong>640 cm</strong> in plaats van 600 cm."
-              <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                <button type="button" class="btn btn-primary" id="ex6-apply-maat">Verwerk maatwijziging naar 640 × 380 cm</button>
-                <span class="small">${st.maatUpdated ? '✓ Verwerkt (' + st.room.widthCm + '×' + st.room.depthCm + ' cm) — prijs en planning zijn bijgewerkt.' : 'Nog op oude maat 600 × 380 cm.'}</span>
+              <strong>Maatwijziging opdrachtgever (${v.shortName}):</strong> ${v.maatMsg}
+              <div class="dim-controls" style="margin-top:10px;margin-bottom:0;background:#FFFFFF;">
+                <div class="dim-group">
+                  <label for="ex6-in-w">Lengte (cm):</label>
+                  <button type="button" class="btn btn-xs btn-icon" data-e6dim="w,-20" ${st.room.widthCm <= cfg.minWidthCm ? 'disabled' : ''} aria-label="Lengte 20 cm kleiner">−</button>
+                  <input type="number" id="ex6-in-w" data-e6dim-in="w" value="${st.room.widthCm}" min="${cfg.minWidthCm}" max="${cfg.maxWidthCm}" step="20" style="width:76px;min-height:36px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-weight:700;">
+                  <button type="button" class="btn btn-xs btn-icon" data-e6dim="w,20" ${st.room.widthCm >= cfg.maxWidthCm ? 'disabled' : ''} aria-label="Lengte 20 cm groter">+</button>
+                </div>
+                <div class="dim-group">
+                  <label for="ex6-in-d">Breedte (cm):</label>
+                  <button type="button" class="btn btn-xs btn-icon" data-e6dim="d,-20" ${st.room.depthCm <= cfg.minDepthCm ? 'disabled' : ''} aria-label="Breedte 20 cm kleiner">−</button>
+                  <input type="number" id="ex6-in-d" data-e6dim-in="d" value="${st.room.depthCm}" min="${cfg.minDepthCm}" max="${cfg.maxDepthCm}" step="20" style="width:76px;min-height:36px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-weight:700;">
+                  <button type="button" class="btn btn-xs btn-icon" data-e6dim="d,20" ${st.room.depthCm >= cfg.maxDepthCm ? 'disabled' : ''} aria-label="Breedte 20 cm groter">+</button>
+                </div>
               </div>
             </div>
-            <div style="margin-top:12px;">
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="ex6-check-s1">Controleer deel 1</button>
               <button type="button" class="btn" data-estep="2">Volgende stap: Bewerkbare plattegrond →</button>
             </div>
           ` : ''}
 
           ${st.step === 2 ? `
-            <h3>Deel 2 (30%) — Bewerkbare 1:50 plattegrond (dhr. Bakker)</h3>
-            <p class="small muted" style="margin-top:0;">Plaats alle verplichte functies zonder botsingen en binnen € 6.800 (casuswaarde). Jouw indeling wordt ook meegenomen naar stap 5 (opleverinspectie).</p>
+            <h3>Deel 2 (30 punten) — Bewerkbare 1:50 plattegrond (${v.shortName})</h3>
+            <p class="small muted" style="margin-top:0;">Elke kamermaat en meubelplaatsing is volledig met toetsenbord én muis bedienbaar (focus blijft behouden). Punten worden pas toegekend zodra je zelf inricht.</p>
             <div id="ex6-fp-slot"></div>
             <div style="margin-top:12px;">
               <button type="button" class="btn" data-estep="3">Volgende stap: Advies, trend & budget →</button>
@@ -4764,7 +5439,7 @@ document.addEventListener('DOMContentLoaded', function () {
           ` : ''}
 
           ${st.step === 3 ? `
-            <h3>Deel 3 (20%) — Trend, materialen, verlichting & budget (≤ € 6.800 incl. btw, casuswaarde)</h3>
+            <h3>Deel 3 (20 punten) — Trend, materialen, verlichting & budget (≤ € 6.800 incl. btw, casuswaarde)</h3>
             <div class="grid-2">
               <div>
                 <h4>Trendkeuze (B1-K4-W1)</h4>
@@ -4832,7 +5507,7 @@ document.addEventListener('DOMContentLoaded', function () {
           ` : ''}
 
           ${st.step === 4 ? `
-            <h3>Deel 4 (15%) — Werkplanning (uiterlijk oplevering week 6, casuswaarde)</h3>
+            <h3>Deel 4 (15 punten) — Werkplanning (uiterlijk oplevering week 6, casuswaarde)</h3>
             <p class="small muted" style="margin-top:0;">Oranje blokken (<strong>⚠</strong>) botsen met volgorde of levertijd (${sc.met.maxLeadWeeks} wk). Duur op basis van ${st.room.widthCm}×${st.room.depthCm} cm: schilder ${sc.met.paintDays}d, vloer ${sc.met.floorDays}d (casuswaarden).</p>
             ${[
               { key: 'order', name: '1. Bestellen meubels & vloer (lev. ' + sc.met.maxLeadWeeks + ' wk)' },
@@ -4856,8 +5531,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     }).join('')}
                   </div>
                   <div style="display:flex;gap:5px;">
-                    <button type="button" class="btn btn-xs btn-icon" data-e6wk="${t.key},-1" ${wk <= 1 ? 'disabled' : ''}>−</button>
-                    <button type="button" class="btn btn-xs btn-icon" data-e6wk="${t.key},1" ${wk >= 6 ? 'disabled' : ''}>+</button>
+                    <button type="button" class="btn btn-xs btn-icon" data-e6wk="${t.key},-1" ${wk <= 1 ? 'disabled' : ''} aria-label="${t.name} week eerder">−</button>
+                    <button type="button" class="btn btn-xs btn-icon" data-e6wk="${t.key},1" ${wk >= 6 ? 'disabled' : ''} aria-label="${t.name} week later">+</button>
                   </div>
                 </div>
               `;
@@ -4869,11 +5544,11 @@ document.addEventListener('DOMContentLoaded', function () {
           ` : ''}
 
           ${st.step === 5 ? `
-            <h3>Deel 5 (15%) — Opleverinspectie op jouw eigen ontwerp & onderhoudsadvies</h3>
-            <p class="small muted" style="margin-top:0;">De tekening toont jouw ingetekende kamer van dhr. Bakker (${st.room.widthCm}×${st.room.depthCm} cm) met 2 gemarkeerde controlepunten.</p>
+            <h3>Deel 5 (15 punten) — Opleverinspectie op jouw eigen ontwerp & onderhoudsadvies</h3>
+            <p class="small muted" style="margin-top:0;">De tekening toont jouw ingetekende kamer van ${v.shortName} (${st.room.widthCm}×${st.room.depthCm} cm) met 2 klikbare controlepunten.</p>
             <div class="grid-2">
               <div class="svg-stage">
-                <svg viewBox="0 0 ${st.room.widthCm} ${st.room.depthCm}" role="img" aria-label="Oplevering eigen ontwerp appartement dhr. Bakker">
+                <svg viewBox="0 0 ${st.room.widthCm} ${st.room.depthCm}" role="img" aria-label="Oplevering eigen ontwerp appartement ${v.shortName}">
                   ${C.renderSvgDefs('ex6insp', C.getFloorBlueprintTint(st.room.floorId))}
                   <rect x="0" y="0" width="${st.room.widthCm}" height="${st.room.depthCm}" fill="url(#ex6insp-planks)"/>
                   <rect x="0" y="0" width="${st.room.widthCm}" height="${st.room.depthCm}" fill="none" stroke="#36404D" stroke-width="8"/>
@@ -4883,77 +5558,85 @@ document.addEventListener('DOMContentLoaded', function () {
 
                   ${inspBoxes.map(b => `<g transform="translate(${b.x},${b.y})" filter="url(#ex6insp-shadow)">${C.renderFurnitureGraphic(b, C.getSofaFabricColor(st.room.fabricId))}</g>`).join('')}
 
-                  <!-- Getekend gebrek 1: krasspoor bij stoelpoot (ontbrekende viltglijder) -->
-                  <g opacity="${st.insp.p1 === 'fix' ? 0.2 : 1}">
+                  <g opacity="${p1Solved ? 0.2 : 1}">
                     <path d="M${p1x - 28},${p1y + 26} L${p1x - 10},${p1y + 38} M${p1x - 24},${p1y + 36} L${p1x - 8},${p1y + 30}" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round"/>
                   </g>
 
-                  <!-- Klikbare en toetsenbord-bereikbare inspectiepunten in technisch blauw / groen -->
                   <g class="e6-hs" data-e6hs="p1" transform="translate(${p1x}, ${p1y})" tabindex="0" role="button"
                      aria-label="Controlepunt 1: Eettafel en stoelpoot" style="cursor:pointer;">
-                    <circle r="${st.activeInsp === 'p1' ? 23 : 20}" fill="${st.insp.p1 === 'fix' ? '#166534' : '#1D4ED8'}" stroke="${st.activeInsp === 'p1' ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
-                    <text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${st.insp.p1 === 'fix' ? '✓' : '1'}</text>
+                    <circle r="${st.activeInsp === 'p1' ? 23 : 20}" fill="${p1Solved ? '#166534' : '#1D4ED8'}" stroke="${st.activeInsp === 'p1' ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
+                    <text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${p1Solved ? '✓' : '1'}</text>
                   </g>
                   <g class="e6-hs" data-e6hs="p2" transform="translate(${p2x}, ${p2y})" tabindex="0" role="button"
                      aria-label="Controlepunt 2: Radiator aan noordwand" style="cursor:pointer;">
-                    <circle r="${st.activeInsp === 'p2' ? 23 : 20}" fill="${st.insp.p2 === 'ok' ? '#166534' : '#1D4ED8'}" stroke="${st.activeInsp === 'p2' ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
-                    <text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${st.insp.p2 === 'ok' ? '✓' : '2'}</text>
+                    <circle r="${st.activeInsp === 'p2' ? 23 : 20}" fill="${p2Solved ? '#166534' : '#1D4ED8'}" stroke="${st.activeInsp === 'p2' ? '#0F172A' : '#FFFFFF'}" stroke-width="3"/>
+                    <text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">${p2Solved ? '✓' : '2'}</text>
                   </g>
                 </svg>
               </div>
               <div>
                 <div id="e6-card-p1" class="card card-compact ${st.activeInsp === 'p1' ? 'insp-card-focus' : ''}" style="background:#F8FAFC;margin-bottom:10px;">
-                  <strong>Punt 1 (Eettafel):</strong> Een poot van een eetkamerstoel mist een viltglijder en krast op de nieuwe vloer.
+                  <strong>${v.inspP1.title}</strong> ${v.inspP1.text}
                   <div class="choice-list" style="margin-top:6px;">
-                    <button type="button" class="choice-card ${st.insp.p1 === 'fix' ? 'selected' : ''}" data-e6insp="p1,fix"><span>Direct viltglijders monteren en punt op opleverlijst afvinken.</span></button>
-                    <button type="button" class="choice-card ${st.insp.p1 === 'skip' ? 'selected' : ''}" data-e6insp="p1,skip"><span>Laten zitten; de klant koopt later zelf viltjes.</span></button>
+                    ${v.inspP1.options.map(o => `
+                      <button type="button" class="choice-card ${st.insp.p1 === o.id ? 'selected' : ''}" data-e6insp="p1,${o.id}"><span>${o.label}</span></button>
+                    `).join('')}
                   </div>
                 </div>
                 <div id="e6-card-p2" class="card card-compact ${st.activeInsp === 'p2' ? 'insp-card-focus' : ''}" style="background:#F8FAFC;margin-bottom:10px;">
-                  <strong>Punt 2 (Radiator):</strong> Radiator aan noordwand is volledig vrij en netjes afgewerkt.
+                  <strong>${v.inspP2.title}</strong> ${v.inspP2.text}
                   <div class="choice-list" style="margin-top:6px;">
-                    <button type="button" class="choice-card ${st.insp.p2 === 'ok' ? 'selected' : ''}" data-e6insp="p2,ok"><span>Goedkeuren: uitgevoerd conform definitief ontwerp.</span></button>
-                    <button type="button" class="choice-card ${st.insp.p2 === 'redo' ? 'selected' : ''}" data-e6insp="p2,redo"><span>Afkeuren en radiator laten weghalen.</span></button>
+                    ${v.inspP2.options.map(o => `
+                      <button type="button" class="choice-card ${st.insp.p2 === o.id ? 'selected' : ''}" data-e6insp="p2,${o.id}"><span>${o.label}</span></button>
+                    `).join('')}
                   </div>
                 </div>
                 <div class="card card-compact" style="background:#F8FAFC;">
-                  <strong>Onderhoudsadvies (vloer + slaapbankstof):</strong>
+                  <strong>${v.care.title}</strong>
                   <div class="choice-list" style="margin-top:6px;">
-                    <button type="button" class="choice-card ${st.insp.care === 'ph' ? 'selected' : ''}" data-e6insp="care,ph"><span>pH-neutrale vloerreiniger (licht vochtig) + stof zacht uitzuigen en vlekken deppen.</span></button>
-                    <button type="button" class="choice-card ${st.insp.care === 'bleek' ? 'selected' : ''}" data-e6insp="care,bleek"><span>Kletsnat dweilen met bleek en meubelstof schrobben.</span></button>
+                    ${v.care.options.map(o => `
+                      <button type="button" class="choice-card ${st.insp.care === o.id ? 'selected' : ''}" data-e6insp="care,${o.id}"><span>${o.label}</span></button>
+                    `).join('')}
                   </div>
                 </div>
               </div>
             </div>
             <div style="margin-top:12px;">
-              <button type="button" class="btn btn-primary" id="ex6-finish">Bereken eindscore oefencasus</button>
+              <button type="button" class="btn btn-primary" id="ex6-finish">Lever oefencasus in & bereken eindscore</button>
             </div>
           ` : ''}
 
           ${st.step === 6 ? `
-            <h3>Deel 6 — Eindbeoordeling oefencasus</h3>
+            <h3>Deel 6 — Eindbeoordeling oefencasus (zonder hints)</h3>
+            <p class="small muted" style="margin-top:0;">Voortgang: <strong>${sc.partsWorked} / 5 delen bewerkt</strong> · Werkelijk verdiende punten: <strong>${sc.total} / 100</strong>.</p>
             <table class="data-table" style="margin-bottom:12px;">
-              <thead><tr><th>Onderdeel & werkproces</th><th class="num">Score</th><th>Status</th></tr></thead>
+              <thead><tr><th>Onderdeel & werkproces</th><th class="num">Verdiende punten</th><th>Status</th></tr></thead>
               <tbody>
-                <tr><td>1. Intake & maatwijziging (B1-K1-W2)</td><td class="num">${sc.s1} / 20%</td><td>${sc.s1 === 20 ? '✓ Volledig' : '⚠ Controleer wensen en maatwijziging 640 cm'}</td></tr>
-                <tr><td>2. Bewerkbare plattegrond 1:50 (B1-K2-W2)</td><td class="num">${sc.s2} / 30%</td><td>${sc.s2 === 30 ? '✓ Alle eisen akkoord' : '⚠ Los resterende plattegrondmeldingen op'}</td></tr>
-                <tr><td>3. Advies, trend, licht & budget (B1-K1-W3 / B1-K4-W1)</td><td class="num">${sc.s3} / 20%</td><td>${sc.s3 === 20 ? '✓ Samenhangend & binnen budget' : '⚠ Check trend, materialen, Kelvin en € 6.800 budget'}</td></tr>
-                <tr><td>4. Werkplanning (B1-K3-W1)</td><td class="num">${sc.s4} / 15%</td><td>${sc.s4 === 15 ? '✓ Conflictvrij ≤ week 6' : '⚠ Herstel oranje conflictblokken in planning'}</td></tr>
-                <tr><td>5. Oplevering & onderhoud (B1-K3-W2/W3)</td><td class="num">${sc.s5} / 15%</td><td>${sc.s5 === 15 ? '✓ Correct opgeleverd' : '⚠ Controleer opleverpunten en onderhoudsadvies'}</td></tr>
-                <tr class="total-row"><td>Totaalscore afsluitende oefencasus</td><td class="num">${sc.total}%</td><td>${passedCert ? '✓ Geslaagd (≥ 80%)' : '⚠ Nog onder 80% — verbeter onderdelen'}</td></tr>
+                <tr><td>1. Intake & maatwijziging (B1-K1-W2)</td><td class="num">${sc.s1} / 20 pt</td><td>${sc.s1 === 20 ? '✓ Volledig' : '⚠ Onvolledig — controleer wensen en nieuwe kamermaat'}</td></tr>
+                <tr><td>2. Bewerkbare plattegrond 1:50 (B1-K2-W2)</td><td class="num">${sc.s2} / 30 pt</td><td>${sc.s2 === 30 ? '✓ Alle eisen akkoord' : '⚠ Werk de 1:50 plattegrond verder uit zonder overlap'}</td></tr>
+                <tr><td>3. Advies, trend, licht & budget (B1-K1-W3 / B1-K4-W1)</td><td class="num">${sc.s3} / 20 pt</td><td>${sc.s3 === 20 ? '✓ Samenhangend & binnen budget' : '⚠ Controleer trend, materialen, Kelvin en € 6.800 budget'}</td></tr>
+                <tr><td>4. Werkplanning (B1-K3-W1)</td><td class="num">${sc.s4} / 15 pt</td><td>${sc.s4 === 15 ? '✓ Conflictvrij ≤ week 6' : '⚠ Herstel oranje conflictblokken op de tijdlijn'}</td></tr>
+                <tr><td>5. Oplevering & onderhoud (B1-K3-W2/W3)</td><td class="num">${sc.s5} / 15 pt</td><td>${sc.s5 === 15 ? '✓ Correct opgeleverd' : '⚠ Controleer opleverpunten en onderhoudsadvies'}</td></tr>
+                <tr class="total-row"><td>Totaal verdiende punten</td><td class="num">${sc.total} / 100 (${sc.total}%)</td><td>${sc.passedCert && st.submitted ? '✓ Geslaagd (≥ 80%)' : '⚠ Certificaat vergrendeld (< 80% of niet ingeleverd)'}</td></tr>
               </tbody>
             </table>
 
-            ${!passedCert ? `
+            ${!st.submitted ? `
+              <div style="margin-bottom:10px;">
+                <button type="button" class="btn btn-primary" id="ex6-finish">Beoordeel & lever oefencasus in</button>
+              </div>
+            ` : ''}
+
+            ${!(st.submitted && sc.passedCert) ? `
               <div class="feedback-box feedback-warn" role="status">
                 <span class="fb-icon">⚠</span>
-                <div><strong>Certificaat nog vergrendeld (${sc.total}% &lt; 80%):</strong> Werk de gemarkeerde verbeterpunten bij via de stappenknoppen hierboven of start opnieuw. Vanaf 80% komt het printbare oefencertificaat direct beschikbaar.</div>
+                <div><strong>Certificaat vergrendeld (${sc.total}% · grens 80%):</strong> ${!st.submitted ? 'Lever eerst de oefencasus in via de knop hierboven.' : 'Werk de gemarkeerde onderdelen bij via de stappenknoppen en lever opnieuw in. Pas vanaf 80 werkelijk verdiende punten komt het printbare oefencertificaat vrij.'}</div>
               </div>
             ` : ''}
           ` : ''}
         </div>
 
-        ${st.step === 6 && passedCert ? `
+        ${st.step === 6 && st.submitted && sc.passedCert ? `
           <section class="certificate-box" id="oefencertificaat" aria-label="Printbaar oefencertificaat">
             <div class="cert-header">
               <div class="logo-box" style="padding:4px 0;">
@@ -4974,7 +5657,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
             <p class="cert-print-name" id="cert-print-name-display">Student: ${st.studentName || '(Naam nog in te vullen)'}</p>
 
-            <p style="margin:8px 0;"><strong>Opdracht:</strong> Afsluitende oefencasus — Integraal interieurontwerp, kostenraming, werkplanning en oplevering voor fictieve opdrachtgever dhr. K. Bakker.</p>
+            <p style="margin:8px 0;"><strong>Opdracht:</strong> Afsluitende oefencasus — Integraal interieurontwerp, kostenraming, werkplanning en oplevering voor fictieve opdrachtgever ${v.shortName}.</p>
 
             <div class="cert-summary-grid">
               <div><span class="impact-label">Gekozen maat</span><strong>${st.room.widthCm}×${st.room.depthCm} cm (${sc.met.floorM2.toFixed(2).replace('.', ',')} m²)</strong></div>
@@ -4986,11 +5669,11 @@ document.addEventListener('DOMContentLoaded', function () {
             <table class="data-table" style="margin:10px 0;">
               <thead><tr><th>Werkprocesonderdeel</th><th class="num">Behaald</th></tr></thead>
               <tbody>
-                <tr><td>B1-K1-W2 · Intake, woonwensen & maatwijziging</td><td class="num">${sc.s1}% / 20%</td></tr>
-                <tr><td>B1-K2-W2 · Bewerkbare plattegrond op schaal 1:50</td><td class="num">${sc.s2}% / 30%</td></tr>
-                <tr><td>B1-K1-W3 & B1-K4-W1 · Materiaal-, trend-, licht- & budgetadvies</td><td class="num">${sc.s3}% / 20%</td></tr>
-                <tr><td>B1-K3-W1 · Conflictvrije werkplanning</td><td class="num">${sc.s4}% / 15%</td></tr>
-                <tr><td>B1-K3-W2 & W3 · Opleverinspectie & onderhoudsadvies</td><td class="num">${sc.s5}% / 15%</td></tr>
+                <tr><td>B1-K1-W2 · Intake, woonwensen & maatwijziging</td><td class="num">${sc.s1} / 20 pt</td></tr>
+                <tr><td>B1-K2-W2 · Bewerkbare plattegrond op schaal 1:50</td><td class="num">${sc.s2} / 30 pt</td></tr>
+                <tr><td>B1-K1-W3 & B1-K4-W1 · Materiaal-, trend-, licht- & budgetadvies</td><td class="num">${sc.s3} / 20 pt</td></tr>
+                <tr><td>B1-K3-W1 · Conflictvrije werkplanning</td><td class="num">${sc.s4} / 15 pt</td></tr>
+                <tr><td>B1-K3-W2 & W3 · Opleverinspectie & onderhoudsadvies</td><td class="num">${sc.s5} / 15 pt</td></tr>
                 <tr class="total-row"><td>Eindscore afsluitende oefencasus</td><td class="num">${sc.total}%</td></tr>
               </tbody>
             </table>
@@ -5008,6 +5691,14 @@ document.addEventListener('DOMContentLoaded', function () {
         ` : ''}
       `;
 
+      root.querySelectorAll('[data-e6-var]').forEach(b => {
+        b.addEventListener('click', () => {
+          st = createState(b.dataset.e6Var);
+          C.Sound.click();
+          render('[data-e6-var="' + st.variantKey + '"]');
+        });
+      });
+
       root.querySelectorAll('[data-estep]').forEach(b => {
         b.addEventListener('click', () => { st.step = parseInt(b.dataset.estep, 10); st.feedback = null; render(); });
       });
@@ -5016,18 +5707,58 @@ document.addEventListener('DOMContentLoaded', function () {
         b.addEventListener('click', () => {
           const id = b.dataset.bw;
           if (st.wishes.has(id)) st.wishes.delete(id); else st.wishes.add(id);
-          C.Sound.click(); render();
+          st.touched.s1 = true;
+          st.submitted = false;
+          C.Sound.click(); render('[data-bw="' + id + '"]');
         });
       });
 
-      const maatBtn = root.querySelector('#ex6-apply-maat');
-      if (maatBtn) {
-        maatBtn.addEventListener('click', () => {
-          st.room.widthCm = 640;
-          st.maatUpdated = true;
-          C.Sound.ok();
-          st.feedback = { type: 'ok', text: 'Maatwijziging verwerkt: kamerlengte is nu 640 cm (24,32 m²). Plattegrond, vloer-/wandprijs en werkplanning zijn automatisch bijgewerkt.' };
-          render();
+      root.querySelectorAll('[data-e6dim]').forEach(b => {
+        b.addEventListener('click', () => {
+          const [ax, dStr] = b.dataset.e6dim.split(',');
+          const dl = parseInt(dStr, 10);
+          if (ax === 'w') st.room.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, st.room.widthCm + dl));
+          else st.room.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, st.room.depthCm + dl));
+          st.touched.s1 = true;
+          st.submitted = false;
+          C.Sound.click();
+          render('[data-e6dim="' + b.dataset.e6dim + '"]');
+        });
+      });
+
+      root.querySelectorAll('[data-e6dim-in]').forEach(inp => {
+        const ax = inp.dataset.e6dimIn;
+        const applyVal = () => {
+          const n = parseInt(inp.value, 10);
+          if (isNaN(n)) return;
+          const snapped = Math.round(n / 20) * 20;
+          if (ax === 'w') st.room.widthCm = Math.max(cfg.minWidthCm, Math.min(cfg.maxWidthCm, snapped));
+          else st.room.depthCm = Math.max(cfg.minDepthCm, Math.min(cfg.maxDepthCm, snapped));
+          st.touched.s1 = true;
+          st.submitted = false;
+          C.Sound.click();
+          render('[data-e6dim-in="' + ax + '"]');
+        };
+        inp.addEventListener('change', applyVal);
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyVal(); } });
+      });
+
+      const chkS1 = root.querySelector('#ex6-check-s1');
+      if (chkS1) {
+        chkS1.addEventListener('click', () => {
+          st.touched.s1 = true;
+          const cur = computeScores();
+          if (!cur.wOk) {
+            ctx.addMistake(); C.Sound.err();
+            st.feedback = { type: 'err', text: '<strong>Woonwensen nog niet kloppend:</strong> Controleer of alle 4 functionele wensen zijn geselecteerd en niet-passende opties uit staan.' };
+          } else if (!cur.mOk) {
+            ctx.addMistake(); C.Sound.err();
+            st.feedback = { type: 'err', text: '<strong>Kamermaat klopt nog niet met de wijziging:</strong> De ingestelde maat (' + st.room.widthCm + ' × ' + st.room.depthCm + ' cm) wijkt af van de opgegeven ruimtewinst. Reken lengte en breedte na en pas de maat aan.' };
+          } else {
+            C.Sound.ok();
+            st.feedback = { type: 'ok', text: '<strong>Deel 1 akkoord (20/20 pt)!</strong> Woonwensen en nieuwe kamermaat (' + st.room.widthCm + ' × ' + st.room.depthCm + ' cm) werken nu door in plattegrond, prijs en planning.' };
+          }
+          render('#ex6-check-s1');
         });
       }
 
@@ -5039,60 +5770,67 @@ document.addEventListener('DOMContentLoaded', function () {
             caseKey: 'bakker',
             state: st.room,
             allowDimEdit: true,
-            showMetricsStrip: false, // voorkomt dubbele KPI-balk!
+            showMetricsStrip: false,
             onChange() {
-              const cur = computeScores();
-              ctx.setProgress(cur.total, 100);
-              const sv = root.querySelector('#ex6-score-val');
-              if (sv) { sv.textContent = cur.total + '% (grens: 80%)'; sv.style.color = cur.total >= 80 ? 'var(--ok-fg)' : 'var(--text-main)'; }
-              const dv = root.querySelector('#ex6-dim-val');
-              if (dv) dv.textContent = st.room.widthCm + ' × ' + st.room.depthCm + ' cm (' + cur.met.floorM2.toFixed(2).replace('.', ',') + ' m²)';
-              const pv = root.querySelector('#ex6-price-val');
-              if (pv) { pv.textContent = C.formatEuro(cur.met.totalIncl) + ' / € 6.800'; pv.classList.toggle('over-budget', !cur.met.withinBudget); }
-              const plv = root.querySelector('#ex6-plan-val');
-              if (plv) plv.textContent = cur.met.paintDays + 'd schilder · ' + cur.met.floorDays + 'd vloer · lev. ' + cur.met.maxLeadWeeks + ' wk';
-              const s2p = root.querySelector('#ex6-s2-pill');
-              if (s2p) { s2p.textContent = '2. Plattegrond (' + cur.s2 + '/30)'; s2p.classList.toggle('done', cur.s2 === 30); }
+              st.touched.s2 = true;
+              st.submitted = false;
+              syncTopMetrics(computeScores());
             }
           });
         }
       }
 
       root.querySelectorAll('[data-e6pick]').forEach(b => {
-        b.addEventListener('click', () => { st[b.dataset.e6pick] = b.dataset.val; C.Sound.click(); render(); });
+        b.addEventListener('click', () => {
+          st[b.dataset.e6pick] = b.dataset.val;
+          st.touched.s3 = true;
+          st.submitted = false;
+          C.Sound.click(); render('[data-e6pick="' + b.dataset.e6pick + '"][data-val="' + b.dataset.val + '"]');
+        });
       });
       root.querySelectorAll('[data-e6room]').forEach(b => {
-        b.addEventListener('click', () => { st.room[b.dataset.e6room] = b.dataset.val; C.Sound.click(); render(); });
+        b.addEventListener('click', () => {
+          st.room[b.dataset.e6room] = b.dataset.val;
+          st.touched.s3 = true;
+          st.submitted = false;
+          C.Sound.click(); render('[data-e6room="' + b.dataset.e6room + '"][data-val="' + b.dataset.val + '"]');
+        });
       });
       root.querySelectorAll('[data-e6light]').forEach(b => {
         b.addEventListener('click', () => {
           const [z, k] = b.dataset.e6light.split(',');
-          st.light[z] = parseInt(k, 10); C.Sound.click(); render();
+          st.light[z] = parseInt(k, 10);
+          st.touched.s3 = true;
+          st.submitted = false;
+          C.Sound.click(); render('[data-e6light="' + b.dataset.e6light + '"]');
         });
       });
       root.querySelectorAll('[data-e6wk]').forEach(b => {
         b.addEventListener('click', () => {
           const [k, d] = b.dataset.e6wk.split(',');
-          st.weeks[k] = Math.max(1, Math.min(6, st.weeks[k] + parseInt(d, 10))); C.Sound.click(); render();
+          st.weeks[k] = Math.max(1, Math.min(6, st.weeks[k] + parseInt(d, 10)));
+          st.touched.s4 = true;
+          st.submitted = false;
+          C.Sound.click(); render('[data-e6wk="' + b.dataset.e6wk + '"]');
         });
       });
       root.querySelectorAll('[data-e6hs]').forEach(el => {
         const activate = () => {
           st.activeInsp = el.dataset.e6hs;
           C.Sound.click();
-          render();
-          const card = root.querySelector('#e6-card-' + st.activeInsp + ' button');
-          if (card) card.focus();
+          render('#e6-card-' + st.activeInsp + ' button');
         };
         el.addEventListener('click', activate);
         el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
       });
       root.querySelectorAll('[data-e6insp]').forEach(b => {
         b.addEventListener('click', () => {
-          const [k, v] = b.dataset.e6insp.split(',');
-          st.insp[k] = v;
+          const [k, val] = b.dataset.e6insp.split(',');
+          st.insp[k] = val;
+          st.touched.s5 = true;
+          st.submitted = false;
           if (k === 'p1' || k === 'p2') st.activeInsp = k;
-          C.Sound.click(); render();
+          C.Sound.click(); render('[data-e6insp="' + b.dataset.e6insp + '"]');
         });
       });
 
@@ -5103,12 +5841,12 @@ document.addEventListener('DOMContentLoaded', function () {
           st.step = 6;
           const cur = computeScores();
           ctx.shared.examScore = cur.total;
-          if (cur.total >= 80) {
+          if (cur.passedCert) {
             ctx.shared.completed[6] = true; C.Sound.ok();
             st.feedback = { type: 'ok', text: '<strong>Oefencasus behaald met ' + cur.total + '%!</strong> Vul je naam in op het oefencertificaat en kies Printen / Opslaan als PDF.' };
           } else {
             ctx.addMistake(); C.Sound.err();
-            st.feedback = { type: 'err', text: '<strong>Score ' + cur.total + '% (nog onder 80%):</strong> Bekijk de verbeterpunten hieronder en pas de betreffende onderdelen aan.' };
+            st.feedback = { type: 'err', text: '<strong>Score ' + cur.total + '% (onder de grens van 80%):</strong> Bekijk het puntenoverzicht hieronder, herstel de openstaande onderdelen en lever opnieuw in.' };
           }
           ctx.save(); render();
         });
@@ -5128,9 +5866,7 @@ document.addEventListener('DOMContentLoaded', function () {
         printBtn.addEventListener('click', () => {
           if (!st.studentName.trim()) {
             st.feedback = { type: 'err', text: 'Vul eerst je naam in op het oefencertificaat voordat je afdrukt of opslaat als PDF.' };
-            render();
-            const inp = root.querySelector('#cert-student-name');
-            if (inp) inp.focus();
+            render('#cert-student-name');
             return;
           }
           document.body.classList.add('printing-cert');
@@ -5138,12 +5874,22 @@ document.addEventListener('DOMContentLoaded', function () {
           setTimeout(() => document.body.classList.remove('printing-cert'), 500);
         });
       }
+
+      if (focusSel) {
+        let ref = root.querySelector(focusSel);
+        if (ref && ref.disabled && ref.parentElement) {
+          ref = ref.parentElement.querySelector('button:not(:disabled), input:not(:disabled)') || ref;
+        }
+        if (ref && !ref.disabled && ref.focus) ref.focus({ preventScroll: true });
+      }
     }
 
     render();
     return {
       reset() {
-        st = createBakkerState();
+        replayCount += 1;
+        const nextVar = replayCount % 2 === 1 ? 'B' : 'A';
+        st = createState(nextVar);
         ctx.shared.completed[6] = false;
         ctx.shared.examScore = null;
         ctx.save(); render();
@@ -5217,6 +5963,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const stage = document.getElementById('app-stage');
     const progPill = document.getElementById('stat-progress');
+    const scorePill = document.getElementById('stat-score');
     const errPill = document.getElementById('stat-errors');
     const soundBtn = document.getElementById('btn-sound');
     const resetBtn = document.getElementById('btn-reset');
@@ -5232,10 +5979,22 @@ document.addEventListener('DOMContentLoaded', function () {
       errPill.classList.toggle('errors-nonzero', mistakes > 0);
     }
 
-    function setProgress(cur, max) {
+    function setProgress(cur, max, unitLabel) {
       if (!progPill) return;
-      if (max === 100) progPill.textContent = 'Score: ' + cur + '%';
+      if (unitLabel) progPill.textContent = 'Voortgang: ' + cur + ' / ' + max + ' ' + unitLabel;
+      else if (max === 100) progPill.textContent = 'Score: ' + cur + '%';
       else progPill.textContent = 'Voortgang: ' + cur + ' / ' + max;
+    }
+
+    function setScore(earned, max) {
+      if (!scorePill) return;
+      if (earned === null || earned === undefined) {
+        scorePill.style.display = 'none';
+        return;
+      }
+      scorePill.style.display = 'inline-flex';
+      scorePill.textContent = 'Punten: ' + earned + ' / ' + (max || 100);
+      scorePill.classList.toggle('score-pass', earned >= 80);
     }
 
     if (soundBtn) {
@@ -5276,6 +6035,7 @@ document.addEventListener('DOMContentLoaded', function () {
       currentExId = id;
       mistakes = 0;
       updateMistakeUI();
+      setScore(null);
       if (backBtn) backBtn.style.display = mode === 'suite' ? 'inline-flex' : 'none';
 
       const mounter = getMounter(id);
@@ -5286,6 +6046,7 @@ document.addEventListener('DOMContentLoaded', function () {
         canNavigate: mode === 'suite',
         save() { C.saveSharedState(shared); },
         setProgress,
+        setScore,
         addMistake() { mistakes += 1; updateMistakeUI(); },
         goTo(nextId) { if (mode === 'suite') openExercise(nextId); }
       });
@@ -5297,6 +6058,7 @@ document.addEventListener('DOMContentLoaded', function () {
       currentController = null;
       mistakes = 0;
       updateMistakeUI();
+      setScore(null);
       if (backBtn) backBtn.style.display = 'none';
 
       const doneTotal = Object.values(shared.completed).filter(Boolean).length;
